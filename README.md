@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GymDost — clickable demo
 
-## Getting Started
+Fee collection and door access for gyms in Pakistan. This is the **clickable demo** for sales visits and team review: every screen works, but WhatsApp, payments and the fingerprint device are simulated and the data lives in the browser (`localStorage`).
 
-First, run the development server:
+## What's in it
+
+| Route | What it shows |
+| --- | --- |
+| `/` | Marketing landing page: fee-loop animation, leak calculator, how it works, FAQ, setup-visit form (simulated) |
+| `/pricing` | Starter (PKR 2,500 up to 100 members) and Standard (PKR 25 per active member), price calculator |
+| `/security` | Plain-language data protection page (English + Urdu lines) |
+| `/app` | Owner dashboard: fees collected vs expected, screenshots waiting, renewals needing a nudge, check-ins by hour, evening WhatsApp summary, audit trail |
+| `/app/inbox` | Payment inbox: receipt screenshots read, matched to members, flagged (duplicate, short amount, unknown number, old receipt); one-tap confirm renews the member, reopens the door and sends a receipt |
+| `/app/renewals` | Overdue / due today / next 7 days, last reminder status, bulk remind |
+| `/app/members` | Filters, search, bulk remind, add member, member drawer (pay, remind, freeze, extend, 24 h door override, reverse payment) |
+| `/app/payments` | Ledger, cash by staff, reversals (no deletes), audit trail, CSV export |
+| `/app/attendance` | Device status, simulate a fingerprint/QR scan, live feed, turned-away list, printable QR |
+| `/app/whatsapp` | Three sending modes (click-to-send, shared number, own number via simulated Embedded Signup), templates in English / Roman Urdu / Urdu, schedule, usage and Meta fees, message log |
+| `/app/import` | CSV import with column mapping, phone clean-up, duplicate detection and a messy sample sheet |
+| `/app/settings` | Gym profile, plans, staff roles and 2-step login, export everything, reset demo |
+
+Use the **Owner / Receptionist** switch in the sidebar to show role differences. **Reset demo data** restores the sample gym. Sample data regenerates each day so dates stay realistic.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Zustand (persisted to localStorage) · lucide-react · papaparse · qrcode.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Code map
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/lib/seed.ts` — sample gym generator (members, payments, inbox receipts, check-ins, messages, audit)
+- `src/lib/store.ts` — all actions (confirm screenshot, record/reverse payment, reminders, freeze/extend, scans, import) and the monthly numbers
+- `src/lib/status.ts` — member status and the door-access rule (grace period)
+- `src/lib/templates.ts` — WhatsApp templates in three languages and Meta billing category
+- `src/components/gym.tsx` — shared product pieces (receipt, reminder and payment modals, member drawer)
 
-## Learn More
+## Moving to the real MVP
 
-To learn more about Next.js, take a look at the following resources:
+The demo maps one-to-one onto the approved spec (Next.js + Supabase + an always-on Node service for WhatsApp webhooks and ZKTeco ADMS). Replace `src/lib/store.ts` actions with Supabase queries/RPCs behind Row Level Security, and the simulated parts with:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- WhatsApp: Gupshup Partner API + Meta Embedded Signup (Coexistence) — `sendReminders`, `connectOwnNumber`
+- Receipt reading: a vision model with structured output feeding `inbox`
+- Door: ADMS endpoints (`/iclock/cdata`, `/iclock/getrequest`) — `simulateCheckin`, `syncDevice`

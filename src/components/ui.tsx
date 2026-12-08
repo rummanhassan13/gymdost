@@ -1,0 +1,254 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { initials } from "@/lib/format";
+import { STATUS_LABEL, type MemberStatus } from "@/lib/status";
+import { useStore } from "@/lib/store";
+
+export function cx(...c: (string | false | null | undefined)[]) {
+  return c.filter(Boolean).join(" ");
+}
+
+type Variant = "primary" | "dark" | "outline" | "ghost" | "danger" | "wa";
+export function Button({
+  variant = "outline",
+  size = "md",
+  className,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" | "lg" }) {
+  return (
+    <button
+      {...rest}
+      className={cx(
+        "inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap",
+        size === "sm" && "h-8 px-3 text-[13px]",
+        size === "md" && "h-10 px-4 text-sm",
+        size === "lg" && "h-12 px-5 text-[15px]",
+        variant === "primary" && "bg-marigold text-iron hover:bg-[#e09d00]",
+        variant === "dark" && "bg-iron text-white hover:bg-iron-2",
+        variant === "outline" && "border border-line-strong bg-paper text-ink hover:bg-chalk",
+        variant === "ghost" && "text-ink-2 hover:bg-chalk hover:text-ink",
+        variant === "danger" && "border border-overdue/30 bg-paper text-overdue hover:bg-overdue-soft",
+        variant === "wa" && "bg-wa text-white hover:bg-[#186b42]",
+        className,
+      )}
+    />
+  );
+}
+
+const statusStyle: Record<MemberStatus, string> = {
+  active: "bg-paid-soft text-paid",
+  due_soon: "bg-due-soft text-due",
+  due_today: "bg-marigold text-iron",
+  overdue: "bg-overdue-soft text-overdue",
+  frozen: "bg-frozen-soft text-frozen",
+  lapsed: "bg-chalk text-ink-3 border border-line",
+};
+const statusDot: Record<MemberStatus, string> = {
+  active: "bg-paid",
+  due_soon: "bg-due",
+  due_today: "bg-iron",
+  overdue: "bg-overdue",
+  frozen: "bg-frozen",
+  lapsed: "bg-ink-3",
+};
+
+export function StatusBadge({ status }: { status: MemberStatus }) {
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", statusStyle[status])}>
+      <span className={cx("size-1.5 rounded-full", statusDot[status])} aria-hidden />
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "ok" | "warn" | "bad" | "info" | "dark" }) {
+  return (
+    <span
+      className={cx(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+        tone === "neutral" && "bg-chalk text-ink-2 border border-line",
+        tone === "ok" && "bg-paid-soft text-paid",
+        tone === "warn" && "bg-due-soft text-due",
+        tone === "bad" && "bg-overdue-soft text-overdue",
+        tone === "info" && "bg-frozen-soft text-frozen",
+        tone === "dark" && "bg-iron text-white",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const avatarTones = ["bg-[#dce9e4] text-[#1d5c43]", "bg-[#e6e3f3] text-[#47408a]", "bg-[#f6e6d6] text-[#8a4b12]", "bg-[#dfe8f2] text-[#2c5476]", "bg-[#f1e0e4] text-[#8a2f48]"];
+export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+  const tone = avatarTones[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % avatarTones.length];
+  return (
+    <span
+      className={cx("inline-flex shrink-0 items-center justify-center rounded-full font-semibold", tone)}
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
+      aria-hidden
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+export function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <section className={cx("rounded-[var(--radius-card)] border border-line bg-paper", className)}>{children}</section>;
+}
+
+export function PanelHead({ title, sub, action }: { title: ReactNode; sub?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+      <div>
+        <h2 className="text-[17px] font-semibold">{title}</h2>
+        {sub && <p className="mt-0.5 text-sm text-ink-3">{sub}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function PageHead({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-[28px] font-semibold leading-tight md:text-[32px]">{title}</h1>
+        {sub && <p className="mt-1 max-w-[70ch] text-[15px] text-ink-2">{sub}</p>}
+      </div>
+      {action && <div className="flex flex-wrap gap-2">{action}</div>}
+    </div>
+  );
+}
+
+function useEscape(onClose: () => void) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [onClose]);
+}
+
+export function Modal({ open, onClose, title, children, width = 520 }: { open: boolean; onClose: () => void; title: string; children: ReactNode; width?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEscape(onClose);
+  useEffect(() => {
+    if (open) ref.current?.querySelector<HTMLElement>("input,select,textarea,button")?.focus();
+  }, [open]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-iron/45 p-0 sm:items-center sm:p-6" onMouseDown={onClose}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="anim-pop max-h-[92vh] w-full overflow-auto rounded-t-2xl bg-paper shadow-xl sm:rounded-2xl"
+        style={{ maxWidth: width }}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-5 py-4">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-ink-3 hover:bg-chalk hover:text-ink" aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+  useEscape(onClose);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-40 flex justify-end bg-iron/35" onMouseDown={onClose}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        className="h-full w-full max-w-[520px] overflow-auto bg-chalk shadow-2xl"
+        style={{ animation: "rise 260ms cubic-bezier(.2,.7,.2,1) both" }}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-5 py-4">
+          <div className="min-w-0">{title}</div>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-ink-3 hover:bg-chalk hover:text-ink" aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
+        {children}
+      </aside>
+    </div>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-ink-3">{hint}</span>}
+    </label>
+  );
+}
+
+export const inputCls =
+  "h-10 w-full rounded-[10px] border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-ink-3 focus:border-iron focus:outline-none";
+
+export function Toaster() {
+  const toasts = useStore((s) => s.toasts);
+  const dismiss = useStore((s) => s.dismissToast);
+  return (
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className="anim-rise pointer-events-auto flex gap-3 rounded-xl bg-iron p-4 text-white shadow-lg">
+          <span
+            className={cx("mt-1 size-2 shrink-0 rounded-full", t.tone === "ok" ? "bg-[#4cc38a]" : t.tone === "warn" ? "bg-marigold" : "bg-[#8fb6d8]")}
+            aria-hidden
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">{t.title}</p>
+            {t.body && <p className="mt-0.5 text-[13px] text-white/75">{t.body}</p>}
+          </div>
+          <button onClick={() => dismiss(t.id)} className="self-start text-white/60 hover:text-white" aria-label="Dismiss">
+            <X size={16} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
+  return (
+    <div className="px-6 py-12 text-center">
+      <p className="font-medium">{title}</p>
+      {body && <p className="mx-auto mt-1 max-w-[46ch] text-sm text-ink-3">{body}</p>}
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode }[] }) {
+  return (
+    <div role="tablist" className="inline-flex flex-wrap gap-1 rounded-[12px] border border-line bg-paper p-1">
+      {items.map((it) => (
+        <button
+          key={it.value}
+          role="tab"
+          aria-selected={value === it.value}
+          onClick={() => onChange(it.value)}
+          className={cx(
+            "h-8 rounded-[9px] px-3 text-[13px] font-medium transition-colors",
+            value === it.value ? "bg-iron text-white" : "text-ink-2 hover:bg-chalk hover:text-ink",
+          )}
+        >
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}

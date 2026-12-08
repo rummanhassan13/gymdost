@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  GymDost design tokens
+  Iron: the dark of a rubber gym floor. Chalk: cool off-white, like lifting chalk.
+  Marigold: the brand accent (borrowed from the PKR 5,000 note), used as a fill, never as text on white.
+  Paid / Due / Overdue are status colours and always appear with a word or icon.
+*/
+@theme {
+  --color-iron: #18252b;
+  --color-iron-2: #233239;
+  --color-iron-3: #34454d;
+  --color-chalk: #f3f6f5;
+  --color-paper: #ffffff;
+  --color-line: #dde4e2;
+  --color-line-strong: #c3cdca;
+  --color-ink: #18252b;
+  --color-ink-2: #4a5a60;
+  --color-ink-3: #6f7e83;
+  --color-marigold: #f2a900;
+  --color-marigold-soft: #fdf1cf;
+  --color-paid: #157a4f;
+  --color-paid-soft: #e0f2e9;
+  --color-due: #8a5a00;
+  --color-due-soft: #fdf1cf;
+  --color-overdue: #b8361f;
+  --color-overdue-soft: #fbe6e1;
+  --color-frozen: #2f5f8a;
+  --color-frozen-soft: #e3eef8;
+  --color-wa: #1f7a4d;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "IBM Plex Sans", serif;
+
+  --radius-card: 14px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-chalk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-marigold);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-marigold-soft);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.urdu {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.1;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.anim-rise { animation: rise 420ms cubic-bezier(.2,.7,.2,1) both; }
+.anim-pop { animation: pop 220ms cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-pop { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* Faux receipt paper texture for sample receipts */
+.receipt-paper {
+  background:
+    repeating-linear-gradient(0deg, rgba(24,37,43,0.025) 0 1px, transparent 1px 22px),
+    #fff;
 }
