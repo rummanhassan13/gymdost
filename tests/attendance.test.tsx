@@ -34,7 +34,7 @@ beforeEach(() => {
     return a instanceof Response ? a.clone() : Response.json(a ?? { ok: true });
   }));
 });
-afterEach(async () => { cleanup(); vi.useRealTimers(); await mutate(() => true, undefined, { revalidate: false }); await new Promise((r) => setTimeout(r, 10)); // SWR ignores reads begun in the same millisecond vi.unstubAllGlobals(); });
+afterEach(async () => { cleanup(); vi.useRealTimers(); await mutate(() => true, undefined, { revalidate: false }); await new Promise((r) => setTimeout(r, 10)); vi.unstubAllGlobals(); }); // the pause: SWR ignores reads begun in the same millisecond
 const page = (m: Me) => { answers["GET /api/me"] = m; return render(<SWRConfig value={{ dedupingInterval: 0 }}><SessionProvider initial={m}><AttendancePage /></SessionProvider></SWRConfig>); };
 const post = (path: string) => calls.find((c) => c.method !== "GET" && c.path === path);
 
