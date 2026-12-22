@@ -1,6 +1,5 @@
 import "server-only";
+import { readWaiting } from "../services/inbox";
 
-/** Filled in by the "inbox" part of the build. Must be safe to run twice. */
-export async function run(): Promise<Record<string, unknown>> {
-  return {};
-}
+/** Reads payment screenshots that the upload itself didn't get to, and retries ones that failed or got stuck. */
+export const run = () => readWaiting();
