@@ -114,17 +114,17 @@ export default function MembersPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className={cx("w-full text-sm", trainer ? "min-w-[560px]" : "min-w-[820px]")}>
+                <table className={cx("w-full text-sm", trainer ? "md:min-w-[560px]" : "md:min-w-[820px]")}>
                   <thead className="border-b border-line bg-chalk/60 text-left text-xs text-ink-3">
                     <tr>
                       {canSelect && <th className="w-10 px-4 py-3"><input type="checkbox" aria-label={`Select all ${rows.length}`} checked={allSel} onChange={() => setSelected(allSel ? new Set() : new Set(rows.map((m) => m.id)))} className="size-4 accent-[#18252b]" /></th>}
                       <th className={cx("py-3 font-medium", canSelect ? "px-2" : "px-4")}>Member</th>
-                      <th className="px-2 py-3 font-medium">Plan</th>
+                      <th className="hidden px-2 py-3 font-medium md:table-cell">Plan</th>
                       {!trainer && <th className="px-2 py-3 font-medium">Fee due</th>}
                       <th className="px-2 py-3 font-medium">Status</th>
-                      <th className="px-2 py-3 text-right font-medium">Visits (30d)</th>
+                      <th className="hidden px-2 py-3 text-right font-medium md:table-cell">Visits (30d)</th>
                       {trainer && <th className="px-2 py-3 font-medium">Last visit</th>}
-                      <th className="px-4 py-3 font-medium">Door</th>
+                      <th className="hidden px-4 py-3 font-medium md:table-cell">Door</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -133,19 +133,19 @@ export default function MembersPage() {
                         {canSelect && <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${m.name}`} checked={selected.has(m.id)} onChange={() => toggle(m.id)} className="size-4 accent-[#18252b]" /></td>}
                         <td className={cx("py-2.5", canSelect ? "px-2" : "px-4")}>
                           <button type="button" className="flex items-center gap-3 text-left">
-                            <Avatar name={m.name} size={32} />
+                            <span className="hidden sm:block"><Avatar name={m.name} size={32} /></span>
                             <span>
                               <span className="block font-medium">{m.name}</span>
                               <span className="block text-xs text-ink-3">{trainer ? "" : `${displayPhone(m.phone)} · `}Number {m.code}</span>
                             </span>
                           </button>
                         </td>
-                        <td className="px-2 py-2.5"><p>{m.planName}</p>{!trainer && <p className="text-xs text-ink-3">{pkr(m.price)} / {everyMonths(m.planMonths)}{m.customPrice != null && " · special"}</p>}</td>
+                        <td className="hidden px-2 py-2.5 md:table-cell"><p>{m.planName}</p>{!trainer && <p className="text-xs text-ink-3">{pkr(m.price)} / {everyMonths(m.planMonths)}{m.customPrice != null && " · special"}</p>}</td>
                         {!trainer && <td className="px-2 py-2.5"><p>{fmtDate(m.dueDate)}</p><p className="text-xs text-ink-3">{relDay(m.dueDate, today)}{m.credit > 0 && ` · ${pkr(m.credit)} paid`}</p></td>}
                         <td className="px-2 py-2.5"><StatusBadge status={m.status} /></td>
-                        <td className={cx("px-2 py-2.5 text-right", comingLess(m, today) && "font-medium text-due")}>{m.visits30}</td>
+                        <td className={cx("hidden px-2 py-2.5 text-right md:table-cell", comingLess(m, today) && "font-medium text-due")}>{m.visits30}</td>
                         {trainer && <td className="px-2 py-2.5 text-ink-2">{m.lastVisit ? timeAgo(m.lastVisit) : "—"}</td>}
-                        <td className="px-4 py-2.5">{m.access ? <span className="inline-flex items-center gap-1 text-paid"><DoorOpen size={14} /> On</span> : <span className="inline-flex items-center gap-1 text-overdue"><Ban size={14} /> Paused</span>}</td>
+                        <td className="hidden px-4 py-2.5 md:table-cell">{m.access ? <span className="inline-flex items-center gap-1 text-paid"><DoorOpen size={14} /> On</span> : <span className="inline-flex items-center gap-1 text-overdue"><Ban size={14} /> Paused</span>}</td>
                       </tr>
                     ))}
                   </tbody>
