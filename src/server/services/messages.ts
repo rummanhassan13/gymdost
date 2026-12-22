@@ -245,12 +245,13 @@ const refuse = (code: string, message: string, data?: unknown) => Response.json(
 
 /** Checks that this person may handle the waiting message now. Returns the reason if not. */
 async function check(c: GymCtx, g: Locked): Promise<Response | null> {
-  if (g.status !== "todo") return refuse("done", g.actedName ? `${g.actedName} already handled this one.` : `This one is off the list${g.error ? `: ${g.error.toLowerCase()}` : ""}.`);
+  const gone = (why: string) => refuse("gone", `Don't send this one. ${g.name ? `${g.name}: ` : ""}${why.replace(/^./, (x) => x.toLowerCase())}.`);
+  if (g.status !== "todo") return g.actedName ? refuse("done", `${g.actedName} already handled this one.`) : gone(g.error ?? "No longer needed");
   if (g.claimed && !g.mine) return refuse("taken", `${g.claimedName} is sending this one.`);
   const w = await loadWaiting(c, g.id);
   if (w?.gone) {
     await dropStale(c.tx, { gymId: c.gymId });
-    return refuse("gone", `Don't send this one. ${g.name ? `${g.name}: ` : ""}${w.gone.toLowerCase()}.`);
+    return gone(w.gone);
   }
   return null;
 }

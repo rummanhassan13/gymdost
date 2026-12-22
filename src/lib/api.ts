@@ -6,12 +6,13 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public data?: any) { super(message); }
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, opts?: { keepalive?: boolean }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
       method,
       credentials: "same-origin",
+      ...opts,
       headers: body !== undefined && !(body instanceof FormData) ? { "content-type": "application/json" } : undefined,
       body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     });
@@ -28,7 +29,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const api = {
   get: <T,>(p: string) => call<T>("GET", p),
-  post: <T,>(p: string, body: unknown = {}) => call<T>("POST", p, body),
+  /** `keepalive` finishes the request even if the page is left at that moment. */
+  post: <T,>(p: string, body: unknown = {}, opts?: { keepalive?: boolean }) => call<T>("POST", p, body, opts),
   patch: <T,>(p: string, body: unknown = {}) => call<T>("PATCH", p, body),
   del: <T,>(p: string) => call<T>("DELETE", p),
 };
