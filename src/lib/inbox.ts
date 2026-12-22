@@ -60,6 +60,8 @@ export interface InboxItem {
   resolvedName: string | null;
   resolvedAt: string | null;
 }
+/** Read, matched to a member and without a warning. */
+export const looksClean = (i: Pick<InboxItem, "status" | "readStatus" | "member" | "flags">) => i.status === "pending" && (i.readStatus === "done" || i.readStatus === "failed") && !!i.member && i.flags.length === 0;
 export interface InboxList { items: InboxItem[]; pending: number; next: string | null }
 
 /** Ready-made reasons for turning a screenshot down. The member sees them on the fee page, in their language. */

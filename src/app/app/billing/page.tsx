@@ -136,7 +136,7 @@ export default function BillingPage() {
             <>
               <p className="mt-1 font-display text-[34px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>{pkr(v.estimate.amount)}</p>
               <p className="mt-2 text-sm text-ink-2">If you still have {num(v.activeMembers)} active {v.activeMembers === 1 ? "member" : "members"} that day. Members who left, are frozen or are over 30 days late don&apos;t count.</p>
-              {v.estimate.moved && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">Starter covers up to {PRICING.starter.maxMembers} active members, so the next invoice will be on Standard.</p>}
+              {v.estimate.moved && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">{v.estimate.door ? "The fingerprint door is part of Standard and you have a machine switched on" : `Starter covers up to ${PRICING.starter.maxMembers} active members`}, so the next invoice will be on Standard.</p>}
             </>
           ) : <p className="mt-1 text-[15px] text-ink-2">None. Your plan {v.status === "cancelled" ? "has ended" : "is cancelled"}.</p>}
         </Panel>

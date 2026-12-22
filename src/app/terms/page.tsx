@@ -26,7 +26,7 @@ export default function TermsPage() {
           "We'll tell you at least 30 days before a price goes up. [Confirm the notice period.]",
         ] },
         { h: "If an invoice isn't paid", p: [
-          `${PRICING.suspendAfterDays} days after the due date your plan stops. You and your staff can still see and export everything, but not add or change records. We make no new invoices while it is stopped, and everything works again once we've confirmed your payment.`,
+          `If it is still unpaid ${PRICING.suspendAfterDays} days after the due date, your plan stops. You and your staff can still see and export everything, but not add or change records. We make no new invoices while it is stopped, and everything works again once we've confirmed your payment.`,
           "We don't lock your members out because of a bill between you and us. Members who were paid up on the day your plan stopped stay let in by a door that GymDost controls.",
         ] },
         { h: "Cancelling", p: [

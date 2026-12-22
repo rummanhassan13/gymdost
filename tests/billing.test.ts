@@ -111,6 +111,18 @@ describe("invoices", () => {
     expect(i.note).toContain("101 active members");
     expect((await sub(g)).plan).toBe("standard");
   });
+  it("bills a Starter gym that has a door machine on Standard, and says why", async () => {
+    const g = await newGym("Door On Starter");
+    await g.owner.ok("POST", "/api/billing/plan", { plan: "starter" });
+    await g.owner.ok("POST", "/api/devices", { serial: `ST${Date.now()}`, name: "Main door" }); // the trial has every feature
+    await trialEnds(g, "2027-06-10T10:00:00+05:00");
+    await at("2027-06-09");
+    expect((await g.owner.ok("GET", "/api/billing")).estimate).toEqual({ plan: "standard", amount: 2500, moved: true, door: true, on: "2027-06-10" });
+    await at("2027-06-10"); await tick();
+    const [i] = await invoices(g);
+    expect(i).toMatchObject({ plan: "standard", amount: 2500, note: expect.stringContaining("door machine is switched on") });
+    expect((await sub(g)).plan).toBe("standard");
+  });
 });
 
 describe("late payment", () => {

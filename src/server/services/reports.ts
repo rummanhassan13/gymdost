@@ -1,10 +1,12 @@
 import "server-only";
 import { addMonths } from "@/lib/dates";
+import { looksClean } from "@/lib/inbox";
 import type { CashDay, Dashboard, Ledger, LedgerRow, LedgerTotals, SetupStep } from "@/lib/money";
 import type { AuditEntry } from "@/lib/types";
 import { latinDigits, normaliseRef } from "@/lib/renewal";
 import type { Tx } from "../db";
 import { AppError, notFound } from "../errors";
+import { listInbox } from "./inbox";
 import { summaryText } from "./summary";
 
 /** What a report needs to know. Works for a signed-in person and for jobs, so every query names the gym. */
@@ -56,21 +58,23 @@ export async function dayNumbers(s: Scope) {
       count(*) filter (where st.status = 'overdue') as overdue, count(*) filter (where st.status = 'overdue' and not st.access) as paused
     from members m join member_state st on st.member_id = m.id where m.gym_id = ${s.gymId}`;
   const [v] = await s.tx`select count(*) filter (where result = 'allowed') as visits, count(*) filter (where result = 'blocked') as blocked from checkins where gym_id = ${s.gymId} and ${onDay(s, "at", s.today)}`;
-  const [i] = await s.tx`select count(*) as pending, count(*) filter (where flags = '{}') as clean, coalesce(sum(amount), 0) as amount from inbox_items where gym_id = ${s.gymId} and status = 'pending'`;
+  const [i] = await s.tx`select count(*) as pending, coalesce(sum(amount), 0) as amount from inbox_items where gym_id = ${s.gymId} and status = 'pending'`;
   return {
     paid: Number(p.paid), cash: Number(p.cash), digital: Number(p.digital), visits: Number(v.visits), blocked: Number(v.blocked),
     active: Number(m.active), frozen: Number(m.frozen), dueWeek: Number(m.dueWeek), dueToday: Number(m.dueToday), overdue: Number(m.overdue), paused: Number(m.paused),
-    inbox: { pending: Number(i.pending), clean: Number(i.clean), amount: Number(i.amount) },
+    inbox: { pending: Number(i.pending), amount: Number(i.amount) },
   };
 }
 /* ---------- Today ---------- */
 const USUAL_DAYS = 30;
 const NUDGE_ROWS = 100;
 
-export async function dashboard(s: Scope, totals: boolean): Promise<Dashboard> {
+export async function dashboard(s: Scope, totals: boolean, role: string): Promise<Dashboard> {
   const { tx } = s;
   const [g] = await tx`select raast_id, daily_summary, daily_summary_time, created_at > app_now() - interval '45 days' as young from gyms where id = ${s.gymId}`;
   const n = await dayNumbers(s);
+  // Warnings are worked out when the inbox is read, so ask the inbox itself.
+  const clean = n.inbox.pending ? (await listInbox(tx, s.gymId, { done: false })).items.filter(looksClean).length : 0;
 
   // Due today and overdue, longest overdue first. Lapsed members are win-back, not a nudge.
   const nudge = await tx`
@@ -89,11 +93,12 @@ export async function dashboard(s: Scope, totals: boolean): Promise<Dashboard> {
   for (const r of hours) if (r.today) counts[r.h] = Number(r.n); else usual[r.h] = Number(r.n) / Math.max(1, days);
   const [{ hour }] = await tx`select extract(hour from app_now() at time zone ${s.timezone})::int as hour`;
 
-  // "Coming less often" only means something once there are 30 days of check-ins to look at.
+  // "Coming less often" only means something once there are 30 days of check-ins to look at. Same rule as comingLess in lib/members.ts, which the member list uses.
   let quiet: number | null = null;
   if (days >= USUAL_DAYS) {
     const [q] = await tx`select count(*) as n from members m join member_state st on st.member_id = m.id
-      where m.gym_id = ${s.gymId} and st.status in ('active','due_soon') and m.join_date <= ${s.today}::date - 30
+      where m.gym_id = ${s.gymId} and st.status in ('active','due_soon','due_today') and m.join_date <= ${s.today}::date - 14
+        and exists (select 1 from checkins c where c.member_id = m.id and c.result = 'allowed')
         and (select count(*) from checkins c where c.member_id = m.id and c.result = 'allowed' and c.at > app_now() - interval '30 days') <= 3`;
     quiet = Number(q.n);
   }
@@ -103,26 +108,26 @@ export async function dashboard(s: Scope, totals: boolean): Promise<Dashboard> {
   return {
     money: totals ? await monthMoney(s) : null,
     paidToday: n.paid,
-    inbox: { pending: n.inbox.pending, clean: n.inbox.clean, flagged: n.inbox.pending - n.inbox.clean, amount: totals ? n.inbox.amount : null },
+    inbox: { pending: n.inbox.pending, clean, flagged: n.inbox.pending - clean, amount: totals ? n.inbox.amount : null },
     members: { active: n.active, frozen: n.frozen, dueWeek: n.dueWeek, dueToday: n.dueToday, overdue: n.overdue, paused: n.paused, quiet },
     nudge: { rows: nudge.map(({ n: _n, ...r }) => r) as Dashboard["nudge"]["rows"], total: Number(nudge[0]?.n ?? 0) },
     checkins: { today: n.visits, blocked: n.blocked, hour, counts, usual },
     summary: totals ? { text: await summaryText(tx, s.gymId, s.today), time: g.dailySummaryTime, on: g.dailySummary } : null,
     requests: requests as unknown as Dashboard["requests"],
     audit: totals ? (await auditPage(s, { limit: 7 })).rows : null,
-    setup: totals ? await setupSteps(s, g as any) : null,
+    setup: totals ? await setupSteps(s, g as any, role) : null,
   };
 }
 
 /** Getting started. Each step ticks itself from what is really in the gym; the list goes away once all are done or the gym is 45 days old with members in it. */
-async function setupSteps(s: Scope, g: { raastId: string; young: boolean }): Promise<SetupStep[] | null> {
+async function setupSteps(s: Scope, g: { raastId: string; young: boolean }, role: string): Promise<SetupStep[] | null> {
   const [x] = await s.tx`select
     exists (select 1 from members where gym_id = ${s.gymId}) as members,
     (select count(*) > 1 or bool_or(name <> 'Monthly' or price <> 5000 or months <> 1) from plans where gym_id = ${s.gymId}) as plans,
     exists (select 1 from devices where gym_id = ${s.gymId} and active and last_seen_at is not null) as door,
     exists (select 1 from checkins where gym_id = ${s.gymId} and method = 'qr') as qr`;
   const steps: SetupStep[] = [
-    { key: "raast", done: g.raastId.trim() !== "" },
+    ...(role === "manager" ? [] : [{ key: "raast" as const, done: g.raastId.trim() !== "" }]), // only the owner can change it
     { key: "plans", done: !!x.plans || x.members }, // members on the starting plan means its price is right
     { key: "members", done: x.members },
     { key: "door", done: x.door },

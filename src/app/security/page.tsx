@@ -79,7 +79,7 @@ export default function SecurityPage() {
               </ul>
               <p className="mt-3 text-ink-2">We don&apos;t ask for CNIC numbers or card details, and we never sell your members&apos; data.</p>
               <h2 className="mt-8 text-[26px] font-semibold">Where the door connection is weaker</h2>
-              <p className="mt-3 text-ink-2">Fingerprint machines like ZKTeco&apos;s can&apos;t use an encrypted connection. The machine talks to our gateway over ordinary internet traffic, which someone on the same network could read. It carries member numbers, names and scan times. We tell the machine not to send fingerprints, faces or photos, and throw them away if it does. From the gateway to GymDost the connection is encrypted. Each machine needs its own key to connect.</p>
+              <p className="mt-3 text-ink-2">Fingerprint machines like ZKTeco&apos;s can&apos;t use an encrypted connection. The machine talks to our gateway over ordinary internet traffic, which someone on the same network could read. It carries member numbers, names and scan times. We tell the machine not to send fingerprints, faces or photos, and throw them away if it does. From the gateway to GymDost the connection is encrypted. Each machine gets its own key to connect with, unless you turn that off for a model that can&apos;t send one.</p>
             </div>
             <div>
               <h2 className="text-[26px] font-semibold">WhatsApp consent</h2>

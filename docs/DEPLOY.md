@@ -42,7 +42,7 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 **Docker:** `docker build -t gymdost .`, then run it with the settings and a volume on `/data`.
 
-**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run. The gateway below has to run the clock, because once a day is too seldom for reminders.
+**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run, which needs `CRON_SECRET`. The gateway below has to run the clock, because once a day is too seldom for reminders.
 
 **What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. If you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
 

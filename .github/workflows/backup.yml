@@ -20,7 +20,7 @@ jobs:
       ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
       BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Postgres 17 tools
         run: |
           sudo apt-get install -y postgresql-common

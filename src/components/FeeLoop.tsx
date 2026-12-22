@@ -44,7 +44,7 @@ export function FeeLoop() {
           <div className="flex h-[380px] flex-col justify-end gap-2 p-3 text-[12.5px] leading-snug" aria-live="polite">
             {step >= 1 && (
               <div className="anim-rise max-w-[86%] self-start rounded-2xl rounded-bl-md bg-white px-3 py-2 text-ink shadow-[0_1px_0_rgba(0,0,0,.06)]">
-                Assalam o Alaikum Ali! Iron Republic ki membership aaj renew hogi. Fees: PKR 5,000. Raast par payment kar ke screenshot is link par upload kar dein.
+                Assalam o Alaikum Ali! Iron Republic ki fees PKR 5,000 12 Dec ko due thi. Raast par payment kar ke screenshot is link par upload kar dein.
                 <span className="mt-0.5 block text-right text-[10px] text-ink-3">10:00 am</span>
               </div>
             )}
@@ -88,7 +88,7 @@ export function FeeLoop() {
         <div className="rounded-[16px] border border-line bg-paper p-4">
           <p className="text-xs text-ink-3">Ali Raza · device ID 1043</p>
           <p className={cx("mt-1 font-display text-[19px] font-semibold leading-tight transition-colors", paid ? "text-paid" : "text-ink")} style={{ fontFamily: "var(--font-display)" }}>
-            {paid ? "Paid until 12 Jan" : "Fee due today"}
+            {paid ? "Paid until 12 Jan" : "Fee 7 days overdue"}
           </p>
           <p className={cx("mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors", paid ? "bg-paid-soft text-paid" : "bg-overdue-soft text-overdue")}>
             {paid ? <DoorOpen size={13} /> : <Ban size={13} />}

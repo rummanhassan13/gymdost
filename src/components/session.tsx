@@ -23,4 +23,6 @@ export const useGym = (): Gym => useMe().gym!;
 export const useToday = () => useMe().today;
 export const useCan = (what: keyof typeof CAN) => { const me = useMe(); return canDo(me.role, what); };
 /** False during support visits and when the gym's plan has ended: hide or disable anything that changes data. */
+/** Both at once: the role allows it, and the gym can be changed right now. */
+export const useCanDo = (what: keyof typeof CAN) => { const can = useCan(what), write = useCanWrite(); return can && write; };
 export const useCanWrite = () => { const me = useMe(); return me.role !== "support" && !me.locked; };

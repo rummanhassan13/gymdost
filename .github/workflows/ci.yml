@@ -28,12 +28,12 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
       - run: npx next build
+      - run: npm run typecheck # after the build, which writes the page types
       - run: TEST_BUILT=1 npx vitest run --shard=${{ matrix.shard }}/4
 
   browser:
@@ -41,8 +41,8 @@ jobs:
     timeout-minutes: 25
     services: *pg
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
@@ -57,8 +57,8 @@ jobs:
     timeout-minutes: 25
     services: *pg
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: docker build -t gymdost .
       - run: npm ci

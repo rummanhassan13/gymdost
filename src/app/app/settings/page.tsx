@@ -3,7 +3,7 @@
 import { Download, KeyRound, Pencil, Plus, ShieldCheck, UserPlus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { CopyLink } from "@/components/CopyLink";
-import { useCan, useCanWrite, useGym, useMe } from "@/components/session";
+import { useCan, useCanDo, useGym, useMe } from "@/components/session";
 import { Button, cx, Empty, Field, inputCls, Modal, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
 import type { SupportVisit } from "@/lib/admin-types";
 import { act, api, useApi } from "@/lib/api";
@@ -30,7 +30,7 @@ const profileOf = (g: Gym): Profile => ({
 });
 function GymPanel() {
   const gym = useGym();
-  const write = useCanWrite() && useCan("admin");
+  const write = useCanDo("admin");
   const saved = profileOf(gym);
   const [f, setF] = useState(saved);
   const [busy, run] = useBusy();
@@ -109,7 +109,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | "new" | null; onClose: () =
 }
 function PlansPanel() {
   const { data: plans, error } = useApi<Plan[]>("/api/plans");
-  const write = useCanWrite() && useCan("plans");
+  const write = useCanDo("plans");
   const [edit, setEdit] = useState<Plan | "new" | null>(null);
   return (
     <Panel>
@@ -208,7 +208,7 @@ function StaffModal({ person: s, onClose, onLink }: { person: Staff | null; onCl
   );
 }
 function StaffPanel() {
-  const write = useCanWrite() && useCan("admin");
+  const write = useCanDo("admin");
   const { data: staff, error } = useApi<Staff[]>("/api/staff");
   const [invite, setInvite] = useState(false);
   const [open, setOpen] = useState<Staff | null>(null);

@@ -45,3 +45,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# made by scripts/package-server.sh
+/gymdost-server.tar.gz

@@ -48,7 +48,7 @@ function Form({ member: m, plans, onClose, onSaved, onOpenExisting }: Parameters
   const [start, setStart] = useState(m?.joinDate ?? today);
   const [paidUntil, setPaidUntil] = useState<string | null>(null); // null: they still owe the first fee
   const [lang, setLang] = useState<Lang>(m?.lang ?? gym.defaultLang);
-  const [optIn, setOptIn] = useState(m?.optIn ?? true);
+  const [optIn, setOptIn] = useState(m?.optIn ?? false) /* they have to agree first */;
   const [notes, setNotes] = useState(m?.notes ?? "");
   const [busy, setBusy] = useState(false);
   const [existing, setExisting] = useState<{ id: string; message: string } | null>(null);
@@ -144,7 +144,7 @@ function Form({ member: m, plans, onClose, onSaved, onOpenExisting }: Parameters
       <Field label="Notes" hint="Their trainer can read this too"><textarea className={`${inputCls} h-auto min-h-[64px] py-2`} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} /></Field>
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" checked={optIn && !!phone.trim()} disabled={!phone.trim()} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 size-4 accent-[#18252b]" />
-        <span>Member agreed to get fee reminders and receipts on WhatsApp</span>
+        <span><span className="font-medium">They agreed to fee reminders and receipts on WhatsApp</span><span className="mt-0.5 block text-ink-3">Ask them first. Without this they get no messages.</span></span>
       </label>
 
       {!m && datesOk && (

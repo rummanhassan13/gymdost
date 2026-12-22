@@ -15,7 +15,7 @@ export function matchesMember(m: Pick<Member, "name" | "code"> & { phone?: strin
   return String(m.code).startsWith(digits) || !!m.phone?.includes(digits.replace(/^(0092|0)/, ""));
 }
 
-/** Pays, but hardly comes any more. Needs at least one visit on record, so gyms without a door device don't see everyone here. */
+/** Pays, but hardly comes any more. The same rule is counted in SQL for Today (services/reports.ts). Needs at least one visit on record, so gyms without a door device don't see everyone here. */
 export const comingLess = (m: Pick<Member, "status" | "visits30" | "lastVisit" | "joinDate">, today: string) =>
   ["active", "due_soon", "due_today"].includes(m.status) && m.visits30 <= 3 && !!m.lastVisit && diffDays(today, m.joinDate) >= 14;
 
@@ -29,7 +29,7 @@ export const messageText = (m: { template: keyof typeof TEMPLATE_LABEL | null; s
 
 /** Who gets an automatic reminder on a given day. */
 export const remindedOn = (m: Member, day: string, g: Pick<Gym, "remindDaysBefore" | "remindOnDay" | "remindDaysAfter">) => {
-  if (!m.optIn || !m.phone || m.status === "archived" || (m.frozenUntil && m.frozenUntil >= day)) return false;
+  if (!m.optIn || !m.phone || feeDue(m) === 0 || m.status === "archived" || (m.frozenUntil && m.frozenUntil >= day)) return false;
   const d = diffDays(m.dueDate, day);
   return (g.remindDaysBefore > 0 && d === g.remindDaysBefore) || (g.remindOnDay && d === 0) || (g.remindDaysAfter > 0 && d === -g.remindDaysAfter);
 };

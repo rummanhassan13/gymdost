@@ -94,6 +94,7 @@ describe("payment inbox", () => {
     routes["POST /api/inbox/i1/confirm"] = () => ({ receiptNo: 1, renewed: true, dueDate: "2027-01-22", short: 0, messageId: null });
     show(me({ role: "manager" }));
     await userEvent.click(await screen.findByLabelText("Accept PKR 4,500 as the full fee"));
+    expect((screen.getByRole("button", { name: "Confirm PKR 4,500" }) as HTMLButtonElement).disabled).toBe(true); // not without a reason
     await userEvent.type(screen.getByLabelText("Reason for accepting less"), "Student");
     await userEvent.click(screen.getByRole("button", { name: "Confirm PKR 4,500" }));
     await waitFor(() => expect(sent("POST", "/api/inbox/i1/confirm")[0]?.body).toMatchObject({ acceptShort: true, acceptReason: "Student", seen: ["short"] }));

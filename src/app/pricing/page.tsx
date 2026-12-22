@@ -46,7 +46,7 @@ export default function PricingPage() {
       <main>
         <Section className="py-14 md:py-20">
           <h1 className="max-w-[18ch] text-[40px] font-semibold leading-tight md:text-[56px]">Priced per member, so it grows with you.</h1>
-          <p className="mt-4 max-w-[60ch] text-[17px] text-ink-2">Free for {PRICING.trialDays} days with every feature. Members who are frozen, or more than 30 days late, don&apos;t count. Pay monthly, stop any month, and take all your data with you.</p>
+          <p className="mt-4 max-w-[60ch] text-[17px] text-ink-2">Free for {PRICING.trialDays} days with every feature. Members who are frozen, or more than 30 days late, don&apos;t count. Pay monthly, stop any month, and take your members, payments and check-ins with you.</p>
 
           <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_1fr_0.9fr]">
             {PLANS.map((p) => (

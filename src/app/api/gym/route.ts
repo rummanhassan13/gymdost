@@ -12,16 +12,16 @@ const Settings = z.object({
   autoReminders: z.boolean(), dailySummary: z.boolean(), dailySummaryTime: time,
 }).partial().strict();
 
+const said = (v: unknown) => (v === null || v === "" ? "empty" : String(v));
+
 export const PATCH = gymRoute(["owner"], async (c) => {
   const b = await c.body(Settings);
   if (!Object.keys(b).length) return;
-  if (b.ownerPhone) {
-    const p = normalisePhone(b.ownerPhone);
-    if (!p) throw new AppError("bad_phone", "Enter a Pakistani mobile number, like 0300 1234567.");
-    b.ownerPhone = p;
-  }
+  const phone = b.ownerPhone ? normalisePhone(b.ownerPhone) : null;
+  if (b.ownerPhone && !phone) throw new AppError("bad_phone", "Enter a Pakistani mobile number, like 0300 1234567.");
+  const set = { ...b, ...(b.ownerPhone === undefined ? {} : { ownerPhone: phone }) }; // cleared: no number, so nothing is addressed to it
   const [before] = await c.tx`select * from gyms where id = ${c.gymId}`;
-  await c.tx`update gyms set ${c.tx(b as Record<string, any>)} where id = ${c.gymId}`;
-  const changed = Object.entries(b).filter(([k, v]) => before[k] !== v).map(([k, v]) => `${k}: ${before[k] || "empty"} → ${v}`);
+  await c.tx`update gyms set ${c.tx(set as Record<string, any>)} where id = ${c.gymId}`;
+  const changed = Object.entries(set).filter(([k, v]) => before[k] !== v).map(([k, v]) => `${k}: ${said(before[k])} → ${said(v)}`);
   if (changed.length) await audit(c, "Changed gym settings", changed.join(", "), "gym", c.gymId);
 });

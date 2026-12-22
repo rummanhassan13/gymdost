@@ -16,7 +16,7 @@ Prices are in one file, `src/lib/pricing.ts`. Change them there and the website,
 - **Active members** are counted at the moment the invoice is made: not left, not frozen, not lapsed (more than 30 days late). Members who are late by 30 days or less count.
 - **Starter** is a flat price for up to 100 active members. With more, that invoice and later ones are on Standard. Billing says so before it happens, and the invoice says why.
 - **Standard** is per active member, with a minimum equal to the Starter price, so a small gym can't pay less for more. Set `standard.minimum` to 0 to remove it.
-- Both plans have everything except the fingerprint door, which is on Standard. During the trial it is open to everyone.
+- Both plans have everything except the fingerprint door, which is on Standard. During the trial it is open to everyone. A gym that has a machine switched on when an invoice is made is billed on Standard, also if it had chosen Starter; Billing and the invoice say so.
 - Moving up works at once and changes the price from the next invoice. Moving down waits for the next invoice, and needs 100 or fewer active members and no door machine switched on.
 - Dates are the gym's own calendar dates (`gyms.timezone`).
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkWording, compose, firstName, reminderFits, reminderFor, sampleFacts, TEMPLATES, waUrl, WA_URL_MAX } from "../src/lib/templates";
-import type { Lang, TemplateKey } from "../src/lib/types";
+import { remindedOn } from "../src/lib/members";
+import type { Lang, Member, TemplateKey } from "../src/lib/types";
 
 const gym = { name: "Iron & Steel Gym #1", raastId: "03000000000", accountTitle: "Test Gym", graceDays: 3 };
 const facts = sampleFacts(gym, "https://app.example.com", "2026-12-25");
@@ -37,6 +38,20 @@ describe("message wording", () => {
   });
   it("tells members without a Raast ID to ask, and drops empty brackets", () => {
     expect(compose("Raast ID: {raast} ({title}).", "en", { ...facts, raast: "", title: "" })).toBe("Raast ID: ask at the gym desk.");
+  });
+  it("reads like a sentence when the door closes without grace days, or after one", () => {
+    const say = (graceDays: number, lang: Lang) => compose(TEMPLATES.overdue[lang], lang, { ...facts, grace: graceDays });
+    expect(say(0, "en")).toContain("Door access pauses right after the due date.");
+    expect(say(1, "en")).toContain("Door access pauses 1 day after the due date.");
+    expect(say(3, "en")).toContain("Door access pauses 3 days after the due date.");
+    expect(say(0, "roman")).toContain("Due date ke foran baad door access"); expect(say(0, "ur")).toContain("مقررہ تاریخ کے فوراً بعد دروازے");
+    for (const lang of LANGS) { expect(say(0, lang)).not.toMatch(/\b0\b/); expect(say(4, lang)).toContain("4"); }
+    expect(compose("Wait {grace} days. {amount}", "en", { ...facts, grace: 0 })).toBe("Wait 0 days. 5,000"); // a gym's own wording stays as written
+  });
+  it("promises a reminder tomorrow only for members who owe something, like the job that makes them", () => {
+    const g = { remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2 }, m = { optIn: true, phone: "+923000000001", status: "due_soon", dueDate: "2026-12-26", frozenUntil: null, price: 5000, credit: 0 } as unknown as Member;
+    expect(["2026-12-22", "2026-12-23", "2026-12-26", "2026-12-28"].map((d) => remindedOn(m, d, g))).toEqual([false, true, true, true]);
+    for (const no of [{ credit: 5000 }, { price: 0 }, { optIn: false }, { phone: null }, { frozenUntil: "2026-12-30" }]) expect(remindedOn({ ...m, ...no }, "2026-12-26", g), JSON.stringify(no)).toBe(false);
   });
   it("greets by first name", () => {
     expect([firstName("Ali Raza"), firstName("M. Ali Raza"), firstName("  Sana "), firstName("Md Khan")]).toEqual(["Ali", "M. Ali", "Sana", "Md Khan"]);
