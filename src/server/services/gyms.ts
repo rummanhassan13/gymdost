@@ -1,8 +1,9 @@
 import "server-only";
+import { PRICING } from "@/lib/pricing";
 import type { Tx } from "../db";
 import { audit } from "../audit";
 
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = PRICING.trialDays;
 
 /** Creates a gym with its owner and a trial. Used by sign-up and by tests. */
 export async function createGym(tx: Tx, o: { userId: string; ownerName: string; ownerPhone: string | null; ownerEmail: string | null; gymName: string; area?: string; city?: string }) {

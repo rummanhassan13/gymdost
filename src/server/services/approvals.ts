@@ -94,7 +94,7 @@ export async function decide(c: Actor, id: string, decision: "approve" | "reject
     const [twice] = await c.tx`select receipt_no from payments where gym_id = ${c.gymId} and member_id = ${a.memberId} and status = 'confirmed' and amount = ${p.amount!} and method = ${p.method!}
       and paid_at > ${a.createdAt}::timestamptz - interval '10 minutes' limit 1`;
     if (twice) throw new AppError("paid_twice", `The same amount was already recorded for ${a.name}, receipt ${twice.receiptNo}. Reject this request, or have the owner reverse that payment first.`, 409);
-    const payment = await recordPayment(c, { memberId: a.memberId, amount: p.amount!, method: p.method as PayMethod, ref: p.ref, paidAt: a.createdAt, source: "desk", acceptShort: true, acceptReason: why });
+    const payment = await recordPayment(c, { memberId: a.memberId, amount: p.amount!, method: p.method as PayMethod, ref: p.ref, paidAt: a.createdAt, source: "desk", takenBy: { userId: a.requestedBy, name: a.requestedName }, acceptShort: true, acceptReason: why });
     return { status: "approved" as const, payment };
   }
   return { status: "approved" as const };

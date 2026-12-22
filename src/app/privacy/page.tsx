@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/marketing";
+import { COMPANY as C } from "@/lib/company";
+
+export const metadata: Metadata = { title: "Privacy policy — GymDost" };
+const list = (items: string[]) => <ul className="list-disc space-y-1.5 pl-5">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy policy"
+      intro={`This explains what GymDost keeps about gyms, their staff and their members, why, and what you can ask us to do with it. GymDost is run by ${C.legalName}, ${C.address}.`}
+      sections={[
+        { h: "Who decides what", p: [
+          "Each gym decides which members it records in GymDost and why. For member records the gym is in charge, and we keep and process them only to run GymDost for that gym.",
+          "For the accounts of gym owners and staff, for GymDost's own invoices and for people who fill in the form on our website, we are in charge.",
+        ] },
+        { h: "What we keep about gym members", p: [
+          list([
+            "Name, mobile number, gender if the gym enters it, language, and notes the gym writes",
+            "Membership plan, fees, due dates, freezes and other changes",
+            "Payments: amount, how it was paid, transaction ID and who recorded it",
+            "Pictures of payment receipts that members upload or the gym adds, and what was read from them, such as the sender's name",
+            "Visits: the time, how they checked in, and whether the door let them in",
+            "Fee messages prepared for them and when staff opened them to send",
+          ]),
+          "We don't keep fingerprints or face data. Those stay on the gym's own machine. We don't ask for CNIC numbers or card details. A receipt picture can show other details, such as an account number, because the member's bank or wallet printed them.",
+        ] },
+        { h: "What we keep about owners, staff and website visitors", p: [
+          list([
+            "Owners and staff: name, mobile number, email if given, role, a scrambled form of the password, and 2-step login settings",
+            "Sign-ins: time, internet address and type of browser, so people can see and end their own sign-ins",
+            "What each person changed in their gym",
+            "The gym's GymDost plan, invoices and transfer IDs",
+            "People who ask for a visit on our website: name, number, gym, area and what they wrote",
+          ]),
+          "We use one cookie, to keep you signed in. There are no advertising or tracking cookies.",
+        ] },
+        { h: "What we use it for", p: [
+          "To run GymDost for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
+        ] },
+        { h: "WhatsApp", p: [
+          "GymDost writes a message and opens WhatsApp on the gym's own phone or computer, where staff send it. From there it is between the gym, the member and WhatsApp, under WhatsApp's own policy. We don't see replies.",
+          "Gyms should only message members who agreed. A member who wants the messages to stop can tell the gym, which switches them off in GymDost.",
+        ] },
+        { h: "Who else handles it", p: [
+          `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
+          "If email is switched on, a company that sends email gets the address and the text of messages such as password resets and invoices.",
+          "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID. [Confirm before launch whether this is on.]",
+          "We give information to authorities only when the law requires it.",
+          "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
+        ] },
+        { h: "How it is protected", p: [
+          `The database keeps each gym's records apart. Connections to GymDost are encrypted, passwords are stored scrambled, and each role sees only what it needs. The company that hosts our database encrypts it on disk.${C.backupsOn ? " A backup is made every night." : ""}`,
+          "One connection is weaker: fingerprint machines can only talk to our gateway over an unencrypted connection. It carries member numbers, names and scan times.",
+          "Our own team can look inside a gym for an hour at a time, after writing a reason, and can't change anything. The owner sees every visit.",
+          "No system is perfectly safe. If something goes wrong that affects your information, we'll tell the gyms involved [and the authorities, within the time the law sets].",
+        ] },
+        { h: "How long we keep it", p: [
+          "Gym and member records stay while the gym uses GymDost, and after its plan ends, so it can come back or export them. When the owner asks us to delete the gym, we delete its records, receipt pictures and the accounts of people who only worked there.",
+          "We keep our own invoices for as long as tax and company law requires [number of years].",
+          C.backupsOn ? "Deleted records can stay in backups for a short time until those are replaced [number of days]." : "[If backups are kept: how long deleted records stay in them.]",
+          "Requests from our website form are kept for [number of months].",
+        ] },
+        { h: "What you can ask for", p: [
+          "If you are a gym member, ask your gym to see, correct or delete what it has about you. If it doesn't answer, write to us and we'll pass it on.",
+          `Owners can download the gym's records at any time under Settings. Owners, staff and people who used our website form can write to ${C.privacyContact} at ${C.email} to see, correct or delete their information.`,
+        ] },
+        { h: "Children", p: ["Some gyms have members under 18. The gym is responsible for having a parent's or guardian's agreement. [Lawyer to confirm.]"] },
+        { h: "Changes and contact", p: [
+          "If we change this policy in a way that matters, we'll tell gym owners before it takes effect.",
+          `Contact: ${C.legalName}, ${C.address}. Email ${C.email}, phone ${C.phone}.`,
+        ] },
+      ]}
+    />
+  );
+}

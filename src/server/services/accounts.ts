@@ -12,7 +12,7 @@ import { sendEmail } from "./email";
 
 const link = (token: string) => `${env.appUrl}/link/${token}`;
 
-async function issueLink(tx: Tx, o: { userId: string; kind: "reset" | "invite"; hours: number; staffId?: string; by?: string }) {
+export async function issueLink(tx: Tx, o: { userId: string; kind: "reset" | "invite"; hours: number; staffId?: string; by?: string }) {
   const token = randomToken(24);
   await tx`update auth_tokens set used_at = now() where user_id = ${o.userId} and kind = ${o.kind} and used_at is null and staff_id is not distinct from ${o.staffId ?? null}`;
   await tx`insert into auth_tokens (user_id, kind, token_hash, staff_id, created_by, expires_at)

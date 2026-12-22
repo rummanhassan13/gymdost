@@ -5,6 +5,7 @@ import { audit } from "../audit";
 import { clientIp } from "../auth";
 import { now } from "../clock";
 import { withSystem, type Tx } from "../db";
+import { requirePlanFeature } from "./billing";
 import { AppError, notFound } from "../errors";
 import type { GymCtx } from "../http";
 import { doorUrl, forgetState, ONLINE_SECONDS } from "./door";
@@ -33,6 +34,7 @@ const serialRule = /^[A-Za-z0-9_-]{4,40}$/;
 export async function addDevice(c: GymCtx, b: { serial: string; name: string }) {
   const serial = b.serial.replace(/\s+/g, "").toUpperCase();
   if (!serialRule.test(serial)) throw new AppError("bad_serial", "The serial number is 4 to 40 letters and digits. It's on the sticker and under Menu → System info on the machine.");
+  await requirePlanFeature(c.tx, c.gymId, "door");
   const id = await withSystem(async (tx) => {
     const [other] = await tx`select id, gym_id, paired_at, active, name from devices where upper(serial) = ${serial} for update`;
     if (other?.gymId === c.gymId) throw new AppError("duplicate", `This machine is already on your list as ${other.name}.`, 409);
@@ -64,6 +66,7 @@ export async function changeDevice(c: GymCtx, id: string, b: DeviceChanges) {
     put("pauseMethod", b.pauseMethod, `pauses members by: ${b.pauseMethod}`);
   }
   if (b.pauseGroup !== undefined) put("pauseGroup", b.pauseGroup, `pause group ${b.pauseGroup}`);
+  if (b.active && !d.active) await requirePlanFeature(c.tx, c.gymId, "door");
   if (b.active !== undefined) put("active", b.active, b.active ? "turned on" : "turned off");
   if (b.keyRequired !== undefined) put("keyRequired", b.keyRequired, b.keyRequired ? "key turned on" : "key turned off");
   if (b.lockIp !== undefined) {

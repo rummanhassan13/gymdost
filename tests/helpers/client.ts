@@ -64,7 +64,7 @@ export async function newGym(name = "Test Gym"): Promise<TestGym> {
 
 let _sql: ReturnType<typeof postgres> | undefined;
 /** Direct access as the database owner, to set up or check things the app doesn't show. */
-export const sql = () => (_sql ??= postgres(process.env.DATABASE_URL!, { max: 2, onnotice: () => {}, idle_timeout: 5 }));
+export const sql = () => (_sql ??= postgres(process.env.DATABASE_URL!, { max: 2, onnotice: () => {}, idle_timeout: 5, connection: { search_path: "gymdost, pg_temp" } }));
 
 /** Moves the app's clock. Pass null to go back to real time. */
 export async function setClock(at: string | null) {

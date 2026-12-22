@@ -38,20 +38,20 @@ export function FeeLoop() {
             <span className="flex size-8 items-center justify-center rounded-full bg-marigold text-[12px] font-bold text-iron">IR</span>
             <div className="leading-tight">
               <p className="text-[13px] font-semibold">Iron Republic Fitness</p>
-              <p className="text-[11px] text-white/70">{step === 3 ? "checking payment…" : "business account"}</p>
+              <p className="text-[11px] text-white/70">{"business account"}</p>
             </div>
           </div>
           <div className="flex h-[380px] flex-col justify-end gap-2 p-3 text-[12.5px] leading-snug" aria-live="polite">
             {step >= 1 && (
               <div className="anim-rise max-w-[86%] self-start rounded-2xl rounded-bl-md bg-white px-3 py-2 text-ink shadow-[0_1px_0_rgba(0,0,0,.06)]">
-                Assalam o Alaikum Ali! Iron Republic ki membership aaj renew hogi. Fees: PKR 5,000. Raast par payment kar ke screenshot yahan bhej dein.
+                Assalam o Alaikum Ali! Iron Republic ki membership aaj renew hogi. Fees: PKR 5,000. Raast par payment kar ke screenshot is link par upload kar dein.
                 <span className="mt-0.5 block text-right text-[10px] text-ink-3">10:00 am</span>
               </div>
             )}
             {step >= 2 && (
               <div className="anim-rise w-[62%] self-end rounded-2xl rounded-br-md bg-[#d9fdd3] p-1.5 shadow-[0_1px_0_rgba(0,0,0,.06)]">
                 <div className="receipt-paper rounded-xl border border-line p-2.5">
-                  <p className="text-[10px] text-ink-3">Raast transfer</p>
+                  <p className="text-[10px] text-ink-3">Uploaded from the link · Raast transfer</p>
                   <p className="font-display text-[19px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                     Rs. 5,000
                   </p>
@@ -74,7 +74,7 @@ export function FeeLoop() {
             )}
             {step >= 4 && (
               <div className="anim-rise max-w-[86%] self-start rounded-2xl rounded-bl-md bg-white px-3 py-2 text-ink shadow-[0_1px_0_rgba(0,0,0,.06)]">
-                Shukriya Ali! PKR 5,000 mil gaye. Membership ab 12 Jan tak active hai. Milte hain gym mein!
+                Shukriya Ali! PKR 5,000 mil gaye. Iron Republic membership 12 Jan tak paid hai.
                 <span className="mt-0.5 block text-right text-[10px] text-ink-3">10:15 am</span>
               </div>
             )}
@@ -84,6 +84,7 @@ export function FeeLoop() {
 
       {/* What the gym sees */}
       <div className="space-y-3 pb-2">
+        <p className="text-xs text-ink-3">An example, with made-up names and numbers.</p>
         <div className="rounded-[16px] border border-line bg-paper p-4">
           <p className="text-xs text-ink-3">Ali Raza · device ID 1043</p>
           <p className={cx("mt-1 font-display text-[19px] font-semibold leading-tight transition-colors", paid ? "text-paid" : "text-ink")} style={{ fontFamily: "var(--font-display)" }}>
@@ -99,7 +100,7 @@ export function FeeLoop() {
           <p className="mt-1 font-display text-[26px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
             PKR {paid ? "817,500" : "812,500"}
           </p>
-          <p className="mt-2 text-xs text-white/60">{paid ? "Confirmed by Usman at reception, one tap" : "Screenshot waiting in the inbox"}</p>
+          <p className="mt-2 text-xs text-white/60">{paid ? "Confirmed at reception, one tap" : step >= 2 ? "Screenshot waiting in the inbox" : "Waiting for payment"}</p>
         </div>
       </div>
     </div>

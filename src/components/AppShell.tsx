@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { act, api } from "@/lib/api";
-import { diffDays } from "@/lib/dates";
+import { diffDays, todayIn } from "@/lib/dates";
 import { ROLE_LABEL, type Me, type Role } from "@/lib/types";
 import { Logo } from "./Logo";
 import { useMe } from "./session";
@@ -84,7 +84,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 function Notice() {
   const me = useMe();
   const sub = me.subscription;
-  const left = sub ? diffDays(sub.trialEndsAt.slice(0, 10), me.today) : 0;
+  const left = sub ? diffDays(todayIn(me.gym!.timezone, new Date(sub.trialEndsAt)), me.today) : 0;
   const text =
     me.role === "support" ? "You're looking at this gym as GymDost support. You can see but not change anything, and the owner can see this visit."
     : me.locked ? me.locked

@@ -8,11 +8,52 @@ const READER = [
   ...["wasm-feature-detect", "is-url", "regenerator-runtime", "bmp-js", "zlibjs", "node-fetch", "whatwg-url", "tr46", "webidl-conversions"].map((p) => `${p}/**/*`),
 ].map((p) => `node_modules/${p}`);
 
+const dev = process.env.NODE_ENV === "development";
+/*
+ * What pages may load and who may show them. Everything comes from our own address; pictures can also be made
+ * on the page itself (QR codes, a receipt before upload). Next puts small scripts in its pages, and the website's pages
+ * are made at build time so they can't carry a one-time code, which is why inline scripts are allowed.
+ */
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self'${dev ? " ws:" : ""}`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+const SECURITY = [
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The camera is for scanning and for photographing receipts, on our own pages only.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+];
+
 const nextConfig: NextConfig = {
   // BUILD_STANDALONE=1 makes a folder that runs on an ordinary server without installing packages.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   serverExternalPackages: ["tesseract.js"],
   outputFileTracingIncludes: { "/api/inbox": READER, "/api/pay/*": READER, "/api/jobs/tick": READER },
+  poweredByHeader: false,
+  async headers() {
+    // Door machines call /iclock/* and /d/KEY/iclock/* with very simple software: their answers stay bare.
+    // Receipt pictures (/api/files) set their own, stricter rules.
+    const pages = "/((?!iclock/|d/[^/]+/iclock/|api/files/).*)";
+    return [
+      { source: pages, headers: SECURITY },
+      // Only once a visitor really came over https. Not for subdomains: the door gateway has to stay on plain http.
+      { source: pages, has: [{ type: "header", key: "x-forwarded-proto", value: "https" }], headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] },
+      // These addresses are secrets themselves, so they are never passed on to another site.
+      ...["/link/:path*", "/p/:path*"].map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

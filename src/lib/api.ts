@@ -21,7 +21,7 @@ async function call<T>(method: string, path: string, body?: unknown, opts?: { ke
   }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401 && location.pathname.startsWith("/app")) location.href = `/login?next=${encodeURIComponent(location.pathname)}`;
+    if (res.status === 401 && /^\/(app|admin)(\/|$)/.test(location.pathname)) location.href = `/login?next=${encodeURIComponent(location.pathname)}`;
     throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? "Something went wrong. Try again.", json?.error?.data);
   }
   return json as T;

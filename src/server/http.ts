@@ -1,6 +1,6 @@
 import "server-only";
 import { type ZodType, z } from "zod";
-import { todayIn } from "@/lib/dates";
+import { isIsoDate, todayIn } from "@/lib/dates";
 import type { Role } from "@/lib/types";
 import { getSession, type Session } from "./auth";
 import { now } from "./clock";
@@ -125,7 +125,9 @@ export async function gymAccess(session: Session): Promise<GymAccess> {
     where g.id = ${session.gymId}`);
   const role = r?.role ?? (session.isPlatformAdmin && r?.visiting ? "support" : null);
   if (!role) throw new AppError("no_gym", "You no longer have access to this gym.", 403);
-  const locked = r.suspended || r.sub === "suspended" || r.sub === "cancelled"
+  const locked = r.suspended
+    ? "GymDost has paused this gym. You can still see and export everything. Contact us to sort it out."
+    : r.sub === "suspended" || r.sub === "cancelled"
     ? "This gym's GymDost plan has ended. You can still see and export everything. The owner can pay under Billing to start again."
     : null;
   return { gymId: r.id, staffId: r.staffId, staffName: r.staffName, role, timezone: r.timezone, locked };
@@ -139,4 +141,4 @@ export async function pageAccess() {
 }
 
 export const text = (max: number, min = 0) => z.string().trim().min(min, min ? "is required" : undefined).max(max);
-export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use a date like 2026-12-31").refine((s) => !Number.isNaN(Date.parse(s)), "isn't a real date");
+export const isoDate = z.string().refine(isIsoDate, "use a real date like 2026-12-31");

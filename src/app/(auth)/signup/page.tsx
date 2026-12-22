@@ -3,10 +3,11 @@ import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
 import { Field, inputCls } from "@/components/ui";
 import { api } from "@/lib/api";
+import { PRICING } from "@/lib/pricing";
 
 export default function SignupPage() {
   return (
-    <AuthForm title="Start your free trial" sub="14 days with every feature. No card needed." button="Create my gym"
+    <AuthForm title="Start your free trial" sub={`${PRICING.trialDays} days with every feature. No card needed.`} button="Create my gym"
       onSubmit={async (f) => {
         const v = Object.fromEntries(["name", "gymName", "area", "city", "phone", "email", "password"].map((k) => [k, String(f.get(k) ?? "")]));
         await api.post("/api/auth/signup", { ...v, acceptTerms: f.get("terms") === "on" });
