@@ -54,6 +54,19 @@ describe("who gets in", () => {
   });
 });
 
+describe("pages", () => {
+  it("open for the right people only", async () => {
+    for (const p of ["/admin", "/admin/invoices", "/admin/leads", "/admin/health", `/admin/gyms/${a.gymId}`]) {
+      const mine = await admin.raw("GET", p);
+      expect(mine.status, p).toBe(200); expect(await mine.text(), p).toContain("Jobs and record");
+      const theirs = await (await a.owner.raw("GET", p)).text(); // streamed, so what matters is what it holds
+      expect(theirs, p).not.toContain("Jobs and record");
+      expect((await new Client().raw("GET", p)).headers.get("location"), p).toBe("/login?next=/admin");
+    }
+    for (const p of ["/app/billing", "/app/billing/test-payment", "/app/settings", "/app/account"]) expect((await a.owner.raw("GET", p)).status, p).toBe(200);
+  });
+});
+
 describe("gyms", () => {
   it("finds gyms by name, owner's phone and status", async () => {
     const find = async (q: string) => (await admin.ok(GET, `/api/admin/gyms?${q}`)).map((g: any) => g.name);

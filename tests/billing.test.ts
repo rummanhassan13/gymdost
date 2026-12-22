@@ -18,7 +18,7 @@ const trialEnds = (g: TestGym, iso: string) => sql()`update gymdost.subscription
 let code = 5000;
 async function members(g: TestGym, n: number, due: string, extra: Record<string, unknown> = {}) {
   const rows = Array.from({ length: n }, () => ({ gym_id: g.gymId, code: ++code, name: `M ${code}`, plan_id: g.planId, join_date: "2026-01-01", due_date: due, anchor_day: Number(due.slice(8)), ...extra }));
-  await sql()`insert into gymdost.members ${sql()(rows)}`;
+  await sql().begin(async (tx) => { await tx`set local search_path = gymdost, pg_temp`; await tx`insert into members ${tx(rows)}`; });
 }
 const pay = (invoiceId: string) => { // what the pretend payment company sends
   const body = JSON.stringify({ eventId: `evt_${invoiceId}`, kind: "paid", invoiceId, amount: 2500, currency: "PKR", paymentRef: `ref_${invoiceId}` });

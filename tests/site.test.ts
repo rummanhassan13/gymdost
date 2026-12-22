@@ -73,9 +73,12 @@ describe("deleting a gym at its owner's request", () => {
     const g = await newGym("Deleted Gym"), other = await newGym("Kept Gym");
     const inv = await g.owner.ok("POST", "/api/staff", { name: "Works in both", phone: other.phone, role: "trainer" });
     await g.staff("manager");
-    const [m] = await sql()`insert into gymdost.members (gym_id, code, name, plan_id, join_date, due_date, anchor_day) values (${g.gymId}, 1001, 'Gone', ${g.planId}, '2026-01-01', '2026-01-01', 1) returning id`;
-    await sql()`insert into gymdost.payments (gym_id, receipt_no, member_id, plan_name, price, amount, method, paid_at, recorded_name, source, cycles, prev_due, prev_anchor, period_from, period_to, credit_before, credit_after)
-      values (${g.gymId}, 1, ${m.id}, 'Monthly', 5000, 5000, 'cash', now(), 'x', 'desk', 1, '2026-01-01', 1, '2026-01-01', '2026-02-01', 0, 0)`;
+    await sql().begin(async (tx) => {
+      await tx`set local search_path = gymdost, pg_temp`;
+      const [m] = await tx`insert into members (gym_id, code, name, plan_id, join_date, due_date, anchor_day) values (${g.gymId}, 1001, 'Gone', ${g.planId}, '2026-01-01', '2026-01-01', 1) returning id`;
+      await tx`insert into payments (gym_id, receipt_no, member_id, plan_name, price, amount, method, paid_at, recorded_name, source, cycles, prev_due, prev_anchor, period_from, period_to, credit_before, credit_after)
+        values (${g.gymId}, 1, ${m.id}, 'Monthly', 5000, 5000, 'cash', now(), 'x', 'desk', 1, '2026-01-01', 1, '2026-01-01', '2026-02-01', 0, 0)`;
+    });
     await sql()`insert into gymdost.invoices (gym_id, number, plan, period_start, period_end, active_members, amount, due_date) values (${g.gymId}, ${"X-" + g.slug}, 'starter', '2026-01-01', '2026-02-01', 1, 2500, '2026-01-08')`;
     const url = process.env.DATABASE_URL!;
     expect(await deleteGym(url, g.slug)).toMatchObject({ deleted: false, members: 1, payments: 1 });
