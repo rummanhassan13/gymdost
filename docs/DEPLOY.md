@@ -48,6 +48,15 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 Check it: `https://your-address/api/health` answers `{"ok":true}`.
 
+### All on Vercel and Supabase, with nothing on your computer
+
+Good for showing GymDost with made-up data. It needs no Cloudflare account, but door machines can't connect without the gateway, because they speak plain http.
+
+1. **Files:** in Supabase's Storage make a private bucket called `receipts`, and under Storage → S3 make an access key. Set `R2_ENDPOINT` to the endpoint shown there (it ends in `/storage/v1/s3`), `R2_REGION` to the project's region, `R2_BUCKET` to `receipts`, and the two keys. The free plan holds 1 GB.
+2. **Database and clock:** a production build on Vercel brings the database up to date by itself (`scripts/on-deploy.ts`). With `CLOCK_IN_DATABASE=1` it also has Supabase call the clock every 5 minutes.
+3. **Demo gym:** set `DEMO_LINKS` to two different long random texts with a comma between. The next production build makes the demo gym (20 minutes or more, once), and `/link/<first>` and `/link/<second>` let its owner (`owner@example.com`) and front desk (`desk@example.com`) choose their passwords within 7 days.
+4. **Check:** set `CHECK_LIVE=1` for one more deployment. The build log then says what worked. Remove it afterwards.
+
 ## 4. The clock and the door
 
 Deploy `gateway/` (its README has the steps), then set `DOOR_URL` in the app. It starts the clock every 5 minutes, which also keeps the free database awake. Without Cloudflare, let any scheduler call this every 5 minutes:

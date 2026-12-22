@@ -21,11 +21,11 @@ export interface Storage {
 const KEY = /^[0-9a-f-]{36}\/[a-z]+\/[0-9a-f-]{36}\.[a-z]{3,4}$/;
 const checked = (key: string) => { if (!KEY.test(key)) throw new Error("Bad storage key"); return key; };
 
-/** Cloudflare R2 through its S3 API. */
+/** Cloudflare R2 through its S3 API, or another service with the same API (Supabase Storage: set R2_ENDPOINT and R2_REGION). */
 function r2(): Storage {
   const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = process.env;
   const base = `${(process.env.R2_ENDPOINT || `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`).replace(/\/$/, "")}/${R2_BUCKET}`;
-  const aws = new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID!, secretAccessKey: R2_SECRET_ACCESS_KEY!, service: "s3", region: "auto", retries: 2 });
+  const aws = new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID!, secretAccessKey: R2_SECRET_ACCESS_KEY!, service: "s3", region: process.env.R2_REGION || "auto", retries: 2 });
   const call = (method: string, key: string, init: RequestInit = {}) => aws.fetch(`${base}/${checked(key)}`, { method, signal: AbortSignal.timeout(20_000), ...init });
   return {
     async put(key, bytes, mime) {

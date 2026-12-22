@@ -5,6 +5,7 @@
       "build/full-product": false
     }
   },
+  "buildCommand": "npm run vercel-build",
   "regions": [
     "bom1"
   ],

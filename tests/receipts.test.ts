@@ -207,15 +207,15 @@ describe("Cloudflare R2 storage, against a stand-in on this machine", () => {
         seen.push(`${req.method} ${req.url}`);
         if (broken-- > 0) return end(500);
         // Check the AWS signature the way the real service does, so a wrong path, date or header would fail here too.
-        const m = /^AWS4-HMAC-SHA256 Credential=made-up-id\/(\d{8})\/auto\/s3\/aws4_request, ?SignedHeaders=([^,]+), ?Signature=([0-9a-f]{64})$/.exec(req.headers.authorization ?? "");
+        const m = /^AWS4-HMAC-SHA256 Credential=made-up-id\/(\d{8})\/(?:auto|ap-south-1)\/s3\/aws4_request, ?SignedHeaders=([^,]+), ?Signature=([0-9a-f]{64})$/.exec(req.headers.authorization ?? "");
         const date = String(req.headers["x-amz-date"] ?? "");
         if (!m || !date.startsWith(m[1])) return end(403);
         const names = m[2].split(";");
         const payload = String(req.headers["x-amz-content-sha256"]);
         if (payload !== "UNSIGNED-PAYLOAD" && payload !== hash(body)) return end(400);
         const canonical = [req.method, req.url, "", ...names.map((n) => `${n}:${String(req.headers[n]).trim()}`), "", m[2], payload].join("\n");
-        const key = mac(mac(mac(mac(`AWS4${SECRET}`, m[1]), "auto"), "s3"), "aws4_request");
-        const want = mac(key, ["AWS4-HMAC-SHA256", date, `${m[1]}/auto/s3/aws4_request`, hash(canonical)].join("\n")).toString("hex");
+        const key = mac(mac(mac(mac(`AWS4${SECRET}`, m[1]), process.env.R2_REGION || "auto"), "s3"), "aws4_request");
+        const want = mac(key, ["AWS4-HMAC-SHA256", date, `${m[1]}/${process.env.R2_REGION || "auto"}/s3/aws4_request`, hash(canonical)].join("\n")).toString("hex");
         if (want !== m[3]) return end(403);
         if (req.method === "PUT") { store.set(req.url!, { body, type: String(req.headers["content-type"]) }); return end(200); }
         if (req.method === "DELETE") { store.delete(req.url!); return end(204); }
@@ -235,6 +235,13 @@ describe("Cloudflare R2 storage, against a stand-in on this machine", () => {
     expect(Buffer.from((await storage().get(key))!).equals(bytes)).toBe(true);
     await storage().remove(key);
     expect(await storage().get(key)).toBeNull();
+  });
+  it("works with Supabase Storage's kind of address and region", async () => {
+    Object.assign(process.env, { R2_ENDPOINT: `${url}/storage/v1/s3`, R2_REGION: "ap-south-1" });
+    await storage().put(key, picture("jc-1.jpg"), "image/jpeg");
+    expect(store.has(`/storage/v1/s3/gymdost/${key}`)).toBe(true);
+    expect(await storage().get(key)).not.toBeNull();
+    process.env.R2_ENDPOINT = url; delete process.env.R2_REGION;
   });
   it("tries again after a hiccup, and says so when keys are wrong or missing", async () => {
     broken = 1;
