@@ -93,6 +93,12 @@ export interface Approval {
   decidedName: string | null;
   createdAt: string;
   decidedAt: string | null;
+  /** What the person who decided wrote back. */
+  decisionNote?: string;
+  /** The member as they are now, to decide on (GET /api/approvals). */
+  memberStatus?: MemberStatus;
+  memberDue?: string;
+  memberFee?: number;
 }
 
 export interface AuditEntry { id: number; at: string; actor: string; action: string; detail: string }
