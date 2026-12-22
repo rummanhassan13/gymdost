@@ -321,12 +321,13 @@ describe("changing and leaving", () => {
   it("one gym's odd data doesn't hold up the others", async () => {
     const bad = await newGym("Broken Gym"), good = await newGym("Fine Gym");
     for (const x of [bad, good]) await trialEnds(x, "2027-02-01T10:00:00+05:00");
-    await sql()`update gymdost.gyms set timezone = 'Not/AZone' where id = ${bad.gymId}`;
+    await sql().unsafe(`create function gymdost.break_one() returns trigger language plpgsql as $$ begin if new.gym_id = '${bad.gymId}' then raise exception 'broken on purpose'; end if; return new; end $$;
+      create trigger break_one before insert on gymdost.invoices for each row execute function gymdost.break_one()`);
     await at("2027-02-01");
     const r = await (await fetch(`${BASE()}/api/jobs/tick?job=billing`, { method: "POST", headers: { "x-gateway-secret": process.env.GATEWAY_SECRET! } })).json();
     expect(r.billing.failed).toContain("Billing failed for 1");
     expect(await invoices(good)).toHaveLength(1);
-    await sql()`update gymdost.gyms set timezone = 'Asia/Karachi' where id = ${bad.gymId}`;
+    await sql().unsafe("drop trigger break_one on gymdost.invoices; drop function gymdost.break_one()");
     await tick();
     expect(await invoices(bad)).toHaveLength(1);
   });
