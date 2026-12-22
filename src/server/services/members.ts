@@ -13,15 +13,16 @@ export type Actor = Pick<GymCtx, "tx" | "gymId" | "actor" | "today"> & { userId:
 
 /** Members with their status and door access, as the screens show them. `where` narrows the list. */
 export async function listMembers(tx: Tx, opts: { id?: string; includeArchived?: boolean } = {}): Promise<Member[]> {
+  const since = new Date(now().getTime() - 30 * 86_400_000).toISOString(); // worked out here so the index can use it
   const rows = await tx`
     select m.id, m.code, m.name, m.phone, m.gender, m.plan_id, p.name as plan_name, p.months as plan_months, s.price, m.custom_price,
       m.trainer_id, m.join_date, m.due_date, m.anchor_day, m.credit, m.frozen_from, m.frozen_until, m.override_until, m.opt_in, m.lang, m.notes,
-      s.status, s.access, s.access_reason, coalesce(v.n, 0) as visits30, v.last as last_visit, r.last_reminder, m.created_at
+      s.status, s.access, s.access_reason, v.n as visits30, l.at as last_visit, r.last_reminder, m.created_at
     from members m
     join member_state s on s.member_id = m.id
     join plans p on p.id = m.plan_id
-    left join lateral (select count(*) filter (where c.at > app_now() - interval '30 days')::int as n, max(c.at) as last
-      from checkins c where c.member_id = m.id and c.result = 'allowed') v on true
+    left join lateral (select count(*)::int as n from checkins c where c.member_id = m.id and c.result = 'allowed' and c.at > ${since}) v on true
+    left join lateral (select c.at from checkins c where c.member_id = m.id and c.result = 'allowed' order by c.at desc limit 1) l on true
     left join lateral (select jsonb_build_object('template', g.template, 'status', g.status, 'at', coalesce(g.sent_at, g.created_at)) as last_reminder
       from messages g where g.member_id = m.id and g.template in ('before','today','overdue') and g.status not in ('skipped','failed')
       order by g.created_at desc limit 1) r on true

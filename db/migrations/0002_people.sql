@@ -33,6 +33,11 @@ create trigger approvals_guard before update on approvals for each row execute f
 alter table members add column freeze_anchor int check (freeze_anchor between 1 and 31);
 create index members_trainer on members(gym_id, trainer_id) where trainer_id is not null;
 
+-- The member list needs, for every member at once: visits in 30 days, the last visit and the last reminder.
+create index checkins_visits on checkins(member_id, at desc) include (gym_id) where result = 'allowed';
+create index messages_last_reminder on messages(member_id, created_at desc) include (gym_id, template, status, sent_at)
+  where template in ('before','today','overdue') and status not in ('skipped','failed');
+
 -- Adding a member is also a way to give free days or a cheaper fee, so the same limits apply there.
 create function members_insert_guard() returns trigger language plpgsql as $$
 begin
