@@ -312,7 +312,7 @@ describe("requests from the desk", () => {
     const r = await manager.ok("POST", `/api/approvals/${data.id}`, { decision: "approve" });
     expect(r.payment).toMatchObject({ renewed: true, dueDate: "2027-06-10", creditAfter: 0 });
     const d = await desk.ok("GET", `/api/members/${m.id}`);
-    expect(d.payments[0]).toMatchObject({ amount: 4000, discount: 1000, ref: "tx-99 ab", recordedName: "Mina Manager", paidAt: expect.stringContaining("2027-05-10") });
+    expect(d.payments[0]).toMatchObject({ amount: 4000, discount: 1000, ref: "tx-99 ab", recordedName: "Dua Desk", paidAt: expect.stringContaining("2027-05-10") });
     const used = await ask(desk, (await add(desk, g)).id, "accept_short", { amount: 4000, method: "bank", ref: "TX99AB" });
     expect([used.status, used.error?.code]).toEqual([409, "duplicate_ref"]);
   });
