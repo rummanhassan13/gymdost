@@ -11,7 +11,8 @@ import PaymentsPage from "../src/app/app/payments/page";
 import { RecordPaymentModal } from "../src/components/payments";
 import { SessionProvider } from "../src/components/session";
 import { Toaster } from "../src/components/ui";
-import { type Client, newGym, setClock, sql, type TestGym } from "./helpers/client";
+import { type Client, newGym, setClock, type TestGym } from "./helpers/client";
+import { sql } from "./helpers/gymdb";
 
 /* The real screens against the real API. Only the member and approval addresses, which another part builds, are answered here. */
 const nav = vi.hoisted(() => ({ id: "" }));
@@ -128,7 +129,7 @@ describe("recording a payment", () => {
     expect(await stored()).toHaveLength(1);
   });
   it("renews a free member and stops an extra zero", async () => {
-    await sql().begin(async (tx) => { await tx`set local search_path = gymdost, pg_temp`; await tx`update members set custom_price = 0 where id = ${m1}`; });
+    await sql().begin(async (tx) => { await tx`update members set custom_price = 0 where id = ${m1}`; });
     const u = await show(desk, <RecordPaymentModal open onClose={() => {}} memberId={m1} />);
     await u.click(await button("Renew with nothing to pay"));
     expect(await screen.findByText(/is paid until 20 January 2027/)).toBeTruthy();

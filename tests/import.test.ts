@@ -1,7 +1,8 @@
 import Papa from "papaparse";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { cleanPhone, dateOrder, decodeSheet, guessColumns, guessMonths, nextOwnDay, pickRows, readDate, readMoney, readTable, settleDate, type FieldKey, type SheetRow } from "../src/lib/import";
-import { type Client, newGym, setClock, sql, type TestGym } from "./helpers/client";
+import { type Client, newGym, setClock, type TestGym } from "./helpers/client";
+import { sql } from "./helpers/gymdb";
 
 /** The same steps the page takes with a file. */
 const load = (text: string, map?: Partial<Record<FieldKey, number>>) => {

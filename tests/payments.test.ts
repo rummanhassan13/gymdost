@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { withGym } from "../src/server/db";
 import { recordPayment } from "../src/server/services/payments";
-import { type Client, newGym, setClock, sql, type TestGym } from "./helpers/client";
+import { type Client, newGym, setClock, type TestGym } from "./helpers/client";
+import { sql } from "./helpers/gymdb";
 
 let gym: TestGym, other: TestGym, owner: Client, manager: Client, desk: Client, trainer: Client, code = 5000;
 type M = { dueDate?: string; anchor?: number; price?: number | null; credit?: number; name?: string; optIn?: boolean; planId?: string };
@@ -17,7 +18,7 @@ const state = async (id: string) => (await sql()`select due_date::text as due, a
 const pay = (c: Client, memberId: string, amount: number, extra: object = {}) => c.post("/api/payments", { memberId, amount, method: "cash", ...extra });
 const reverse = (id: string, c = owner) => c.post(`/api/payments/${id}/reverse`, { reason: "Entered twice" });
 /** Changes a member the way the member screens do. */
-const edit = (id: string, set: string) => sql().begin(async (tx) => { await tx`set local search_path = gymdost, pg_temp`; await tx.unsafe(`update members set ${set} where id = '${id}'`); });
+const edit = (id: string, set: string) => sql().begin(async (tx) => { await tx.unsafe(`update members set ${set} where id = '${id}'`); });
 const count = async (id: string) => (await sql()`select count(*)::int as n from gymdost.payments where member_id = ${id}`)[0].n;
 
 beforeAll(async () => {

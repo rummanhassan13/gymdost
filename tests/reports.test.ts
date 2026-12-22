@@ -1,7 +1,8 @@
 import Papa from "papaparse";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { csvCell } from "../src/lib/csv";
-import { type Client, newGym, setClock, sql, type TestGym } from "./helpers/client";
+import { type Client, newGym, setClock, type TestGym } from "./helpers/client";
+import { sql } from "./helpers/gymdb";
 
 let code = 100;
 async function member(g: TestGym, due: string, o: Record<string, unknown> = {}) {
