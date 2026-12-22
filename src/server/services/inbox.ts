@@ -119,22 +119,17 @@ const candidates = async (tx: Tx, gymId: string) => (await tx`
 
 /* ---------- looking at the inbox ---------- */
 type Row = Record<string, any>;
-const LOOKALIKE = ["OILSBZG", "0115826"] as const; // letters and digits a reader, or a cheat, mixes up
-
 const rows = (tx: Tx, gymId: string, where: ReturnType<Tx>, tail: ReturnType<Tx>) => tx`
   select i.*, g.raast_id, g.account_title, g.name as gym_name, g.timezone,
     case when m.id is null then null else jsonb_build_object('id', m.id, 'name', m.name, 'code', m.code, 'planName', pl.name, 'months', pl.months, 'price', s.price, 'credit', m.credit,
       'due', greatest(0, s.price - m.credit), 'dueDate', m.due_date, 'anchorDay', m.anchor_day, 'status', s.status, 'lang', m.lang, 'optIn', m.opt_in, 'archived', m.archived_at is not null) end as member,
     case when p.id is null then null else jsonb_build_object('receiptNo', p.receipt_no, 'amount', p.amount, 'reversed', p.status = 'reversed') end as payment,
-    used.who as used_for, used.status as used_status, near.who as near_who, d.same_id, d.same_image
+    used.who as used_for, used.status as used_status, d.same_id, d.same_image
   from inbox_items i join gyms g on g.id = i.gym_id
   left join members m on m.id = i.member_id left join plans pl on pl.id = m.plan_id left join member_state s on s.member_id = m.id
   left join payments p on p.id = i.payment_id
   left join lateral (select u.status, um.name || ', receipt ' || u.receipt_no as who from payments u join members um on um.id = u.member_id
-    where i.status = 'pending' and u.gym_id = i.gym_id and u.ref_norm = i.txn_norm order by u.status = 'confirmed' desc, u.recorded_at desc limit 1) used on true
-  left join lateral (select um.name || ', receipt ' || u.receipt_no || ' (' || u.ref || ')' as who from payments u join members um on um.id = u.member_id
-    where i.status = 'pending' and length(i.txn_norm) >= 8 and u.gym_id = i.gym_id and u.status = 'confirmed' and u.ref_norm <> i.txn_norm and u.recorded_at > app_now() - interval '120 days'
-      and translate(u.ref_norm, ${LOOKALIKE[0]}, ${LOOKALIKE[1]}) = translate(i.txn_norm, ${LOOKALIKE[0]}, ${LOOKALIKE[1]}) limit 1) near on true
+    where i.status = 'pending' and u.gym_id = i.gym_id and u.ref_norm is not null and u.ref_norm = i.txn_norm order by u.status = 'confirmed' desc, u.recorded_at desc limit 1) used on true
   left join lateral (select coalesce(bool_or(o.txn_norm = i.txn_norm), false) as same_id, coalesce(bool_or(o.file_id = i.file_id), false) as same_image from inbox_items o
     where i.status = 'pending' and o.gym_id = i.gym_id and o.id <> i.id and (o.txn_norm = i.txn_norm or o.file_id = i.file_id)) d on true
   where i.gym_id = ${gymId} and ${where} ${tail}`;
@@ -168,6 +163,7 @@ function suggest(r: Row, people: Candidate[]) {
   return sure ? [{ id: sure.id, name: sure.name, due: sure.due, reason: m.reason! }] : m.suggestions;
 }
 async function shape(tx: Tx, gymId: string, list: Row[]): Promise<InboxItem[]> {
+  await addLookalikes(tx, gymId, list);
   const unmatched = (r: Row) => !r.member && r.status === "pending";
   const people = list.some(unmatched) ? await candidates(tx, gymId) : [];
   return list.map((r) => ({
@@ -176,6 +172,22 @@ async function shape(tx: Tx, gymId: string, list: Row[]): Promise<InboxItem[]> {
     member: r.member, matchReason: r.matchReason, flags: flagsOf(r), usedFor: r.usedFor ?? r.nearWho ?? null, suggestions: unmatched(r) ? suggest(r, people) : [],
     status: r.status, payment: r.payment, rejectReason: r.rejectReason, resolvedName: r.resolvedName, resolvedAt: r.resolvedAt,
   }));
+}
+
+/**
+ * Finds confirmed payments whose ID differs only by letters that a reader, or a cheat, swaps for digits: O and 0, I and 1.
+ * One pass over the gym's payments, however many screenshots are open.
+ */
+async function addLookalikes(tx: Tx, gymId: string, list: Row[]) {
+  const fold = (id: string) => id.replace(/[OILSBZG]/g, (c) => "0115826"["OILSBZG".indexOf(c)]);
+  const open = list.filter((r) => r.status === "pending" && (r.txnNorm?.length ?? 0) >= 8);
+  if (!open.length) return;
+  const near = await tx`select p.ref, p.ref_norm, p.receipt_no, m.name from payments p join members m on m.id = p.member_id
+    where p.gym_id = ${gymId} and p.status = 'confirmed' and translate(p.ref_norm, 'OILSBZG', '0115826') = any(${open.map((r) => fold(r.txnNorm))})`;
+  for (const r of open) {
+    const n = near.find((x) => x.refNorm !== r.txnNorm && fold(x.refNorm) === fold(r.txnNorm));
+    if (n) r.nearWho = `${n.name}, receipt ${n.receiptNo} (${n.ref})`;
+  }
 }
 
 const PAGE = 40;

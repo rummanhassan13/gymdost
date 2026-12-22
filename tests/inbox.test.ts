@@ -414,6 +414,24 @@ describe("the reader in the background", () => {
   });
 });
 
+it("stays quick with years of payments and a full inbox", async () => {
+  const x = await newGym("Big Gym");
+  const m = await addMember(x, { name: "Regular One" });
+  await sql()`insert into gymdost.members (gym_id, code, name, plan_id, join_date, due_date, anchor_day) select ${x.gymId}, 20000 + n, (array['Ali','Bilal','Hamza','Usman','Zain','Saad','Omer','Hira','Sana','Nida'])[1 + n % 10] || ' ' || (array['Khan','Ahmed','Raza','Malik','Tariq','Iqbal','Shah'])[1 + n % 7] || ' ' || chr(65 + n % 26) || 'a' || n % 90, ${x.planId}, '2026-01-01', '2026-12-22', 22 from generate_series(1, 2000) n`;
+  await sql()`insert into gymdost.payments (gym_id, receipt_no, member_id, plan_name, price, amount, method, ref, ref_norm, paid_at, recorded_name, source, cycles, prev_due, prev_anchor, period_from, period_to, credit_before, credit_after)
+    select ${x.gymId}, 100 + n, ${m}, 'Monthly', 5000, 5000, 'raast', 'T' || 7000000000 + n, 'T' || 7000000000 + n, now(), 'x', 'desk', 1, '2026-01-01', 1, '2026-01-01', '2026-02-01', 0, 0 from generate_series(1, 40000) n`;
+  await sql()`insert into gymdost.inbox_items (gym_id, via, read_status, amount, txn_id, txn_norm, sender_name, received_at) select ${x.gymId}, 'desk', 'done', 5000, 'T' || 7000000000 + n * 400, 'T' || 7000000000 + n * 400, 'KASHIF NAWAZ', ${NOW} from generate_series(1, 200) n`;
+  await sql()`analyze gymdost.payments, gymdost.inbox_items, gymdost.members`;
+  await x.owner.get("/api/inbox");
+  const t = Date.now();
+  const r = await x.owner.ok<InboxList>("GET", "/api/inbox");
+  const ms = Date.now() - t;
+  console.log("[big inbox]", ms, "ms");
+  expect(r.items).toHaveLength(200);
+  expect(r.items.filter((i) => i.flags.includes("used"))).toHaveLength(100);
+  expect(ms).toBeLessThan(4000);
+});
+
 it("keeps the promise that no page or service in this part imports the old demo", () => {
   for (const f of ["src/app/app/inbox/page.tsx", "src/app/p/[code]/FeeScreen.tsx", "src/server/services/inbox.ts"]) expect(readFileSync(f, "utf8")).not.toContain("@/demo");
 });

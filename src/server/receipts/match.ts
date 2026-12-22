@@ -1,6 +1,16 @@
 import type { MemberStatus } from "@/lib/types";
 
 /* ---------- names ---------- */
+/** Remembers answers: the same few hundred words come up in every gym's list again and again. */
+function remember<T>(fn: (k: string) => T, most: number) {
+  const seen = new Map<string, T>();
+  return (k: string): T => {
+    let v = seen.get(k);
+    if (v === undefined) { if (seen.size >= most) seen.clear(); seen.set(k, (v = fn(k))); }
+    return v;
+  };
+}
+const alike = remember((a) => remember((b) => jaroWinkler(a, b), 5000), 50);
 const jaroWinkler = (a: string, b: string) => {
   if (a === b) return 1;
   const span = Math.max(0, Math.floor(Math.max(a.length, b.length) / 2) - 1);
@@ -16,12 +26,12 @@ const jaroWinkler = (a: string, b: string) => {
   return jaro + p * 0.1 * (1 - jaro);
 };
 /** "MR. MUHAMMAD BILAL-AHMED" becomes [bilal, ahmed]. Muhammad is so common, and so often shortened, that it tells people apart badly. */
-function words(name: string) {
+const words = remember((name: string) => {
   const all = name.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^\p{L}]+/gu, " ").trim().split(" ").filter(Boolean)
     .filter((w) => !/^(mr|mrs|ms|miss|dr)$/.test(w));
   const rest = all.filter((w) => !/^(m|md|mohd|muh|muhammad|mohammad|mohammed|muhammed|mohamed)$/.test(w));
   return rest.length ? rest : all;
-}
+}, 10_000);
 /** How alike two names are, 0 to 1. Order doesn't matter; one shared first name alone is never a sure match. */
 export function nameScore(a: string, b: string): number {
   const x = words(a), y = words(b);
@@ -32,7 +42,7 @@ export function nameScore(a: string, b: string): number {
   let sum = 0;
   for (const w of s) {
     let best = 0, at = -1;
-    left.forEach((v, i) => { const r = w.length === 1 || v.length === 1 ? (w[0] === v[0] ? 0.8 : 0) : jaroWinkler(w, v); if (r > best) { best = r; at = i; } });
+    left.forEach((v, i) => { const r = w.length === 1 || v.length === 1 ? (w[0] === v[0] ? 0.8 : 0) : s === x ? alike(w)(v) : alike(v)(w); if (r > best) { best = r; at = i; } });
     if (at >= 0) left.splice(at, 1);
     sum += best < 0.8 ? best * 0.5 : best;
   }

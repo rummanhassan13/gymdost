@@ -14,3 +14,6 @@ create index inbox_queue on inbox_items(next_read_at) where status = 'pending' a
 create index inbox_file on inbox_items(gym_id, file_id);
 create index inbox_member on inbox_items(member_id, received_at desc);
 create index inbox_done on inbox_items(gym_id, resolved_at desc) where status <> 'pending';
+
+-- "Was this transaction ID used before?", also for reversed payments
+create index payments_ref_any on payments(gym_id, ref_norm) where ref_norm is not null;
