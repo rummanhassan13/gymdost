@@ -1,125 +1,145 @@
-export type Role = "owner" | "receptionist";
+/** Shapes the API sends and the screens use. Dates are "YYYY-MM-DD", times are ISO strings, money is whole PKR. */
+export const ROLES = ["owner", "manager", "receptionist", "trainer"] as const;
+export type Role = (typeof ROLES)[number];
 export type Lang = "en" | "roman" | "ur";
-export type WaMode = "click" | "shared" | "own";
 export type PayMethod = "cash" | "raast" | "wallet" | "bank" | "card";
+export type MemberStatus = "active" | "due_soon" | "due_today" | "overdue" | "frozen" | "lapsed" | "archived";
+export type TemplateKey = "before" | "today" | "overdue" | "confirmed" | "partial";
 
-export interface Plan {
-  id: string;
-  name: string;
-  price: number; // PKR per cycle
-  months: number;
-}
+export interface Plan { id: string; name: string; price: number; months: number; active: boolean; sort: number; members?: number }
 
 export interface Member {
   id: string;
-  code: string; // device user ID / member number
+  code: number; // number on the door device
   name: string;
-  phone: string; // +92XXXXXXXXXX
-  gender: "M" | "F";
+  phone: string | null; // +92XXXXXXXXXX
+  gender: "M" | "F" | null;
   planId: string;
-  joinDate: string; // ISO date
-  renewalDate: string; // next due date, ISO date
-  frozenUntil?: string;
+  planName: string;
+  planMonths: number;
+  price: number; // this member's fee per cycle (own price if set, else the plan's)
+  customPrice: number | null;
+  trainerId: string | null;
+  joinDate: string;
+  dueDate: string;
+  anchorDay: number;
+  credit: number; // part payment waiting; negative = still owes
+  frozenFrom: string | null;
+  frozenUntil: string | null; // last frozen day
+  overrideUntil: string | null;
   optIn: boolean;
   lang: Lang;
-  notes?: string;
+  notes: string;
+  status: MemberStatus;
+  access: boolean;
+  accessReason: string | null;
   visits30: number;
-  lastVisit?: string; // ISO datetime
-  deviceEnabled: boolean;
+  lastVisit: string | null;
+  lastReminder: { template: TemplateKey; status: MessageStatus; at: string } | null;
+  createdAt: string;
 }
 
 export interface Payment {
   id: string;
+  receiptNo: number;
   memberId: string;
+  memberName: string;
+  planName: string;
+  price: number;
   amount: number;
+  discount: number;
   method: PayMethod;
-  ref?: string;
-  at: string; // ISO datetime
-  recordedBy: string;
-  source: "desk" | "inbox";
-  status: "confirmed" | "reversed";
-  reverseReason?: string;
+  ref: string | null;
+  paidAt: string;
+  recordedName: string;
+  source: "desk" | "inbox" | "import";
+  cycles: number;
   periodFrom: string;
   periodTo: string;
+  creditAfter: number;
+  status: "confirmed" | "reversed";
+  reverseReason: string | null;
+  reversedName: string | null;
+  reversedAt: string | null;
 }
 
-export type InboxFlag = "duplicate" | "amount_mismatch" | "unknown_number" | "old_date";
-
-export interface InboxItem {
+export type MessageStatus = "todo" | "opened" | "queued" | "sending" | "sent" | "delivered" | "read" | "failed" | "skipped" | "received";
+export interface Message {
   id: string;
-  fromPhone: string;
-  fromName: string;
-  receivedAt: string;
-  memberId?: string; // best match
-  matchReason?: string;
-  receipt: {
-    kind: "Raast transfer" | "Mobile wallet" | "Bank transfer (IBFT)";
-    amount: number;
-    paidOn: string; // ISO datetime on the receipt
-    txnId: string;
-    senderName: string;
-    toAccount: string;
-  };
-  confidence: number; // 0..1
-  flags: InboxFlag[];
-  status: "pending" | "confirmed" | "rejected";
-  resolvedBy?: string;
-  rejectReason?: string;
-}
-
-export interface Checkin {
-  id: string;
-  memberId: string;
-  at: string;
-  method: "fingerprint" | "qr";
-  result: "allowed" | "blocked";
-  reason?: string;
-}
-
-export type TemplateKey = "before" | "today" | "overdue" | "confirmed";
-
-export interface MessageLog {
-  id: string;
-  memberId: string;
-  template: TemplateKey;
-  lang: Lang;
-  channel: WaMode;
-  at: string;
-  status: "queued" | "sent" | "delivered" | "read" | "replied" | "failed" | "opened";
-  costPKR: number;
-}
-
-export interface AuditEntry {
-  id: string;
-  at: string;
-  actor: string;
-  action: string;
-  detail: string;
-}
-
-export interface Staff {
-  id: string;
-  name: string;
-  role: "Owner" | "Manager" | "Receptionist" | "Trainer";
+  memberId: string | null;
+  memberName: string | null;
+  template: TemplateKey | null;
+  lang: Lang | null;
   phone: string;
-  twoStep: boolean;
-  lastActive: string;
+  body: string;
+  status: MessageStatus;
+  error: string | null;
+  automatic: boolean;
+  createdBy: string;
+  createdAt: string;
+  sentAt: string | null;
 }
 
-export interface Settings {
-  gymName: string;
-  area: string;
-  raastId: string;
-  ownerName: string;
-  ownerPhone: string;
-  waMode: WaMode;
-  ownNumber?: string;
-  ownNumberStatus: "not_connected" | "connected";
-  sharedNumberStatus: "approved";
-  defaultLang: Lang;
-  rules: { daysBefore: number; onDay: boolean; daysAfter: number };
-  graceDays: number;
-  device: { model: string; serial: string; status: "online" | "offline"; lastSeen: string; firmware: string };
-  dailySummary: boolean;
-  dailySummaryTime: string;
+export type ApprovalKind = "freeze" | "extend" | "override" | "accept_short";
+export interface Approval {
+  id: string;
+  kind: ApprovalKind;
+  memberId: string;
+  memberName: string;
+  payload: { days?: number; amount?: number; method?: PayMethod; ref?: string };
+  reason: string;
+  requestedName: string;
+  status: "pending" | "approved" | "rejected";
+  decidedName: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  /** What the person who decided wrote back. */
+  decisionNote?: string;
+  /** The member as they are now, to decide on (GET /api/approvals). */
+  memberStatus?: MemberStatus;
+  memberDue?: string;
+  memberFee?: number;
 }
+
+export interface AuditEntry { id: number; at: string; actor: string; action: string; detail: string }
+export interface Staff { id: string; userId: string; name: string; role: Role; phone: string | null; email: string | null; active: boolean; twoStep: boolean; joined: boolean; lastActive: string | null }
+
+export interface Gym {
+  id: string; slug: string; name: string; area: string; city: string; timezone: string; ownerPhone: string | null;
+  raastId: string; accountTitle: string; defaultLang: Lang; graceDays: number;
+  remindDaysBefore: number; remindOnDay: boolean; remindDaysAfter: number; remindTime: string; autoReminders: boolean;
+  waMode: "click" | "shared" | "own"; dailySummary: boolean; dailySummaryTime: string;
+}
+
+/** What the app shell knows about who is signed in (GET /api/me). */
+export interface Me {
+  user: { id: string; name: string; email: string | null; phone: string | null; totpEnabled: boolean; isPlatformAdmin: boolean };
+  gym: Gym | null;
+  role: Role | "support" | null;
+  staffId: string | null;
+  today: string; // in the gym's time zone
+  gyms: { id: string; name: string; role: Role }[];
+  subscription: { plan: "starter" | "standard"; status: "trialing" | "active" | "past_due" | "suspended" | "cancelled"; trialEndsAt: string } | null;
+  locked: string | null;
+  pendingInbox: number;
+  pendingApprovals: number;
+  toSend: number;
+}
+
+/** What each role may do. The database enforces the same limits; this drives buttons and menus. */
+export const CAN = {
+  members: ["owner", "manager", "receptionist"],
+  payments: ["owner", "manager", "receptionist"],
+  inbox: ["owner", "manager", "receptionist"],
+  override: ["owner", "manager"], // extend, freeze, open the door for 24 hours, accept a short payment
+  totals: ["owner", "manager"], // revenue totals, audit trail, exports
+  reverse: ["owner"],
+  plans: ["owner", "manager"],
+  devices: ["owner", "manager"],
+  admin: ["owner"], // staff, billing, WhatsApp settings, gym profile
+} satisfies Record<string, Role[]>;
+export const can = (role: Role | "support" | null | undefined, what: keyof typeof CAN) => !!role && (CAN[what] as string[]).includes(role);
+
+export const METHOD_LABEL: Record<PayMethod, string> = { cash: "Cash", raast: "Raast", wallet: "Mobile wallet", bank: "Bank transfer", card: "Card" };
+export const STATUS_LABEL: Record<MemberStatus, string> = { active: "Active", due_soon: "Due soon", due_today: "Due today", overdue: "Overdue", frozen: "Frozen", lapsed: "Lapsed", archived: "Left" };
+export const ROLE_LABEL: Record<Role | "support", string> = { owner: "Owner", manager: "Manager", receptionist: "Receptionist", trainer: "Trainer", support: "GymDost support" };

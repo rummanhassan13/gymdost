@@ -1,20 +1,25 @@
 "use client";
-
 import { Ban, DoorOpen, MessageCircle, Search, UserPlus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { MemberDrawer, ReminderModal } from "@/components/gym";
-import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, StatusBadge, Tabs, cx } from "@/components/ui";
-import { addMonths, displayPhone, fmtDate, isoDate, normalisePhone, pkr, relDay } from "@/lib/format";
-import { memberStatus, type MemberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
-import type { Lang } from "@/lib/types";
+import { MemberDrawer } from "@/components/gym";
+import { MemberFormModal } from "@/components/member-form";
+import { ReminderModal } from "@/components/messages";
+import { RecordPaymentModal } from "@/components/payments";
+import { useCan, useCanWrite, useMe, useToday } from "@/components/session";
+import { Avatar, Button, cx, Empty, inputCls, PageHead, Panel, StatusBadge, Tabs } from "@/components/ui";
+import { useApi } from "@/lib/api";
+import { displayPhone, fmtDate, pkr, relDay, timeAgo } from "@/lib/format";
+import { comingLess, everyMonths, matchesMember } from "@/lib/members";
+import type { Member, Plan } from "@/lib/types";
 
-type Filter = "all" | "due" | "overdue" | "active" | "frozen" | "lapsed" | "risk";
+type Filter = "all" | "due" | "overdue" | "frozen" | "lapsed" | "risk" | "left";
+const PAGE = 100;
 
 export default function MembersPage() {
-  const members = useStore((s) => s.members);
-  const plans = useStore((s) => s.plans);
-  const addMember = useStore((s) => s.addMember);
+  const trainer = useMe().role === "trainer";
+  const today = useToday();
+  const desk = useCan("members");
+  const canWrite = useCanWrite();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [plan, setPlan] = useState("all");
@@ -22,271 +27,144 @@ export default function MembersPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [remind, setRemind] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [pay, setPay] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE);
+  const left = filter === "left";
+  const { data: current, error, reload } = useApi<Member[]>("/api/members");
+  // People who left are only fetched when someone looks for them.
+  const { data: everyone, error: leftError } = useApi<Member[]>(left ? "/api/members?archived=1" : null);
+  const { data: plans } = useApi<Plan[]>(trainer ? null : "/api/plans");
 
-  const rows = useMemo(() => {
-    const now = new Date();
-    return members
-      .map((m) => ({ m, s: memberStatus(m, now) as MemberStatus }))
-      .filter(({ m, s }) => {
-        if (q && !(m.name.toLowerCase().includes(q.toLowerCase()) || m.phone.includes(q.replace(/^0/, "").replace(/\s/g, "")) || m.code.includes(q))) return false;
-        if (plan !== "all" && m.planId !== plan) return false;
-        if (filter === "due") return s === "due_today" || s === "due_soon";
-        if (filter === "overdue") return s === "overdue";
-        if (filter === "active") return s === "active" || s === "due_soon" || s === "due_today";
-        if (filter === "frozen") return s === "frozen";
-        if (filter === "lapsed") return s === "lapsed";
-        if (filter === "risk") return (s === "active" || s === "due_soon") && m.visits30 <= 3;
-        return true;
-      })
-      // Soonest renewal first; lapsed members go to the bottom so the list starts with people who still train here
-      .sort((a, b) => Number(a.s === "lapsed") - Number(b.s === "lapsed") || a.m.renewalDate.localeCompare(b.m.renewalDate));
-  }, [members, q, filter, plan]);
-
-  const counts = useMemo(() => {
-    const st = members.map((m) => ({ m, s: memberStatus(m) }));
+  const groups = useMemo(() => {
+    const all = current ?? [];
     return {
-      all: st.length,
-      due: st.filter((x) => x.s === "due_today" || x.s === "due_soon").length,
-      overdue: st.filter((x) => x.s === "overdue").length,
-      frozen: st.filter((x) => x.s === "frozen").length,
-      lapsed: st.filter((x) => x.s === "lapsed").length,
-      risk: st.filter((x) => (x.s === "active" || x.s === "due_soon") && x.m.visits30 <= 3).length,
+      all,
+      due: all.filter((m) => m.status === "due_today" || m.status === "due_soon"),
+      overdue: all.filter((m) => m.status === "overdue"),
+      frozen: all.filter((m) => m.status === "frozen"),
+      lapsed: all.filter((m) => m.status === "lapsed"),
+      risk: all.filter((m) => comingLess(m, today)),
     };
-  }, [members]);
+  }, [current, today]);
+  const source = left ? everyone?.filter((m) => m.status === "archived") : current && groups[filter as keyof typeof groups];
+  const failed = left ? leftError : error;
 
-  const toggle = (id: string) =>
-    setSelected((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  const allSel = rows.length > 0 && rows.every((r) => selected.has(r.m.id));
+  const rows = useMemo(() => (source ?? [])
+    .filter((m) => matchesMember(m, q) && (plan === "all" || m.planId === plan))
+    // Soonest fee first; lapsed members at the bottom so the list starts with people who still train here
+    .sort((a, b) => trainer ? a.name.localeCompare(b.name) : Number(a.status === "lapsed") - Number(b.status === "lapsed") || a.dueDate.localeCompare(b.dueDate) || a.name.localeCompare(b.name)),
+    [source, q, plan, trainer]);
+  const pick = <T,>(set: (v: T) => void) => (v: T) => { set(v); setShown(PAGE); };
+
+  const canSelect = desk && canWrite && !left;
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
+  const allSel = rows.length > 0 && rows.every((m) => selected.has(m.id));
+  const chosen = groups.all.filter((m) => selected.has(m.id)).map((m) => m.id); // drops anyone who has left meanwhile
 
   return (
     <>
       <PageHead
-        title="Members"
-        sub={`${counts.all} on the books. Renewal dates follow each member's own sign-up day.`}
-        action={
-          <Button variant="dark" onClick={() => setAdding(true)}>
-            <UserPlus size={16} /> Add member
-          </Button>
-        }
+        title={trainer ? "My clients" : "Members"}
+        sub={!current ? "Loading…" : trainer ? `${groups.all.length} ${groups.all.length === 1 ? "member trains" : "members train"} with you.` : `${groups.all.length} on the books. Fee dates follow each member's own day.`}
+        action={desk && <Button variant="dark" disabled={!canWrite} onClick={() => setAdding(true)}><UserPlus size={16} /> Add member</Button>}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[240px] flex-1">
+        <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
-          <input className={cx(inputCls, "pl-9")} placeholder="Search name, phone or device ID" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search members" />
+          <input className={cx(inputCls, "pl-9")} placeholder={trainer ? "Search name or number" : "Search name, phone or number"} value={q} onChange={(e) => pick(setQ)(e.target.value)} aria-label="Search members" />
         </div>
-        <select className={cx(inputCls, "w-auto")} value={plan} onChange={(e) => setPlan(e.target.value)} aria-label="Filter by plan">
-          <option value="all">All plans</option>
-          {plans.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        {!trainer && (
+          <select className={cx(inputCls, "w-auto max-w-full")} value={plan} onChange={(e) => pick(setPlan)(e.target.value)} aria-label="Filter by plan">
+            <option value="all">All plans</option>
+            {plans?.map((p) => <option key={p.id} value={p.id}>{p.name}{p.active ? "" : " (retired)"}</option>)}
+          </select>
+        )}
       </div>
-      <div className="mb-4 overflow-x-auto">
-        <Tabs
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { value: "all", label: `All ${counts.all}` },
-            { value: "due", label: `Due this week ${counts.due}` },
-            { value: "overdue", label: `Overdue ${counts.overdue}` },
-            { value: "risk", label: `Coming less ${counts.risk}` },
-            { value: "frozen", label: `Frozen ${counts.frozen}` },
-            { value: "lapsed", label: `Lapsed ${counts.lapsed}` },
-          ]}
-        />
-      </div>
+      {!trainer && (
+        <div className="mb-4 overflow-x-auto">
+          <Tabs<Filter> value={filter} onChange={pick(setFilter)} items={[
+            { value: "all", label: `All ${groups.all.length}` },
+            { value: "due", label: `Due this week ${groups.due.length}` },
+            { value: "overdue", label: `Overdue ${groups.overdue.length}` },
+            { value: "risk", label: `Coming less ${groups.risk.length}` },
+            { value: "frozen", label: `Frozen ${groups.frozen.length}` },
+            { value: "lapsed", label: `Lapsed ${groups.lapsed.length}` },
+            { value: "left", label: "Left" },
+          ]} />
+        </div>
+      )}
 
-      {selected.size > 0 && (
+      {canSelect && chosen.length > 0 && (
         <div className="anim-rise mb-3 flex items-center gap-3 rounded-[12px] bg-iron px-4 py-2.5 text-sm text-white">
-          <span className="flex-1">{selected.size} selected</span>
-          <button className="text-white/70 hover:text-white" onClick={() => setSelected(new Set())}>
-            Clear
-          </button>
-          <Button size="sm" variant="primary" onClick={() => setRemind(true)}>
-            <MessageCircle size={15} /> Send reminder
-          </Button>
+          <span className="flex-1">{chosen.length} selected</span>
+          <button className="text-white/70 hover:text-white" onClick={() => setSelected(new Set())}>Clear</button>
+          <Button size="sm" variant="primary" onClick={() => setRemind(true)}><MessageCircle size={15} /> Send reminder</Button>
         </div>
       )}
 
       <Panel className="overflow-hidden">
-        {rows.length === 0 ? (
-          <Empty title="No members match" body="Try a different search or filter." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
-              <thead className="border-b border-line bg-chalk/60 text-left text-xs text-ink-3">
-                <tr>
-                  <th className="w-10 px-4 py-3">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all"
-                      checked={allSel}
-                      onChange={() => setSelected(allSel ? new Set() : new Set(rows.map((r) => r.m.id)))}
-                      className="size-4 accent-[#18252b]"
-                    />
-                  </th>
-                  <th className="px-2 py-3 font-medium">Member</th>
-                  <th className="px-2 py-3 font-medium">Plan</th>
-                  <th className="px-2 py-3 font-medium">Renewal</th>
-                  <th className="px-2 py-3 font-medium">Status</th>
-                  <th className="px-2 py-3 text-right font-medium">Visits (30d)</th>
-                  <th className="px-4 py-3 font-medium">Door</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map(({ m, s }) => {
-                  const p = plans.find((x) => x.id === m.planId)!;
-                  return (
-                    <tr key={m.id} className="cursor-pointer hover:bg-chalk/60" onClick={() => setDrawer(m.id)}>
-                      <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}>
-                        <input type="checkbox" aria-label={`Select ${m.name}`} checked={selected.has(m.id)} onChange={() => toggle(m.id)} className="size-4 accent-[#18252b]" />
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <div className="flex items-center gap-3">
-                          <Avatar name={m.name} size={32} />
-                          <div>
-                            <p className="font-medium">{m.name}</p>
-                            <p className="text-xs text-ink-3">
-                              {displayPhone(m.phone)} · ID {m.code}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <p>{p.name}</p>
-                        <p className="text-xs text-ink-3">{pkr(p.price)}</p>
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <p>{fmtDate(m.renewalDate)}</p>
-                        <p className="text-xs text-ink-3">{relDay(m.renewalDate)}</p>
-                      </td>
-                      <td className="px-2 py-2.5">
-                        <StatusBadge status={s} />
-                      </td>
-                      <td className={cx("px-2 py-2.5 text-right", m.visits30 <= 3 && s !== "lapsed" && s !== "frozen" && "font-medium text-due")}>{m.visits30}</td>
-                      <td className="px-4 py-2.5">
-                        {m.deviceEnabled ? (
-                          <span className="inline-flex items-center gap-1 text-paid">
-                            <DoorOpen size={14} /> On
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-overdue">
-                            <Ban size={14} /> Paused
-                          </span>
-                        )}
-                      </td>
+        {!source ? (failed ? <Empty title="Members couldn't be loaded" body={failed.message} action={<Button onClick={() => reload()}>Try again</Button>} /> : <p className="py-12 text-center text-sm text-ink-3">Loading…</p>)
+          : rows.length === 0 ? (
+            q || plan !== "all" ? <Empty title="No members match" body={left ? "Try a different search." : "Try a different search or filter."} action={!left && !trainer && q ? <Button onClick={() => pick(setFilter)("left")}>Search people who left</Button> : undefined} />
+              : trainer ? <Empty title="No clients yet" body="When the front desk makes you someone's trainer, they show up here." />
+              : left ? <Empty title="Nobody has left" body="Members you mark as left are kept here, with their history." />
+              : filter !== "all" ? <Empty title="Nobody here" body="No members are in this group right now." />
+              : <Empty title="No members yet" body="Add your first member, or bring in your whole list from a spreadsheet under Import members." action={desk && <Button variant="dark" disabled={!canWrite} onClick={() => setAdding(true)}>Add member</Button>} />
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className={cx("w-full text-sm", trainer ? "md:min-w-[560px]" : "md:min-w-[820px]")}>
+                  <thead className="border-b border-line bg-chalk/60 text-left text-xs text-ink-3">
+                    <tr>
+                      {canSelect && <th className="w-10 px-4 py-3"><input type="checkbox" aria-label={`Select all ${rows.length}`} checked={allSel} onChange={() => setSelected(allSel ? new Set() : new Set(rows.map((m) => m.id)))} className="size-4 accent-[#18252b]" /></th>}
+                      <th className={cx("py-3 font-medium", canSelect ? "px-2" : "px-4")}>Member</th>
+                      <th className="hidden px-2 py-3 font-medium md:table-cell">Plan</th>
+                      {!trainer && <th className="px-2 py-3 font-medium">Fee due</th>}
+                      <th className="px-2 py-3 font-medium">Status</th>
+                      <th className="hidden px-2 py-3 text-right font-medium md:table-cell">Visits (30d)</th>
+                      {trainer && <th className="px-2 py-3 font-medium">Last visit</th>}
+                      <th className="hidden px-4 py-3 font-medium md:table-cell">Door</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {rows.slice(0, shown).map((m) => (
+                      <tr key={m.id} className="cursor-pointer hover:bg-chalk/60" onClick={() => setDrawer(m.id)}>
+                        {canSelect && <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${m.name}`} checked={selected.has(m.id)} onChange={() => toggle(m.id)} className="size-4 accent-[#18252b]" /></td>}
+                        <td className={cx("py-2.5", canSelect ? "px-2" : "px-4")}>
+                          <button type="button" className="flex items-center gap-3 text-left">
+                            <span className="hidden sm:block"><Avatar name={m.name} size={32} /></span>
+                            <span>
+                              <span className="block font-medium">{m.name}</span>
+                              <span className="block text-xs text-ink-3">{trainer ? "" : `${displayPhone(m.phone)} · `}Number {m.code}</span>
+                            </span>
+                          </button>
+                        </td>
+                        <td className="hidden px-2 py-2.5 md:table-cell"><p>{m.planName}</p>{!trainer && <p className="text-xs text-ink-3">{pkr(m.price)} / {everyMonths(m.planMonths)}{m.customPrice != null && " · special"}</p>}</td>
+                        {!trainer && <td className="px-2 py-2.5"><p>{fmtDate(m.dueDate)}</p><p className="text-xs text-ink-3">{relDay(m.dueDate, today)}{m.credit > 0 && ` · ${pkr(m.credit)} paid`}</p></td>}
+                        <td className="px-2 py-2.5"><StatusBadge status={m.status} /></td>
+                        <td className={cx("hidden px-2 py-2.5 text-right md:table-cell", comingLess(m, today) && "font-medium text-due")}>{m.visits30}</td>
+                        {trainer && <td className="px-2 py-2.5 text-ink-2">{m.lastVisit ? timeAgo(m.lastVisit) : "—"}</td>}
+                        <td className="hidden px-4 py-2.5 md:table-cell">{m.access ? <span className="inline-flex items-center gap-1 text-paid"><DoorOpen size={14} /> On</span> : <span className="inline-flex items-center gap-1 text-overdue"><Ban size={14} /> Paused</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {rows.length > shown && (
+                <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line px-4 py-3 text-sm text-ink-3">
+                  Showing {shown} of {rows.length}
+                  <Button size="sm" onClick={() => setShown(shown + PAGE * 2)}>Show more</Button>
+                </div>
+              )}
+            </>
+          )}
       </Panel>
 
       <MemberDrawer memberId={drawer} onClose={() => setDrawer(null)} />
-      {remind && (
-        <ReminderModal
-          open
-          onClose={() => {
-            setRemind(false);
-            setSelected(new Set());
-          }}
-          memberIds={[...selected]}
-        />
-      )}
-      <AddMemberModal
-        open={adding}
-        onClose={() => setAdding(false)}
-        onAdd={(data) => {
-          const id = addMember(data);
-          setAdding(false);
-          setDrawer(id);
-          useStore.getState().toast({ title: `${data.name} added`, body: "Enrol their fingerprint on the device using the device ID shown.", tone: "ok" });
-        }}
-        plans={plans}
-      />
+      {remind && <ReminderModal open onClose={() => { setRemind(false); setSelected(new Set()); }} memberIds={chosen} />}
+      {adding && <MemberFormModal onClose={() => setAdding(false)} onOpenExisting={setDrawer} onSaved={(m, takePayment) => { setDrawer(m.id); if (takePayment) setPay(m.id); }} />}
+      {pay && <RecordPaymentModal open onClose={() => setPay(null)} memberId={pay} />}
     </>
-  );
-}
-
-function AddMemberModal({
-  open,
-  onClose,
-  onAdd,
-  plans,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onAdd: (d: Parameters<ReturnType<typeof useStore.getState>["addMember"]>[0]) => void;
-  plans: { id: string; name: string; price: number; months: number }[];
-}) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [planId, setPlanId] = useState(plans[0].id);
-  const [start, setStart] = useState(isoDate(new Date()));
-  const [lang, setLang] = useState<Lang>("roman");
-  const [optIn, setOptIn] = useState(true);
-  const norm = normalisePhone(phone);
-  const plan = plans.find((p) => p.id === planId)!;
-  return (
-    <Modal open={open} onClose={onClose} title="Add a member">
-      <div className="space-y-4">
-        <Field label="Full name">
-          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
-        <Field label="WhatsApp number" hint={phone && !norm ? "Enter a Pakistani mobile number like 0300 1234567" : undefined}>
-          <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0300 1234567" inputMode="tel" />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Plan">
-            <select className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
-              {plans.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} · {pkr(p.price)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Start date">
-            <input type="date" className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} />
-          </Field>
-        </div>
-        <Field label="Message language">
-          <select className={inputCls} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            <option value="roman">Roman Urdu</option>
-            <option value="ur">اردو</option>
-            <option value="en">English</option>
-          </select>
-        </Field>
-        <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-0.5 size-4 accent-[#18252b]" />
-          <span>Member agreed to get fee reminders and receipts on WhatsApp</span>
-        </label>
-        <p className="rounded-[10px] bg-chalk px-3 py-2 text-sm text-ink-2">
-          First renewal on {fmtDate(addMonths(start, plan.months), { day: "numeric", month: "long" })}, then the same day every {plan.months === 1 ? "month" : `${plan.months} months`}.
-        </p>
-        <div className="flex justify-end gap-2">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            variant="dark"
-            disabled={!name.trim() || !norm}
-            onClick={() =>
-              onAdd({ name: name.trim(), phone: norm!, gender: "M", planId, joinDate: start, renewalDate: addMonths(start, plan.months), optIn, lang })
-            }
-          >
-            Add member
-          </Button>
-        </div>
-      </div>
-    </Modal>
   );
 }
