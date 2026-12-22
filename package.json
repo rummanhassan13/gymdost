@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
     "make-admin": "tsx scripts/make-admin.ts",
-    "delete-gym": "tsx scripts/delete-gym.ts"
+    "delete-gym": "tsx scripts/delete-gym.ts",
+    "demo-gym": "tsx --conditions=react-server scripts/demo-gym.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
@@ -25,6 +26,7 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "swr": "^2.5.1",
     "tesseract.js": "^7.0.0",

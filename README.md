@@ -29,6 +29,10 @@ npm test                          # needs a local Postgres, see tests/helpers/gl
 npx playwright test               # clicks through the app in a real browser
 ```
 
+## A gym to show people
+
+`npm run demo-gym -- --email demo@example.com` makes a made-up gym with about 140 members and 75 days of fees, visits and reminders, and prints its password. Run it again with `--fresh` before a visit, so the dates end today. Its phone numbers belong to nobody.
+
 ## Read next
 
 - [How it is built](docs/ARCHITECTURE.md)
