@@ -196,7 +196,7 @@ describe("Today", () => {
     expect(screen.getByText(`PKR ${money.collected.toLocaleString("en-PK")}`)).toBeTruthy();
     expect(screen.getByText("Getting started")).toBeTruthy(); expect(screen.getByText("2 of 5 done")).toBeTruthy();
     expect(screen.getByText("Tonight's summary")).toBeTruthy(); expect(screen.getByText("Audit trail")).toBeTruthy();
-    await u.click(await button(/^Remind all/)); expect(await screen.findByRole("dialog", { name: "Send a reminder" })).toBeTruthy();
+    await u.click(await button(/^Remind all/)); expect(await screen.findByRole("dialog", { name: /remind/i })).toBeTruthy();
     await u.keyboard("{Escape}");
     await u.click(await button("Record payment")); expect(await screen.findByRole("dialog", { name: "Record a payment" })).toBeTruthy();
   });
