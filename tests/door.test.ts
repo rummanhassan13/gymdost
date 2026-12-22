@@ -254,6 +254,19 @@ describe("access-control machines", () => {
   });
 });
 
+describe("a machine that doesn't say what it is", () => {
+  it("is corrected by what it sends, and stays so after a restart", async () => {
+    await clock("2026-12-22T10:00:00Z");
+    const g = await newGym("Guess"); const { id, serial, key } = await addMachine(g);
+    const at3 = `/d/${key}/iclock/cdata?SN=${serial.toLowerCase()}&options=all&pushver=3.0.1`;
+    expect(await (await device(at3)).text()).toBe("OK"); // waits for it to register as an access machine
+    expect((await machine(g, id)).pauseMethod).toBe("authorize");
+    await device(`/d/${key}/iclock/cdata?SN=${serial}&table=ATTLOG&Stamp=12`, { method: "POST", body: "5\t2026-12-22 15:00:00\t0\t1" });
+    expect(await machine(g, id)).toMatchObject({ kind: "attendance", pauseMethod: "group" });
+    expect(await (await device(at3)).text()).toMatch(/^GET OPTION FROM: /);
+  });
+});
+
 describe("scans", () => {
   let g: TestGym;
   beforeAll(async () => { g = await newGym("Scans"); });

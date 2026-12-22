@@ -61,7 +61,7 @@ export async function handleDevice(req: Request, path: string[], key: string | n
 
   return withSystem(async (tx) => {
     // One conversation at a time per machine, so two calls can't send or store the same thing twice.
-    const [d] = await tx`select d.*, g.timezone, g.name as gym_name from devices d join gyms g on g.id = d.gym_id where d.serial = ${serial} for update of d`;
+    const [d] = await tx`select d.*, g.timezone, g.name as gym_name from devices d join gyms g on g.id = d.gym_id where d.serial = ${serial.toUpperCase()} for update of d`;
     const keyOk = !!d && key !== null && safeEqual(key, d.doorKey);
     if (!d || !d.active || d.removedAt || (key !== null && !keyOk) || (key === null && d.keyRequired) || (d.lockedIp && d.lockedIp !== caller.ip)) return text("REFUSED", 403);
     if (keyOk && !d.pairedAt) {
@@ -128,12 +128,12 @@ async function becomes(tx: Tx, d: Device, kind: "attendance" | "access") {
 }
 async function handshake(tx: Tx, d: Device, q: (n: string) => string) {
   const type = q("DeviceType").toLowerCase(), version = q("pushver").replace(/[^0-9A-Za-z.]/g, "").slice(0, 20);
-  // Access-control firmware says "acc", or speaks version 3 of the protocol.
-  if (type.startsWith("acc") || (!type && version.startsWith("3."))) await becomes(tx, d, "access");
+  // Access-control firmware says "acc", or speaks version 3 of the protocol and has never sent an attendance list.
+  if (type.startsWith("acc") || (!type && version.startsWith("3.") && d.attlogStamp === "0")) await becomes(tx, d, "access");
   else if (type.startsWith("att")) await becomes(tx, d, "attendance");
   if (version) await tx`update devices set push_version = ${version} where id = ${d.id}`;
   if (d.kind === "access") return d.registryCode ? accessOptions({ registryCode: d.registryCode, poll: pollSeconds(), sessionId: session(d) }, true) : "OK";
-  return attendanceOptions({ serial: d.serial, attlogStamp: d.attlogStamp, operlogStamp: d.operlogStamp, poll: pollSeconds(), zone: timeZoneValue(d.timezone, now()) });
+  return attendanceOptions({ serial: q("SN"), attlogStamp: d.attlogStamp, operlogStamp: d.operlogStamp, poll: pollSeconds(), zone: timeZoneValue(d.timezone, now()) });
 }
 async function register(tx: Tx, d: Device, body: string) {
   const o = parseRegistry(body);
@@ -240,6 +240,7 @@ async function noteCounts(tx: Tx, d: Device, i: NonNullable<ReturnType<typeof pa
 /* ---------- what the machine sends us ---------- */
 async function upload(tx: Tx, d: Device, table: string, body: string, q: (n: string) => string): Promise<string> {
   if (table === "ATTLOG") {
+    if (d.kind === "access" && !d.registryCode) await becomes(tx, d, "attendance"); // only attendance firmware sends this
     const n = await storeScans(tx, d, parseAttlog(body, d.timezone, now()));
     if (stamp(q("Stamp"))) await tx`update devices set attlog_stamp = ${q("Stamp")} where id = ${d.id}`;
     return `OK: ${n}`;

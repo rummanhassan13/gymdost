@@ -9,6 +9,13 @@ import { SessionProvider } from "../src/components/session";
 import type { AttendanceDay, DoorDevice, EntranceResult } from "../src/lib/door";
 import type { Me, Role } from "../src/lib/types";
 
+// The member and payment windows belong to other parts; here we only check that they open for the right person.
+vi.mock("../src/components/gym", () => ({
+  MemberDrawer: ({ memberId, onClose }: { memberId: string | null; onClose: () => void }) => (memberId ? <div role="dialog">{memberId}<button aria-label="Close" onClick={onClose} /></div> : null),
+  MemberPicker: ({ onPick }: { onPick: (m: { id: string }) => void }) => <button onClick={() => onPick({ id: "m9" })}>Pick somebody</button>,
+}));
+vi.mock("../src/components/payments", () => ({ RecordPaymentModal: ({ memberId }: { memberId?: string }) => <div role="dialog">pay {memberId}</div> }));
+
 const me = (role: Role | "support", locked: string | null = null) => ({ user: { id: "u", name: "U", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, gym: { id: "g", slug: "g", name: "Gym", timezone: "Asia/Karachi", graceDays: 3 }, role, staffId: "s", today: "2026-12-22", gyms: [], subscription: null, locked, pendingInbox: 0, pendingApprovals: 0, toSend: 0 }) as unknown as Me;
 const day: AttendanceDay = { date: "2026-12-22", more: false, counts: { people: 1, allowed: 1, blocked: 1, unknown: 1, hours: Array.from({ length: 24 }, (_, h) => (h === 18 ? 1 : 0)) }, items: [
   { id: "3", at: "2026-12-22T13:30:00Z", method: "fingerprint", result: "unknown", reason: null, letIn: null, code: "77", memberId: null, memberName: null, memberCode: null, deviceName: "Main door" },
@@ -27,7 +34,7 @@ beforeEach(() => {
     return a instanceof Response ? a.clone() : Response.json(a ?? { ok: true });
   }));
 });
-afterEach(async () => { cleanup(); await mutate(() => true, undefined, { revalidate: false }); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(async () => { cleanup(); vi.useRealTimers(); await mutate(() => true, undefined, { revalidate: false }); await new Promise((r) => setTimeout(r, 10)); // SWR ignores reads begun in the same millisecond vi.unstubAllGlobals(); });
 const page = (m: Me) => { answers["GET /api/me"] = m; return render(<SWRConfig value={{ dedupingInterval: 0 }}><SessionProvider initial={m}><AttendancePage /></SessionProvider></SWRConfig>); };
 const post = (path: string) => calls.find((c) => c.method !== "GET" && c.path === path);
 
@@ -46,6 +53,14 @@ describe("the door page", () => {
     await user.click(screen.getByLabelText("Close"));
     await user.click(screen.getByRole("tab", { name: /Not let in/ }));
     await waitFor(() => expect(calls.some((c) => c.path.includes("show=blocked"))).toBe(true));
+  });
+  it("checks somebody in at the desk and offers to take the payment when they're late", async () => {
+    answers["POST /api/checkins"] = { ok: false, name: "Sana", reason: "Membership lapsed", at: "2026-12-22T13:40:00Z", repeat: false };
+    page(me("receptionist")); const user = userEvent.setup();
+    await user.click(await screen.findByText("Pick somebody"));
+    expect(await screen.findByText("Not today")).toBeTruthy(); expect(post("/api/checkins")?.body).toEqual({ memberId: "m9" });
+    await user.click(screen.getByText("Take payment now"));
+    expect(screen.getByRole("dialog").textContent).toBe("pay m9");
   });
   it("adds a machine and shows the address to type", async () => {
     answers["GET /api/devices"] = []; answers["POST /api/devices"] = { id: "d1" };
