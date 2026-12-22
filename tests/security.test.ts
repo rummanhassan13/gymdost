@@ -269,6 +269,26 @@ describe("private details", () => {
   });
 });
 
+describe("the front desk", () => {
+  it("can't give a membership away through a free plan", async () => {
+    const g = await newGym("Free Plan Gym"), desk = await g.staff("receptionist"), manager = await g.staff("manager");
+    const free = await g.owner.ok("POST", "/api/plans", { name: "Family", price: 0, months: 12 });
+    const friend = await addMember(g, { name: "A Friend", due: "2026-12-01" });
+    expect((await desk.patch(`/api/members/${friend}`, { planId: free.id })).status).toBe(403);
+    expect((await desk.post("/api/members", { name: "New Friend", planId: free.id })).status).toBe(403);
+    // Nor in the database itself, if the app ever forgets to ask
+    const [u] = await sql()`select user_id from gymdost.staff where gym_id = ${g.gymId} and role = 'receptionist'`;
+    await expect(sql().begin(async (tx) => {
+      await tx`select set_config('search_path', 'gymdost, pg_temp', true), set_config('app.user_id', ${u.user_id}, true), set_config('app.gym_id', ${g.gymId}, true)`;
+      await tx`set local role gymdost_app`;
+      await tx`update members set plan_id = ${free.id} where id = ${friend}`;
+    })).rejects.toMatchObject({ code: "42501" });
+    // Somebody the manager put on it can still be renewed at the desk.
+    await manager.ok("PATCH", `/api/members/${friend}`, { planId: free.id });
+    expect((await desk.ok("POST", "/api/payments", { memberId: friend, amount: 0, method: "cash" })).renewed).toBe(true);
+  });
+});
+
 /** Not a hole that was found: a sweep that keeps it that way. */
 describe("another gym's records", () => {
   let a: TestGym, b: TestGym;

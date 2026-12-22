@@ -53,8 +53,9 @@ const samePerson = (c: Actor, name: string, phone: string, notId: string | null 
   select id, name, archived_at from members where gym_id = ${c.gymId} and phone = ${phone} and lower(name) = lower(${name}) and id is distinct from ${notId}
   order by archived_at nulls first limit 1`;
 async function checkPlan(c: Actor, id: string) {
-  const [plan] = await c.tx`select id, name from plans where id = ${id} and gym_id = ${c.gymId} and active`;
+  const [plan] = await c.tx`select id, name, price from plans where id = ${id} and gym_id = ${c.gymId} and active`;
   if (!plan) throw new AppError("bad_plan", "Choose one of your gym's plans.");
+  if (plan.price === 0 && !isBoss(c)) throw new AppError("forbidden", `Only the owner or manager can put someone on ${plan.name}, because it's free.`, 403);
   return plan as unknown as { id: string; name: string };
 }
 async function checkTrainer(c: Actor, id: string) {
