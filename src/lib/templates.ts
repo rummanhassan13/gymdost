@@ -1,3 +1,4 @@
+import { fmtDate, num } from "./format";
 import type { Lang, TemplateKey } from "./types";
 
 export const LANG_LABEL: Record<Lang, string> = { en: "English", roman: "Roman Urdu", ur: "اردو" };
@@ -17,7 +18,7 @@ export const TEMPLATE_VARS: Record<TemplateKey, string[]> = {
   partial: ["name", "gym", "amount", "short", "receipt"],
 };
 
-/* Worded as plain fee notices: Meta charges about three times more for messages that read like marketing. */
+/* Plain fee notices: what is due, when, where to pay. */
 export const TEMPLATES: Record<TemplateKey, Record<Lang, string>> = {
   before: {
     en: "Assalam o Alaikum {name}, your {gym} fee of PKR {amount} is due on {date}. Raast ID: {raast} ({title}). After paying, upload the receipt screenshot here: {link}",
@@ -48,4 +49,56 @@ export const TEMPLATES: Record<TemplateKey, Record<Lang, string>> = {
 
 export function fill(t: string, vars: Record<string, string | number>) {
   return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`)).replace(/ \(\)/g, "");
+}
+
+export const REMINDERS: TemplateKey[] = ["before", "today", "overdue"];
+export const isReminder = (t: string | null) => REMINDERS.includes(t as TemplateKey);
+/** The reminder that is true today for a fee due on this date. */
+export const reminderFor = (due: string, today: string): TemplateKey => (due > today ? "before" : due === today ? "today" : "overdue");
+/** Whether a reminder's wording would be true today ("due today" isn't, the day after). */
+export const reminderFits = (key: TemplateKey, due: string, today: string) => key === reminderFor(due, today) || (key === "before" && due === today);
+
+const NO_RAAST: Record<Lang, string> = { en: "ask at the gym desk", roman: "gym desk se pooch lein", ur: "جم کے ڈیسک سے پوچھ لیں" };
+/** "Ali Raza" is greeted as Ali, "M. Ali Raza" as M. Ali. */
+export function firstName(name: string) {
+  const [a = "", b] = name.trim().split(/\s+/);
+  return b && (a.length < 3 || a.endsWith(".")) ? `${a} ${b}` : a;
+}
+/** A calendar date as it reads inside a message: "25 Dec", or "25 دسمبر" in Urdu. */
+export const messageDate = (iso: string, lang: Lang, year = false) => {
+  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) };
+  return lang === "ur" ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("ur-PK", { ...opts, timeZone: "UTC" }) : fmtDate(iso, opts);
+};
+
+/** What a message says, before it is put into words. Amounts are whole rupees and dates "YYYY-MM-DD". */
+export interface Facts { name: string; gym: string; date?: string; amount: number; raast: string; title: string; grace: number; link: string; until?: string; short?: number; receipt?: number }
+/** Puts the facts into the wording. */
+export function compose(body: string, lang: Lang, f: Facts) {
+  const text = fill(body.replace(/\r\n?/g, "\n"), {
+    name: firstName(f.name), gym: f.gym, date: f.date ? messageDate(f.date, lang) : "", amount: num(f.amount), raast: f.raast || NO_RAAST[lang], title: f.title, grace: f.grace, link: f.link,
+    until: f.until ? messageDate(f.until, lang, true) : "", short: num(f.short ?? 0), receipt: f.receipt ?? "",
+  }).trim();
+  // WhatsApp takes a line's direction from its first letter. A name in English letters would turn an Urdu line around, so mark each line.
+  return lang === "ur" ? text.replace(/^(?=\S)(?!https?:)/gm, "\u200f") : text;
+}
+export const sampleFacts = (g: { name: string; raastId: string; accountTitle: string; graceDays: number }, appUrl: string, today: string): Facts => ({
+  name: "Ali Raza", gym: g.name, date: today, amount: 5000, raast: g.raastId, title: g.accountTitle, grace: g.graceDays, link: `${appUrl}/p/${"x".repeat(43)}`, until: today, short: 2000, receipt: 1024,
+});
+
+/** Opens WhatsApp on this device in a chat with the number, with the text typed in. The person still presses send. */
+export const waUrl = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+/** Longer addresses risk being cut off on the way to WhatsApp. An Urdu letter takes 6 characters in an address, an English one 1. */
+export const WA_URL_MAX = 4000;
+
+/** Checks wording an owner typed. `problem` stops saving; `tip` is only advice. */
+export function checkWording(key: TemplateKey, lang: Lang, body: string, sample: Facts): { problem?: string; tip?: string } {
+  const words = TEMPLATE_VARS[key], list = words.map((w) => `{${w}}`).join(", ");
+  if (body.trim().length < 5) return { problem: "Write a message first." };
+  for (const [whole, word] of body.matchAll(/\{([^{}]*)\}/g)) if (!words.includes(word)) return { problem: `${whole} can't be filled in here. You can use ${list}.` };
+  if (/[{}]/.test(body.replace(/\{[^{}]*\}/g, ""))) return { problem: "One of the { } brackets isn't closed." };
+  if (/\{link\}\S/.test(body)) return { problem: "Leave a space after {link}, or the link won't open." };
+  if (body.length > 1000 || waUrl("+920000000000", compose(body, lang, sample)).length > WA_URL_MAX) return { problem: "This is too long to open in WhatsApp. Make it shorter." };
+  if (!body.includes("{amount}")) return { tip: "Without {amount}, members won't see how much." };
+  if (isReminder(key) && !body.includes("{raast}") && !body.includes("{link}")) return { tip: "Add {raast} or {link}, so members know how to pay." };
+  return {};
 }
