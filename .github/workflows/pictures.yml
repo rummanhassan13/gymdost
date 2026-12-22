@@ -1,0 +1,43 @@
+name: Pictures
+on: { push: { branches: ["pictures/source"] } }
+permissions: { contents: write }
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      APP_URL: http://127.0.0.1:4300
+      APP_SECRET: pictures-pictures-pictures-pictures-pictures
+      GATEWAY_SECRET: pictures-gateway
+      FILES_DIR: /tmp/gd-files
+      DOOR_DIRECT: "1"
+      ADMIN_2STEP_OPTIONAL: "1"
+      BILLING_ACCOUNT_TITLE: Made-up account
+      BILLING_RAAST_ID: 0390-0000000
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx next build
+      - run: npm run -s db:migrate && npm run -s demo-gym -- --email demo@example.com | tee /tmp/demo.txt
+      - run: npm run -s make-admin -- admin@example.com --name "Admin Demo" | tee /tmp/admin.txt
+      - run: |
+          npx next start -H 127.0.0.1 -p 4300 > /tmp/app.log 2>&1 &
+          for i in $(seq 60); do curl -fs $APP_URL/api/health && break; sleep 1; done
+          npx tsx pictures.ts; tail -20 /tmp/app.log
+      - run: |
+          mkdir -p /tmp/out && cp -r shots /tmp/out/ && cd /tmp/out
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b pictures/output && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "Pictures of the app with made-up data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures/output
