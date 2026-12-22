@@ -10,7 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "GymDost — fees collected, members checked in",
   description:
-    "WhatsApp fee reminders in Urdu, payment screenshots checked for you, and your fingerprint door locked or unlocked automatically. Built for gyms in Pakistan.",
+    "Fee reminders in Urdu ready to send on WhatsApp, payment screenshots read for you, and a fingerprint door that knows who has paid. Built for gyms in Pakistan.",
 };
 
 export const viewport: Viewport = {

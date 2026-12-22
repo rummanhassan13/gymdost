@@ -34,7 +34,7 @@ alter table billing_events enable row level security; -- no policies: only the s
 create table admin_log (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
-  admin_user_id uuid references users(id), admin_name text not null,
+  admin_user_id uuid, admin_name text not null, -- no foreign key: the record outlives the account
   gym_id uuid references gyms(id) on delete set null, gym_name text,
   action text not null, detail text not null default ''
 );

@@ -1,12 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { num } from "@/demo/format";
-
-export function priceFor(members: number) {
-  if (members <= 100) return 2500;
-  return Math.max(2500, members * 25);
-}
+import { num, pkr } from "@/lib/format";
+import { priceFor, PRICING } from "@/lib/pricing";
 
 function Slider({ label, value, min, max, step, onChange, fmt }: { label: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void; fmt: (n: number) => string }) {
   return (
@@ -34,7 +30,7 @@ export function LeakCalculator() {
         <Slider label="Active members" value={members} min={40} max={600} step={10} onChange={setMembers} fmt={(n) => num(n)} />
         <Slider label="Monthly fee" value={fee} min={2000} max={12000} step={500} onChange={setFee} fmt={(n) => `PKR ${num(n)}`} />
         <Slider label="Renewals paid late or not at all" value={late} min={2} max={30} step={1} onChange={setLate} fmt={(n) => `${n}%`} />
-        <p className="text-xs text-ink-3">Set the last slider to what you see at your gym. We&apos;re still collecting real figures from Lahore gyms, so treat the 10% starting point as a guess.</p>
+        <p className="text-xs text-ink-3">Set the last slider to what you see at your gym. The 10% it starts at is only an example, not a measured figure.</p>
       </div>
       <div className="flex flex-col justify-center rounded-[16px] bg-iron p-6 text-white">
         <p className="text-sm text-white/70">Fees slipping through each month</p>
@@ -64,7 +60,7 @@ export function PriceCalculator() {
         PKR {num(price)}
       </p>
       <p className="mt-2 text-sm text-ink-3">
-        {members <= 100 ? "Starter: flat price up to 100 members." : `Standard: PKR 25 × ${num(members)} active members. Frozen and lapsed members are free.`}
+        {members <= PRICING.starter.maxMembers ? `Starter: flat price up to ${PRICING.starter.maxMembers} active members. Standard costs the same at this size and adds the fingerprint door.` : `Standard: ${pkr(PRICING.standard.perMember)} × ${num(members)} active members. Frozen and lapsed members are free.`}
       </p>
     </div>
   );

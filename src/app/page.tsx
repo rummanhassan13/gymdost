@@ -4,11 +4,13 @@ import { LeakCalculator } from "@/components/Calculators";
 import { ContactForm } from "@/components/ContactForm";
 import { FeeLoop } from "@/components/FeeLoop";
 import { Section, SiteFooter, SiteHeader } from "@/components/marketing";
+import { PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { pkr } from "@/lib/format";
 
 const STEPS = [
   {
-    title: "A reminder goes out on WhatsApp",
-    body: "Three days before, on the day, and two days after each member's own renewal date. In Roman Urdu, Urdu or English, whichever they read.",
+    title: "A reminder is ready on WhatsApp",
+    body: "Each morning GymDost writes the messages for fees due soon, today or late. Reception sends each one with a tap from the gym's own phone, in Roman Urdu, Urdu or English.",
   },
   {
     title: "The member pays you directly",
@@ -16,30 +18,31 @@ const STEPS = [
   },
   {
     title: "GymDost reads the screenshot",
-    body: "When they reply with the receipt, we pull out the amount, date and transaction ID, match the member, and flag repeats or short payments.",
+    body: "They upload it from a link in the message, or reception adds it. GymDost picks out the amount, date and transaction ID, suggests the member, and flags repeats and short payments.",
   },
   {
     title: "One tap, and they're back in",
-    body: "Reception taps confirm. The renewal date moves on, the fingerprint door opens for them again, and a receipt goes back on WhatsApp.",
+    body: "Reception checks the money arrived and taps confirm. The renewal date moves on, the fingerprint door lets them in again, and a receipt is ready to send.",
   },
 ];
 
 const FEATURES = [
   { icon: Users, title: "Members and renewals", body: "Every member's plan, due date, visits and payment history in one place. Freeze, extend, and see who has stopped coming." },
-  { icon: Fingerprint, title: "Fingerprint door control", body: "Works with ZKTeco and eSSL machines that support cloud push. Unpaid past the grace period means the door stays shut." },
+  { icon: Fingerprint, title: "Fingerprint door control", body: "For ZKTeco and eSSL machines that support cloud push. Past the grace period, an unpaid member is switched off on the machine. We check your model first." },
   { icon: ReceiptText, title: "A cash ledger that adds up", body: "Payments can't be deleted, only reversed by the owner with a reason. See exactly how much cash each staff member took." },
-  { icon: MessageCircle, title: "An evening summary on WhatsApp", body: "At 10 pm the owner gets the day in one message: renewals, cash, transfers, overdue members and who was turned away." },
+  { icon: MessageCircle, title: "An evening summary for the owner", body: "The day in one message, ready each evening for you to open: cash, transfers, screenshots waiting, check-ins, and how many fees are due tomorrow." },
   { icon: QrCode, title: "QR check-in", body: "No fingerprint machine yet? Stick a QR code at the entrance and members check in from their phones." },
   { icon: ScanText, title: "Import your register in minutes", body: "Upload your Excel or Google Sheet. We tidy the phone numbers, catch duplicates and work out missing due dates." },
 ];
 
 const FAQ = [
-  { q: "Do my members need to install an app?", a: "No. Everything happens in the WhatsApp they already use. Only you and your staff log in to GymDost, from a phone or computer." },
+  { q: "Do my members need to install an app?", a: "No. They get your message on WhatsApp and open a link to upload their receipt. Only you and your staff log in to GymDost, from a phone or computer." },
   { q: "Does GymDost collect the fees?", a: "No. Members pay into your own Raast ID, wallet or bank account. We only read the screenshot they send, so you get your money the same way and at the same time as today." },
-  { q: "Will my fingerprint machine work?", a: "Most ZKTeco and eSSL machines sold in the last few years can push data to the cloud. Tell us the model and we'll confirm before the visit. Older machines can use QR check-in instead." },
-  { q: "What if the internet goes down at the gym?", a: "The machine keeps its own list of who's allowed in, so the door keeps working. Scans upload when the connection comes back." },
-  { q: "Can reminders come from my own WhatsApp number?", a: "Yes. We connect it during setup and you keep using the WhatsApp Business app on your phone as before. Until then, reminders go from the GymDost number with your gym's name on every message." },
-  { q: "What does WhatsApp itself cost?", a: "Meta charges about PKR 4 for each reminder. Receipts and replies sent inside the member's reply window are free. The usage page shows the running total." },
+  { q: "Will my fingerprint machine work?", a: "It needs a cloud setting, often called ADMS or cloud server, which many ZKTeco and eSSL machines have. Tell us the model and we'll check it with you before you rely on it. Otherwise you can use QR check-in." },
+  { q: "What if the internet goes down at the gym?", a: "The machine keeps its own list of who's allowed in, so the door keeps working. Scans upload, and changes reach the door, when the connection comes back." },
+  { q: "Are the WhatsApp messages sent automatically?", a: "Not today. GymDost writes each message and opens WhatsApp with it filled in, and your staff press send. It comes from your gym's own number, so members can reply to you as usual." },
+  { q: "Do I pay extra for WhatsApp messages?", a: "No. They go out from the WhatsApp already on your gym's phone, so there is no charge per message from us." },
+  { q: "What happens to the door if I stop paying GymDost?", a: "Members who were paid up on that day stay let in. We never lock your members out because of a bill between you and us." },
 ];
 
 export default function Home() {
@@ -56,17 +59,17 @@ export default function Home() {
                 فیس وقت پر، دروازہ خود بخود
               </p>
               <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-ink-2">
-                GymDost reminds your members on WhatsApp in Urdu, checks the payment screenshots they send back, and unlocks the fingerprint door the moment they&apos;ve paid.
+                GymDost writes your fee reminders in Urdu for you to send with a tap, reads the payment screenshots members send back, and opens the fingerprint door again once you confirm they&apos;ve paid.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/app" className="inline-flex h-12 items-center rounded-[12px] bg-marigold px-6 text-[15px] font-semibold text-iron hover:bg-[#e09d00]">
-                  Open the live demo
+                <Link href="/signup" className="inline-flex h-12 items-center rounded-[12px] bg-marigold px-6 text-[15px] font-semibold text-iron hover:bg-[#e09d00]">
+                  Start a free trial
                 </Link>
                 <Link href="#visit" className="inline-flex h-12 items-center rounded-[12px] border border-line-strong bg-paper px-6 text-[15px] font-medium hover:bg-chalk">
                   Book a setup visit
                 </Link>
               </div>
-              <p className="mt-4 text-sm text-ink-3">For gyms in Lahore first. From PKR 2,500 a month.</p>
+              <p className="mt-4 text-sm text-ink-3">{PRICING.trialDays} days free, no card needed. Then from {pkr(PRICING.starter.monthly)} a month. For gyms in Lahore first.</p>
             </div>
             <FeeLoop />
           </div>
@@ -115,7 +118,7 @@ export default function Home() {
             <div>
               <h2 className="text-[32px] font-semibold leading-tight md:text-[40px]">Your fingerprint machine finally knows who has paid.</h2>
               <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-white/75">
-                Point the machine at GymDost once, from its own settings menu. After that, members past the grace period are switched off on the machine, and switched back on as soon as a payment is confirmed. Reception can still let someone in for 24 hours, and that gets logged.
+                Point the machine at GymDost once, from its own settings menu. After that, members past the grace period are switched off on the machine, and switched back on when a payment is confirmed. The owner or manager can still let someone in for 24 hours, and that gets recorded.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -127,9 +130,9 @@ export default function Home() {
               <div className="rounded-[16px] bg-white/5 p-5">
                 <Ban className="text-[#f08a73]" />
                 <p className="mt-3 font-semibold">Saad Malik · 6:51 pm</p>
-                <p className="text-sm text-white/65">5 days overdue. Door stayed shut, reminder sent.</p>
+                <p className="text-sm text-white/65">5 days overdue. Door stayed shut.</p>
               </div>
-              <p className="text-sm text-white/55 sm:col-span-2">Works with ZKTeco and eSSL machines that support cloud push (ADMS). The machine keeps working if your internet drops.</p>
+              <p className="text-sm text-white/55 sm:col-span-2">Examples, not real people. For ZKTeco and eSSL machines that support cloud push (ADMS). The machine keeps working if your internet drops.</p>
             </div>
           </div>
         </section>
@@ -154,9 +157,9 @@ export default function Home() {
             <Link href="/pricing" className="group rounded-[20px] border border-line bg-paper p-7 hover:border-iron">
               <p className="text-sm text-ink-3">Pricing</p>
               <p className="mt-2 font-display text-[30px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                PKR 25 per active member a month
+                {pkr(PRICING.standard.perMember)} per active member a month
               </p>
-              <p className="mt-2 text-ink-2">Flat PKR 2,500 up to 100 members. Frozen and lapsed members are free. Setup visit free for our first 10 gyms.</p>
+              <p className="mt-2 text-ink-2">{PRICE_TEXT.starter}. Frozen and lapsed members are free. Setup visit free for our first 10 gyms.</p>
               <p className="mt-4 text-sm font-medium underline-offset-4 group-hover:underline">See pricing</p>
             </Link>
             <Link href="/security" className="group rounded-[20px] border border-line bg-paper p-7 hover:border-iron">
@@ -164,7 +167,7 @@ export default function Home() {
               <p className="mt-3 font-display text-[24px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                 Your members&apos; data stays yours
               </p>
-              <p className="mt-2 text-ink-2">Kept separate from other gyms, encrypted, backed up nightly. Fingerprints never leave your machine. Export everything whenever you want.</p>
+              <p className="mt-2 text-ink-2">Kept separate from every other gym inside the database. Fingerprints stay on your machine. Export everything whenever you want.</p>
               <p className="mt-4 text-sm font-medium underline-offset-4 group-hover:underline">How we protect it</p>
             </Link>
           </div>
@@ -196,7 +199,7 @@ export default function Home() {
             <div>
               <h2 className="text-[32px] font-semibold leading-tight text-iron md:text-[44px]">Live in one visit.</h2>
               <p className="mt-3 max-w-[44ch] text-[17px] text-iron/80">
-                We come to your gym, bring your register across, connect the fingerprint machine and train your reception staff. You see the first reminders go out before we leave.
+                We come to your gym, bring your register across, connect the fingerprint machine and train your reception staff. You send the first reminders before we leave.
               </p>
             </div>
             <ContactForm />

@@ -14,5 +14,7 @@ export const COMPANY = {
   courts: "Lahore",
   /** Where the database, the app and the files are kept. Fill in when hosting is chosen. */
   hosting: "[hosting companies and the countries they keep data in]",
+  /** Turn this on only once the nightly backup job is running and a restore has been tried. Until then the website doesn't mention backups. */
+  backupsOn: false as boolean,
   policyDate: "[date these take effect]",
 } as const;

@@ -2,6 +2,8 @@ import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PriceCalculator } from "@/components/Calculators";
+import { pkr } from "@/lib/format";
+import { PRICING } from "@/lib/pricing";
 import { Section, SiteFooter, SiteHeader } from "@/components/marketing";
 
 export const metadata: Metadata = { title: "Pricing — GymDost" };
@@ -9,31 +11,30 @@ export const metadata: Metadata = { title: "Pricing — GymDost" };
 const PLANS = [
   {
     name: "Starter",
-    price: "PKR 2,500",
-    per: "a month, up to 100 members",
+    price: pkr(PRICING.starter.monthly),
+    per: `a month, up to ${PRICING.starter.maxMembers} active members`,
     for: "Neighbourhood gyms getting off the register",
     items: [
       "Members, plans and renewal dates",
-      "Reminders ready to send from your gym phone each morning",
+      "Fee reminders ready each morning, sent with a tap from your gym's phone",
       "Payment inbox with screenshot checking",
       "QR check-in",
-      "Cash ledger and audit trail",
-      "Evening WhatsApp summary",
+      "Cash ledger and a record of who did what",
+      "Evening summary for the owner",
+      "Staff roles and 2-step login",
+      "Members coming less often, flagged",
     ],
   },
   {
     name: "Standard",
-    price: "PKR 25",
-    per: "per active member a month",
-    for: "Gyms with a fingerprint machine and 100+ members",
+    price: pkr(PRICING.standard.perMember),
+    per: `per active member a month${PRICING.standard.minimum ? `, at least ${pkr(PRICING.standard.minimum)}` : ""}`,
+    for: `Gyms with a fingerprint machine or more than ${PRICING.starter.maxMembers} members`,
     featured: true,
     items: [
       "Everything in Starter",
-      "Automatic WhatsApp reminders and receipts",
-      "Fingerprint door: paused when unpaid, reopened on payment",
-      "Send from your own WhatsApp number",
-      "Staff roles and 2-step login",
-      "Members coming less often, flagged",
+      "Any number of members",
+      "Fingerprint door: paused when unpaid, opened again when you confirm the payment",
     ],
   },
 ];
@@ -45,7 +46,7 @@ export default function PricingPage() {
       <main>
         <Section className="py-14 md:py-20">
           <h1 className="max-w-[18ch] text-[40px] font-semibold leading-tight md:text-[56px]">Priced per member, so it grows with you.</h1>
-          <p className="mt-4 max-w-[60ch] text-[17px] text-ink-2">Frozen and lapsed members don&apos;t count. No contract: pay monthly, stop any month, and take all your data with you.</p>
+          <p className="mt-4 max-w-[60ch] text-[17px] text-ink-2">Free for {PRICING.trialDays} days with every feature. Members who are frozen, or more than 30 days late, don&apos;t count. Pay monthly, stop any month, and take all your data with you.</p>
 
           <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_1fr_0.9fr]">
             {PLANS.map((p) => (
@@ -65,18 +66,18 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 <Link
-                  href="/#visit"
+                  href="/signup"
                   className={`mt-8 inline-flex h-11 items-center justify-center rounded-[12px] text-[15px] font-semibold ${p.featured ? "bg-marigold text-iron hover:bg-[#e09d00]" : "border border-line-strong hover:bg-chalk"}`}
                 >
-                  Book a setup visit
+                  Start free trial
                 </Link>
               </div>
             ))}
             <div className="space-y-4">
               <PriceCalculator />
               <div className="rounded-[20px] border border-line bg-paper p-6 text-sm text-ink-2">
-                <p className="font-semibold text-ink">Setup visit: PKR 10,000 once</p>
-                <p className="mt-1">Free for our first 10 gyms, or when you pay 6 months ahead. Includes importing your register, connecting the machine and training staff.</p>
+                <p className="font-semibold text-ink">Setup visit: {pkr(PRICING.setupVisit)} once</p>
+                <p className="mt-1">Optional, and free for our first 10 gyms. Includes importing your register, connecting the machine and training staff. <Link href="/#visit" className="font-medium text-ink underline">Book a visit</Link></p>
               </div>
             </div>
           </div>
@@ -87,9 +88,10 @@ export default function PricingPage() {
             <div>
               <h2 className="text-[28px] font-semibold">What about WhatsApp charges?</h2>
               <p className="mt-3 text-ink-2">
-                Meta charges businesses in Pakistan about PKR 4 for each reminder message. Payment receipts and replies sent within 24 hours of the member writing to you are free. For a 200-member gym that usually comes to under PKR 1,000 a month.
+                There are none from us. GymDost writes each reminder and receipt, and your staff send it with a tap from the WhatsApp already on your gym&apos;s phone. Members see your own number and can reply to you.
               </p>
-              <p className="mt-3 text-ink-2">On Standard, we pass these charges through at cost and show every message on your usage page. On Starter, reminders go from your own phone, so there are no message charges.</p>
+              <h2 className="mt-8 text-[28px] font-semibold">How do I pay GymDost?</h2>
+              <p className="mt-3 text-ink-2">By bank transfer or Raast. When your trial ends you get an invoice for the coming month, with {PRICING.payWithinDays} days to pay it. If you pay late, you can still see and export everything, and your door keeps letting in members who were paid up.</p>
             </div>
             <div>
               <h2 className="text-[28px] font-semibold">Do you take a cut of fees?</h2>
