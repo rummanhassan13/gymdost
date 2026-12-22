@@ -2,7 +2,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
-import { normalisePhone } from "@/lib/format";
+import { normalisePhone } from "@/demo/format";
 import { Button, Field, inputCls } from "./ui";
 
 export function ContactForm() {

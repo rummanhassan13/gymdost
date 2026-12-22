@@ -3,8 +3,8 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { initials } from "@/lib/format";
-import { STATUS_LABEL, type MemberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
+import { dismissToast, useToasts } from "@/lib/toast";
+import { STATUS_LABEL, type MemberStatus } from "@/lib/types";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -44,6 +44,7 @@ const statusStyle: Record<MemberStatus, string> = {
   overdue: "bg-overdue-soft text-overdue",
   frozen: "bg-frozen-soft text-frozen",
   lapsed: "bg-chalk text-ink-3 border border-line",
+  archived: "bg-chalk text-ink-3 border border-line",
 };
 const statusDot: Record<MemberStatus, string> = {
   active: "bg-paid",
@@ -52,6 +53,7 @@ const statusDot: Record<MemberStatus, string> = {
   overdue: "bg-overdue",
   frozen: "bg-frozen",
   lapsed: "bg-ink-3",
+  archived: "bg-ink-3",
 };
 
 export function StatusBadge({ status }: { status: MemberStatus }) {
@@ -199,8 +201,7 @@ export const inputCls =
   "h-10 w-full rounded-[10px] border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-ink-3 focus:border-iron focus:outline-none";
 
 export function Toaster() {
-  const toasts = useStore((s) => s.toasts);
-  const dismiss = useStore((s) => s.dismissToast);
+  const toasts = useToasts((s) => s.items);
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       {toasts.map((t) => (
@@ -213,7 +214,7 @@ export function Toaster() {
             <p className="text-sm font-semibold">{t.title}</p>
             {t.body && <p className="mt-0.5 text-[13px] text-white/75">{t.body}</p>}
           </div>
-          <button onClick={() => dismiss(t.id)} className="self-start text-white/60 hover:text-white" aria-label="Dismiss">
+          <button onClick={() => dismissToast(t.id)} className="self-start text-white/60 hover:text-white" aria-label="Dismiss">
             <X size={16} />
           </button>
         </div>

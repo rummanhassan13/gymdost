@@ -6,9 +6,9 @@ import Papa from "papaparse";
 import { useMemo, useRef, useState } from "react";
 import { Button, PageHead, Panel, PanelHead, Pill, cx, inputCls } from "@/components/ui";
 import { download } from "@/lib/csv";
-import { addDays, addMonths, displayPhone, fmtDate, isoDate, normalisePhone, pkr } from "@/lib/format";
-import { useStore } from "@/lib/store";
-import type { Lang, Plan } from "@/lib/types";
+import { addDays, addMonths, displayPhone, fmtDate, isoDate, normalisePhone, pkr } from "@/demo/format";
+import { useStore } from "@/demo/store";
+import type { Lang, Plan } from "@/demo/types";
 
 type FieldKey = "name" | "phone" | "plan" | "fee" | "due" | "joined";
 const FIELDS: { key: FieldKey; label: string; required?: boolean; guesses: RegExp }[] = [

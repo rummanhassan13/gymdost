@@ -2,12 +2,12 @@
 
 import { CheckCircle2, Hand, Phone, Radio, ShieldCheck, Smartphone } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Bubble } from "@/components/gym";
+import { Bubble } from "@/demo/gym";
 import { Button, Field, inputCls, Modal, PageHead, Panel, PanelHead, Pill, Tabs, cx } from "@/components/ui";
-import { displayPhone, fmtDateTime, normalisePhone, pkr } from "@/lib/format";
-import { useStore } from "@/lib/store";
-import { fill, LANG_LABEL, TEMPLATE_BILLING, TEMPLATE_LABEL } from "@/lib/templates";
-import type { Lang, TemplateKey, WaMode } from "@/lib/types";
+import { displayPhone, fmtDateTime, normalisePhone, pkr } from "@/demo/format";
+import { useStore } from "@/demo/store";
+import { fill, LANG_LABEL, TEMPLATE_BILLING, TEMPLATE_LABEL } from "@/demo/templates";
+import type { Lang, TemplateKey, WaMode } from "@/demo/types";
 
 const MODES: { id: WaMode; title: string; icon: typeof Hand; body: string; cost: string }[] = [
   {

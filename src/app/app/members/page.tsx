@@ -2,12 +2,12 @@
 
 import { Ban, DoorOpen, MessageCircle, Search, UserPlus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { MemberDrawer, ReminderModal } from "@/components/gym";
+import { MemberDrawer, ReminderModal } from "@/demo/gym";
 import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, StatusBadge, Tabs, cx } from "@/components/ui";
-import { addMonths, displayPhone, fmtDate, isoDate, normalisePhone, pkr, relDay } from "@/lib/format";
-import { memberStatus, type MemberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
-import type { Lang } from "@/lib/types";
+import { addMonths, displayPhone, fmtDate, isoDate, normalisePhone, pkr, relDay } from "@/demo/format";
+import { memberStatus, type MemberStatus } from "@/demo/status";
+import { useStore } from "@/demo/store";
+import type { Lang } from "@/demo/types";
 
 type Filter = "all" | "due" | "overdue" | "active" | "frozen" | "lapsed" | "risk";
 

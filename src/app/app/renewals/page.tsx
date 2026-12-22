@@ -3,13 +3,13 @@
 import { Ban, CheckCheck, Clock, MessageCircle, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { MemberDrawer, RecordPaymentModal, ReminderModal } from "@/components/gym";
+import { MemberDrawer, RecordPaymentModal, ReminderModal } from "@/demo/gym";
 import { Avatar, Button, PageHead, Panel, cx } from "@/components/ui";
-import { addDays, daysBetween, fmtDate, isoDate, pkr, timeAgo } from "@/lib/format";
-import { memberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
-import { TEMPLATE_LABEL } from "@/lib/templates";
-import type { Member, MessageLog } from "@/lib/types";
+import { addDays, daysBetween, fmtDate, isoDate, pkr, timeAgo } from "@/demo/format";
+import { memberStatus } from "@/demo/status";
+import { useStore } from "@/demo/store";
+import { TEMPLATE_LABEL } from "@/demo/templates";
+import type { Member, MessageLog } from "@/demo/types";
 
 export default function RenewalsPage() {
   const members = useStore((s) => s.members);

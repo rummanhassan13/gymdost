@@ -3,11 +3,11 @@
 import { Ban, CheckCircle2, Fingerprint, QrCode, RefreshCw, Search, Wifi } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
-import { MemberDrawer, RecordPaymentModal } from "@/components/gym";
+import { MemberDrawer, RecordPaymentModal } from "@/demo/gym";
 import { Avatar, Button, inputCls, PageHead, Panel, PanelHead, Pill, StatusBadge, Tabs, cx } from "@/components/ui";
-import { fmtTime, startOfDay, timeAgo } from "@/lib/format";
-import { memberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
+import { fmtTime, startOfDay, timeAgo } from "@/demo/format";
+import { memberStatus } from "@/demo/status";
+import { useStore } from "@/demo/store";
 
 export default function AttendancePage() {
   const members = useStore((s) => s.members);

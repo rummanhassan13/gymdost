@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { toast as pushToast } from "@/lib/toast";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { addDays, addMonths, isoDate, parseDate, startOfDay, uid } from "./format";
 import { makeSeed, type SeedData } from "./seed";
@@ -129,11 +130,7 @@ export const useStore = create<State>()(
 
         actorName: () => (get().role === "owner" ? get().settings.ownerName : "Usman Ali"),
         setRole: (role) => set({ role }),
-        toast: (t) => {
-          const id = uid("t");
-          set((s) => ({ toasts: [...s.toasts, { ...t, id }] }));
-          setTimeout(() => get().dismissToast(id), 4200);
-        },
+        toast: (t) => pushToast(t),
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
         resetDemo: () => {
           set({ ...fresh() });

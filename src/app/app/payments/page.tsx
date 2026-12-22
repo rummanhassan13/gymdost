@@ -2,12 +2,12 @@
 
 import { Download, Lock, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
-import { METHOD_LABEL, MemberDrawer, RecordPaymentModal } from "@/components/gym";
+import { METHOD_LABEL, MemberDrawer, RecordPaymentModal } from "@/demo/gym";
 import { Button, Empty, PageHead, Panel, PanelHead, Pill, Tabs, cx } from "@/components/ui";
 import { download, toCsv } from "@/lib/csv";
-import { addDays, fmtDate, fmtDateTime, pkr, startOfDay } from "@/lib/format";
-import { useStore } from "@/lib/store";
-import type { PayMethod } from "@/lib/types";
+import { addDays, fmtDate, fmtDateTime, pkr, startOfDay } from "@/demo/format";
+import { useStore } from "@/demo/store";
+import type { PayMethod } from "@/demo/types";
 
 type Range = "today" | "7d" | "month";
 type Kind = "all" | "cash" | "digital" | "reversed";

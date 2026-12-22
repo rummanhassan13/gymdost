@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { num } from "@/lib/format";
+import { num } from "@/demo/format";
 
 export function priceFor(members: number) {
   if (members <= 100) return 2500;

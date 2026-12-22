@@ -4,11 +4,11 @@ import { Ban, ChevronRight, Inbox, MessageCircle, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HourChart } from "@/components/HourChart";
-import { Bubble, MemberDrawer, RecordPaymentModal, ReminderModal } from "@/components/gym";
+import { Bubble, MemberDrawer, RecordPaymentModal, ReminderModal } from "@/demo/gym";
 import { Avatar, Button, PageHead, Panel, PanelHead, StatusBadge, cx } from "@/components/ui";
-import { daysBetween, fmtDate, fmtTime, num, parseDate, pkr, startOfDay, timeAgo } from "@/lib/format";
-import { memberStatus } from "@/lib/status";
-import { monthNumbers, useStore } from "@/lib/store";
+import { daysBetween, fmtDate, fmtTime, num, parseDate, pkr, startOfDay, timeAgo } from "@/demo/format";
+import { memberStatus } from "@/demo/status";
+import { monthNumbers, useStore } from "@/demo/store";
 
 export default function Dashboard() {
   const members = useStore((s) => s.members);

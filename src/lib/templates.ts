@@ -1,55 +1,51 @@
 import type { Lang, TemplateKey } from "./types";
 
-export const LANG_LABEL: Record<Lang, string> = {
-  en: "English",
-  roman: "Roman Urdu",
-  ur: "اردو",
-};
-
+export const LANG_LABEL: Record<Lang, string> = { en: "English", roman: "Roman Urdu", ur: "اردو" };
 export const TEMPLATE_LABEL: Record<TemplateKey, string> = {
-  before: "Renewal coming up",
-  today: "Renewal due today",
+  before: "Fee due soon",
+  today: "Fee due today",
   overdue: "Fee overdue",
   confirmed: "Payment received",
+  partial: "Part payment received",
+};
+/** Words a gym can use in a message, and what they become. */
+export const TEMPLATE_VARS: Record<TemplateKey, string[]> = {
+  before: ["name", "gym", "date", "amount", "raast", "title", "link"],
+  today: ["name", "gym", "date", "amount", "raast", "title", "link"],
+  overdue: ["name", "gym", "date", "amount", "raast", "title", "grace", "link"],
+  confirmed: ["name", "gym", "amount", "until", "receipt"],
+  partial: ["name", "gym", "amount", "short", "receipt"],
 };
 
-/** Meta category: reminders are utility templates (paid); the confirmation is sent inside the 24-hour reply window (free). */
-export const TEMPLATE_BILLING: Record<TemplateKey, "paid" | "free"> = {
-  before: "paid",
-  today: "paid",
-  overdue: "paid",
-  confirmed: "free",
-};
-
+/* Worded as plain fee notices: Meta charges about three times more for messages that read like marketing. */
 export const TEMPLATES: Record<TemplateKey, Record<Lang, string>> = {
   before: {
-    en: "Assalam o Alaikum {name}, your {gym} membership renews on {date}. Fee: PKR {amount}. Pay to Raast ID {raast} and reply here with the receipt screenshot. Thank you!",
-    roman:
-      "Assalam o Alaikum {name}! {gym} ki membership {date} ko renew hogi. Fees: PKR {amount}. Raast ID {raast} par payment karein aur receipt ka screenshot isi chat mein bhej dein. Shukriya!",
-    ur: "السلام علیکم {name}! {gym} کی ممبرشپ {date} کو ری نیو ہوگی۔ فیس: {amount} روپے۔ راست آئی ڈی {raast} پر ادائیگی کریں اور رسید کا اسکرین شاٹ اسی چیٹ میں بھیج دیں۔ شکریہ!",
+    en: "Assalam o Alaikum {name}, your {gym} fee of PKR {amount} is due on {date}. Raast ID: {raast} ({title}). After paying, upload the receipt screenshot here: {link}",
+    roman: "Assalam o Alaikum {name}! {gym} ki fees PKR {amount} {date} ko due hai. Raast ID: {raast} ({title}). Payment ke baad receipt ka screenshot yahan upload kar dein: {link}",
+    ur: "السلام علیکم {name}! {gym} کی فیس {amount} روپے {date} کو واجب ہے۔ راست آئی ڈی: {raast} ({title})۔ ادائیگی کے بعد رسید کا اسکرین شاٹ یہاں اپ لوڈ کریں: {link}",
   },
   today: {
-    en: "Hi {name}, your {gym} membership is due today. Fee: PKR {amount} to Raast ID {raast}. Send the receipt screenshot here and your access stays active.",
-    roman:
-      "{name}, aaj aap ki {gym} membership ki fees due hai. PKR {amount} Raast ID {raast} par bhej kar screenshot yahan share kar dein, access chalta rahega.",
-    ur: "{name}، آج آپ کی {gym} ممبرشپ کی فیس واجب ہے۔ {amount} روپے راست آئی ڈی {raast} پر بھیج کر اسکرین شاٹ یہاں بھیج دیں، رسائی جاری رہے گی۔",
+    en: "Hi {name}, your {gym} fee of PKR {amount} is due today. Raast ID: {raast} ({title}). After paying, upload the receipt screenshot here: {link}",
+    roman: "{name}, aaj aap ki {gym} ki fees PKR {amount} due hai. Raast ID: {raast} ({title}). Payment ke baad screenshot yahan upload kar dein: {link}",
+    ur: "{name}، آج آپ کی {gym} کی فیس {amount} روپے واجب ہے۔ راست آئی ڈی: {raast} ({title})۔ ادائیگی کے بعد اسکرین شاٹ یہاں اپ لوڈ کریں: {link}",
   },
   overdue: {
-    en: "Hi {name}, your {gym} fee of PKR {amount} was due on {date}. Gym access pauses after {grace} days. Pay to Raast ID {raast} and send the screenshot here to keep training.",
-    roman:
-      "{name}, {gym} ki PKR {amount} fees {date} ko due thi. {grace} din baad gym access band ho jaye ga. Raast ID {raast} par payment kar ke screenshot bhej dein.",
-    ur: "{name}، {gym} کی {amount} روپے فیس {date} کو واجب تھی۔ {grace} دن بعد جم تک رسائی بند ہو جائے گی۔ راست آئی ڈی {raast} پر ادائیگی کر کے اسکرین شاٹ بھیج دیں۔",
+    en: "Hi {name}, your {gym} fee of PKR {amount} was due on {date}. Door access pauses {grace} days after the due date. Raast ID: {raast} ({title}). Upload the receipt screenshot here: {link}",
+    roman: "{name}, {gym} ki fees PKR {amount} {date} ko due thi. Due date ke {grace} din baad door access band ho jata hai. Raast ID: {raast} ({title}). Screenshot yahan upload kar dein: {link}",
+    ur: "{name}، {gym} کی فیس {amount} روپے {date} کو واجب تھی۔ مقررہ تاریخ کے {grace} دن بعد دروازے کی رسائی بند ہو جاتی ہے۔ راست آئی ڈی: {raast} ({title})۔ اسکرین شاٹ یہاں اپ لوڈ کریں: {link}",
   },
   confirmed: {
-    en: "Payment received, {name}. PKR {amount} confirmed. Your {gym} membership now runs until {until}. See you on the floor!",
-    roman: "Shukriya {name}! PKR {amount} mil gaye. {gym} membership ab {until} tak active hai. Milte hain gym mein!",
-    ur: "شکریہ {name}! {amount} روپے موصول ہو گئے۔ {gym} ممبرشپ اب {until} تک فعال ہے۔ جم میں ملتے ہیں!",
+    en: "Payment received, {name}. PKR {amount}, receipt {receipt}. Your {gym} membership is paid until {until}. Thank you!",
+    roman: "Shukriya {name}! PKR {amount} mil gaye, receipt {receipt}. {gym} membership {until} tak paid hai.",
+    ur: "شکریہ {name}! {amount} روپے موصول ہو گئے، رسید {receipt}۔ {gym} ممبرشپ {until} تک ادا شدہ ہے۔",
+  },
+  partial: {
+    en: "Received PKR {amount}, {name}, receipt {receipt}. PKR {short} is still needed to complete this fee at {gym}.",
+    roman: "{name}, PKR {amount} mil gaye, receipt {receipt}. {gym} ki fees puri karne ke liye PKR {short} baqi hain.",
+    ur: "{name}، {amount} روپے موصول ہو گئے، رسید {receipt}۔ {gym} کی فیس مکمل کرنے کے لیے {short} روپے باقی ہیں۔",
   },
 };
 
 export function fill(t: string, vars: Record<string, string | number>) {
-  return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+  return t.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`)).replace(/ \(\)/g, "");
 }
-
-/** Meta utility rate for Pakistan from Oct 2026: $0.015; at ~PKR 280/USD ≈ PKR 4.2 per paid template. */
-export const PAID_TEMPLATE_PKR = 4.2;

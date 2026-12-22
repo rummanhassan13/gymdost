@@ -4,10 +4,10 @@ import { Download, KeyRound, Lock, RotateCcw, ShieldCheck, UserPlus } from "luci
 import { useState } from "react";
 import { Button, Field, inputCls, Modal, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
 import { download, toCsv } from "@/lib/csv";
-import { displayPhone, normalisePhone, pkr, timeAgo } from "@/lib/format";
-import { memberStatus, STATUS_LABEL } from "@/lib/status";
-import { useStore } from "@/lib/store";
-import type { Staff } from "@/lib/types";
+import { displayPhone, normalisePhone, pkr, timeAgo } from "@/demo/format";
+import { memberStatus, STATUS_LABEL } from "@/demo/status";
+import { useStore } from "@/demo/store";
+import type { Staff } from "@/demo/types";
 
 const ROLE_RIGHTS: Record<Staff["role"], string> = {
   Owner: "Everything, including revenue, reversals and staff",

@@ -2,12 +2,12 @@
 
 import { AlertTriangle, Check, CheckCircle2, Plus, ScanText, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Bubble, Receipt, useMessageText } from "@/components/gym";
+import { Bubble, Receipt, useMessageText } from "@/demo/gym";
 import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, Pill, StatusBadge, Tabs, cx } from "@/components/ui";
-import { addMonths, displayPhone, fmtDate, fmtDateTime, pkr, timeAgo, uid } from "@/lib/format";
-import { memberStatus } from "@/lib/status";
-import { useStore } from "@/lib/store";
-import type { InboxFlag, InboxItem } from "@/lib/types";
+import { addMonths, displayPhone, fmtDate, fmtDateTime, pkr, timeAgo, uid } from "@/demo/format";
+import { memberStatus } from "@/demo/status";
+import { useStore } from "@/demo/store";
+import type { InboxFlag, InboxItem } from "@/demo/types";
 
 const FLAG_TEXT: Record<InboxFlag, { title: string; body: string }> = {
   duplicate: { title: "Already used", body: "This transaction ID matches a payment that was confirmed before. Likely the same screenshot sent again." },

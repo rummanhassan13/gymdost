@@ -2,13 +2,13 @@
 
 import { Ban, CalendarPlus, DoorOpen, Fingerprint, MessageCircle, Snowflake, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
-import { addMonths, displayPhone, fmtDate, fmtDateTime, parseDate, pkr, relDay, timeAgo } from "@/lib/format";
-import { memberStatus, shouldHaveAccess } from "@/lib/status";
-import { useStore } from "@/lib/store";
+import { addMonths, displayPhone, fmtDate, fmtDateTime, parseDate, pkr, relDay, timeAgo } from "@/demo/format";
+import { memberStatus, shouldHaveAccess } from "@/demo/status";
+import { useStore } from "@/demo/store";
 import { useShallow } from "zustand/react/shallow";
-import { fill, LANG_LABEL, PAID_TEMPLATE_PKR, TEMPLATE_BILLING, TEMPLATE_LABEL } from "@/lib/templates";
-import type { InboxItem, Member, PayMethod, TemplateKey } from "@/lib/types";
-import { Avatar, Button, Drawer, Field, inputCls, Modal, Pill, StatusBadge, cx } from "./ui";
+import { fill, LANG_LABEL, PAID_TEMPLATE_PKR, TEMPLATE_BILLING, TEMPLATE_LABEL } from "@/demo/templates";
+import type { InboxItem, Member, PayMethod, TemplateKey } from "@/demo/types";
+import { Avatar, Button, Drawer, Field, inputCls, Modal, Pill, StatusBadge, cx } from "@/components/ui";
 
 export const METHOD_LABEL: Record<PayMethod, string> = {
   cash: "Cash",
