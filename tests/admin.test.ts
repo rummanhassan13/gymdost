@@ -29,7 +29,7 @@ describe("who gets in", () => {
   it("there is no admin until someone makes one, and the script says what to do", async () => {
     await expect(makeAdmin(DB(), { who: "nobody@example.com", appUrl: BASE() })).rejects.toThrow(/--name/);
     await expect(makeAdmin(DB(), { who: "not a contact", name: "X" })).rejects.toThrow(/mobile number/);
-    const out = execFileSync("npx", ["tsx", "scripts/make-admin.ts", a.phone], { env: { ...process.env, MIGRATION_DATABASE_URL: "" } }).toString();
+    const out = execFileSync("npx", ["tsx", "scripts/make-admin.ts", a.phone, "--existing"], { env: { ...process.env, MIGRATION_DATABASE_URL: "" } }).toString();
     expect(out).toContain("usual password");
     expect(out).not.toContain(PASSWORD);
     execFileSync("npx", ["tsx", "scripts/make-admin.ts", a.phone, "--remove"], { env: process.env });

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { AppError } from "@/server/errors";
 import { gymRoute, text } from "@/server/http";
 import { MAX_ROWS } from "@/lib/import";
 import { lastImport, previewImport, saveImport } from "@/server/services/importer";
@@ -24,7 +23,6 @@ const Body = z.object({
 
 export const GET = gymRoute(["owner", "manager"], (c) => lastImport(c));
 export const POST = gymRoute(["owner", "manager"], async (c) => {
-  if (Number(c.req.headers.get("content-length") ?? 0) > 6_000_000) throw new AppError("too_big", "That file is too big. Split it into smaller files.", 413);
   const { dryRun, ...b } = await c.body(Body);
   return dryRun ? previewImport(c, b) : saveImport(c, b);
-});
+}, { maxBody: 6_000_000, tooBig: "That file is too big. Split it into smaller files." });

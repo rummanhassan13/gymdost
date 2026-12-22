@@ -3,10 +3,11 @@ import { type ZodType, z } from "zod";
 import { isIsoDate, todayIn } from "@/lib/dates";
 import type { Role } from "@/lib/types";
 import { getSession, type Session } from "./auth";
+import { readBody } from "./body";
 import { now } from "./clock";
 import { withGym, withSystem, type Tx } from "./db";
 import { env } from "./env";
-import { AppError, forbidden } from "./errors";
+import { AppError, forbidden, logError } from "./errors";
 
 type Params = Record<string, string>;
 type RouteArgs = { params: Promise<any> };
@@ -32,7 +33,7 @@ export interface GymCtx extends Req {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function parse(req: Request, args: RouteArgs): Promise<Req> {
+async function parse(req: Request, args: RouteArgs, max?: number): Promise<Req> {
   const params = (await args.params) as Params;
   if (params?.id !== undefined && !UUID.test(params.id)) throw new AppError("not_found", "Not found", 404);
   return {
@@ -41,7 +42,8 @@ async function parse(req: Request, args: RouteArgs): Promise<Req> {
     query: new URL(req.url).searchParams,
     body: async (schema) => {
       let raw: unknown;
-      try { raw = JSON.parse((await req.text()) || "{}"); } catch { throw new AppError("bad_request", "The request couldn't be read."); }
+      const sent = await readBody(req, max);
+      try { raw = JSON.parse(sent.toString("utf8") || "{}"); } catch { throw new AppError("bad_request", "The request couldn't be read."); }
       const r = schema.safeParse(raw);
       if (!r.success) {
         const i = r.error.issues[0];
@@ -66,7 +68,7 @@ export function toResponse(e: unknown): Response {
   const pg = e as { code?: string; message?: string };
   if (pg?.code === "42501") return toResponse(forbidden());
   if (pg?.code === "40001" || pg?.code === "40P01") return toResponse(new AppError("busy", "Someone else changed this at the same moment. Try again.", 409));
-  console.error("[api]", e);
+  logError("[api]", e);
   return Response.json({ error: { code: "server_error", message: "Something went wrong on our side. Try again in a minute." } }, { status: 500 });
 }
 const send = (v: unknown) => (v instanceof Response ? v : Response.json(v ?? { ok: true }, { headers: { "cache-control": "no-store" } }));
@@ -94,17 +96,19 @@ export const userRoute = (fn: (r: Req & { session: Session }) => Promise<unknown
 /**
  * A route inside one gym. Runs in one database transaction, as the signed-in person: the
  * database applies the gym and role limits, and `roles` gives a clear message before that.
+ * What was sent is read completely before the transaction opens: there are only a few database connections, and
+ * a handful of slow phones would otherwise hold them all. Routes that take more than ordinary JSON say so in `maxBody`.
  */
-export const gymRoute = (roles: Role[], fn: (c: GymCtx) => Promise<unknown>, opts: { whenLocked?: boolean } = {}) => async (req: Request, args: RouteArgs) => {
+export const gymRoute = (roles: Role[], fn: (c: GymCtx) => Promise<unknown>, opts: { whenLocked?: boolean; maxBody?: number; tooBig?: string } = {}) => async (req: Request, args: RouteArgs) => {
   try {
     checkOrigin(req);
     const session = await getSession();
     if (!session) throw new AppError("signed_out", "Please sign in.", 401);
-    const base = await parse(req, args);
     const g = await gymAccess(session);
     const read = req.method === "GET";
     if (g.role === "support" ? !read : !roles.includes(g.role)) throw forbidden(g.role === "support" ? "Support visits can look but not change anything." : undefined);
     if (!read && !opts.whenLocked && g.locked) throw new AppError("subscription", g.locked, 402);
+    const base = await parse(read ? req : new Request(req.url, { method: req.method, headers: req.headers, body: new Uint8Array(await readBody(req, opts.maxBody, opts.tooBig)) }), args, opts.maxBody);
     const out = await withGym({ userId: session.userId, gymId: g.gymId }, (tx) =>
       fn({ ...base, tx, session, gymId: g.gymId, userId: session.userId, staffId: g.staffId, role: g.role, actor: g.role === "support" ? `${session.name} (GymDost support)` : g.staffName ?? session.name, timezone: g.timezone, today: todayIn(g.timezone, now()) }));
     return send(out);

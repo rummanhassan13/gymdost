@@ -4,6 +4,7 @@ import { mkdir, readFile as readDisk, rename, rm, writeFile } from "node:fs/prom
 import path from "node:path";
 import { AwsClient } from "aws4fetch";
 import { MAX_UPLOAD } from "@/lib/inbox";
+import { readBody } from "../body";
 import { sha256 } from "../crypto";
 import type { Tx } from "../db";
 import { AppError } from "../errors";
@@ -73,7 +74,7 @@ export interface StoredFile { id: string; storageKey: string; mime: string; size
 /** Checks what the picture really is and stores it. The same picture sent twice to one gym is stored once. */
 export async function saveFile(tx: Tx, gymId: string, f: { bytes: Uint8Array; mime?: string; kind: string }): Promise<StoredFile> {
   if (!f.bytes.byteLength) throw new AppError("empty_file", "That file is empty. Choose the screenshot again.");
-  if (f.bytes.byteLength > MAX_UPLOAD) throw tooBig();
+  if (f.bytes.byteLength > MAX_UPLOAD) throw new AppError("too_big", TOO_BIG, 413);
   const img = sniffImage(f.bytes);
   if (img === "heic") throw new AppError("heic", "This is an iPhone HEIC photo, which can't be opened here. Take a screenshot of it and upload that.", 415);
   if (!img) throw new AppError("bad_image", "Upload a picture of the receipt: JPG, PNG or WebP.", 415);
@@ -95,24 +96,19 @@ export async function readFile(tx: Tx, gymId: string, id: string): Promise<Store
 }
 export const fileBytes = (f: Pick<StoredFile, "storageKey">) => storage().get(f.storageKey);
 
-const tooBig = () => new AppError("too_big", "That picture is larger than 6 MB. Send a screenshot instead of a photo.", 413);
+const TOO_BIG = "That picture is larger than 6 MB. Send a screenshot instead of a photo.";
+/** For routes that take a picture: the picture and the form around it. */
+export const UPLOAD = { maxBody: MAX_UPLOAD + 64 * 1024, tooBig: TOO_BIG };
 
 /**
- * Reads an upload form without trusting its size: stops as soon as more than the limit has arrived.
+ * Reads an upload form.
  * Vercel itself refuses requests over 4.5 MB, so the pages shrink large pictures before sending them.
  */
 export async function readUpload(req: Request): Promise<{ bytes: Uint8Array; form: FormData }> {
   const type = req.headers.get("content-type") ?? "";
   if (!type.toLowerCase().startsWith("multipart/form-data")) throw new AppError("bad_request", "Choose a picture to upload.");
-  const limit = MAX_UPLOAD + 64 * 1024;
-  if (Number(req.headers.get("content-length") ?? 0) > limit) throw tooBig();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const c of (req.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
-    if ((size += c.byteLength) > limit) throw tooBig();
-    chunks.push(c);
-  }
-  const form = await new Response(Buffer.concat(chunks), { headers: { "content-type": type } }).formData().catch(() => { throw new AppError("bad_request", "The upload was cut off. Try again."); });
+  const sent = await readBody(req, UPLOAD.maxBody, UPLOAD.tooBig);
+  const form = await new Response(new Uint8Array(sent), { headers: { "content-type": type } }).formData().catch(() => { throw new AppError("bad_request", "The upload was cut off. Try again."); });
   const file = form.get("file");
   if (!file || typeof file === "string") throw new AppError("bad_request", "Choose a picture to upload.");
   return { bytes: new Uint8Array(await file.arrayBuffer()), form };

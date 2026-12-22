@@ -7,7 +7,7 @@ import { audit } from "../audit";
 import { now } from "../clock";
 import { readIdCode } from "../crypto";
 import { withSystem, type Tx } from "../db";
-import { AppError, notFound } from "../errors";
+import { AppError, logError, notFound } from "../errors";
 import { readReceipt } from "../receipts";
 import { matchMember, nameScore, paidToGym, type Candidate } from "../receipts/match";
 import { cleanText, cleanTxn } from "../receipts/parse";
@@ -100,7 +100,7 @@ async function readOne(i: Claimed): Promise<"read" | "retry" | "failed"> {
 }
 /** Reads one picture now, if nobody else is. Called straight after an upload; the job picks up whatever this misses. */
 export async function readNow(id: string) {
-  try { for (const i of await claim(id)) await readOne(i); } catch (e) { console.error("[inbox read]", e); }
+  try { for (const i of await claim(id)) await readOne(i); } catch (e) { logError("[inbox read]", e); }
 }
 export async function readWaiting(budgetMs = 40_000) {
   const out = { read: 0, retry: 0, failed: 0 };

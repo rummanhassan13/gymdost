@@ -5,6 +5,7 @@ import { checkPassword, checkTotp, decrypt, randomToken, sha256 } from "./crypto
 import { withSystem, type Tx } from "./db";
 import { env } from "./env";
 import { AppError } from "./errors";
+import { callerIp } from "./ip";
 
 const SESSION_DAYS = 30;
 const IDLE_DAYS = 14;
@@ -34,10 +35,7 @@ export async function rateLimit(key: string, max: number, windowSeconds: number)
     returning count, ceil(extract(epoch from resets_at - now()))::int as wait`);
   if (r.count > max) throw new AppError("rate_limited", `Too many tries. Wait ${Math.max(1, Math.ceil(r.wait / 60))} min and try again.`, 429);
 }
-export async function clientIp() {
-  const h = await headers();
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-}
+export const clientIp = async () => callerIp(await headers());
 
 /* ---------- sessions ---------- */
 export async function startSession(tx: Tx, userId: string, opts: { mfaPending?: boolean; gymId?: string | null } = {}) {
@@ -92,13 +90,16 @@ export const findUser = async (tx: Tx, id: { email: string } | { phone: string }
 export async function signIn(identifier: string, password: string) {
   const id = parseIdentifier(identifier);
   const who = id ? Object.values(id)[0] : identifier.trim().toLowerCase();
-  await rateLimit(`login-ip:${await clientIp()}`, 60, 900);
-  await rateLimit(`login:${who}`, 8, 900);
+  const ip = await clientIp();
+  await rateLimit(`login-ip:${ip}`, 60, 900);
+  // Few tries from one place, more in total: one stranger can't lock the owner out, and many together still can't go on guessing.
+  await rateLimit(`login:${who}:${ip}`, 8, 900);
+  await rateLimit(`login:${who}`, 40, 900);
   const user = id ? await withSystem((tx) => findUser(tx, id)) : undefined;
   const ok = await checkPassword(password, user?.passwordHash ?? null);
   if (!ok || !user || user.disabled) throw new AppError("bad_login", "That phone/email and password don't match.", 401);
   await withSystem(async (tx) => {
-    await tx`delete from rate_limits where key = ${sha256(`login:${who}`)}`;
+    await tx`delete from rate_limits where key in (${sha256(`login:${who}`)}, ${sha256(`login:${who}:${ip}`)})`;
     await startSession(tx, user.id, { mfaPending: user.totpEnabled });
   });
   return { mfa: user.totpEnabled as boolean, admin: user.isPlatformAdmin as boolean };

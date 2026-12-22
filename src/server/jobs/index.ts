@@ -1,6 +1,7 @@
 import "server-only";
 import { now } from "../clock";
 import { pool, withSystem } from "../db";
+import { logError } from "../errors";
 import * as billing from "./billing";
 import * as cleanup from "./cleanup";
 import * as inbox from "./inbox";
@@ -35,7 +36,7 @@ export async function tick(only?: string) {
     let ok = true, detail: Record<string, unknown>;
     try { detail = await j.run(); } catch (e) {
       ok = false; detail = { error: String((e as Error).message).slice(0, 500) };
-      console.error(`[job ${j.name}]`, e);
+      logError(`[job ${j.name}]`, e);
     }
     await withSystem((tx) => tx`update job_runs set finished_at = app_now(), ok = ${ok}, detail = ${pool().json(detail as any)} where id = ${id}`);
     out[j.name] = ok ? detail : { failed: detail.error };

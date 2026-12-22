@@ -4,6 +4,7 @@ import { checkPassword, hashPassword } from "@/server/crypto";
 import { withSystem } from "@/server/db";
 import { AppError } from "@/server/errors";
 import { userRoute } from "@/server/http";
+import { cancelResetLinks } from "@/server/services/accounts";
 
 export const POST = userRoute(async (r) => {
   const b = await r.body(z.object({ current: z.string().max(200), next: z.string().max(200) }));
@@ -14,6 +15,7 @@ export const POST = userRoute(async (r) => {
   const hash = await hashPassword(b.next);
   await withSystem(async (tx) => {
     await tx`update users set password_hash = ${hash} where id = ${r.session.userId}`;
+    await cancelResetLinks(tx, r.session.userId);
     await tx`delete from sessions where user_id = ${r.session.userId}`; // every other device is signed out
     await startSession(tx, r.session.userId, { gymId: r.session.gymId });
   });

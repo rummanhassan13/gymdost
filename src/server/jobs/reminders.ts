@@ -2,6 +2,7 @@ import "server-only";
 import type { TemplateKey } from "@/lib/types";
 import { audit } from "../audit";
 import { withSystem, type Tx } from "../db";
+import { logError } from "../errors";
 import type { Actor } from "../services/members";
 import { dropStale, putReminders } from "../services/messages";
 
@@ -15,7 +16,7 @@ export async function eachGym<T>(gyms: T[], fn: (g: T) => Promise<void>, name: (
   const queue = [...gyms], failed: string[] = [];
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let g = queue.shift(); g !== undefined; g = queue.shift())
-      try { await fn(g); } catch (e) { failed.push(name(g)); console.error(`[messages] gym ${name(g)}`, e); }
+      try { await fn(g); } catch (e) { failed.push(name(g)); logError(`[messages] gym ${name(g)}`, e); }
   }));
   return failed;
 }
@@ -26,7 +27,7 @@ export async function eachGym<T>(gyms: T[], fn: (g: T) => Promise<void>, name: (
  * made up later the same day, and running twice adds nothing. A time after 23:30 counts as 23:30, so the day can't slip by.
  */
 export async function run(): Promise<Record<string, unknown>> {
-  const dropped = await withSystem((tx) => dropStale(tx)).catch((e) => { console.error("[messages] clearing the list", e); return "failed"; });
+  const dropped = await withSystem((tx) => dropStale(tx)).catch((e) => { logError("[messages] clearing the list", e); return "failed"; });
   const missing = await withSystem((tx) => tx`
     with ready as materialized (
       select g.id, l.today, l.today::timestamp at time zone g.timezone as day_start, g.remind_days_before as before, g.remind_on_day as on_day, g.remind_days_after as after

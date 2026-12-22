@@ -1,5 +1,6 @@
 import "server-only";
 import { withSystem } from "../db";
+import { logError } from "../errors";
 import { advance, deliver } from "../services/billing";
 
 /** Invoices, late payment and cancellations for every gym. Safe to run twice; see `advance`. */
@@ -14,7 +15,7 @@ export async function run(): Promise<Record<string, unknown>> {
       await deliver(r.mails);
     } catch (e) {
       failed++;
-      console.error(`[billing ${gymId}]`, e);
+      logError(`[billing ${gymId}]`, e);
     }
   }
   if (failed) throw new Error(`Billing failed for ${failed} of ${gyms.length} gyms. ${issued} invoices were made. See the server log.`);

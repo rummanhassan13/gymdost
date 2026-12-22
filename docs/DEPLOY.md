@@ -44,6 +44,8 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 **Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run. The gateway below has to run the clock, because once a day is too seldom for reminders.
 
+**What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. If you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
+
 Check it: `https://your-address/api/health` answers `{"ok":true}`.
 
 ## 4. The clock and the door
@@ -56,7 +58,7 @@ The admin area warns when the clock hasn't run for 30 minutes. Before you sell d
 
 ## 5. First admin
 
-`npm run make-admin -- "0300 1234567" --name "Your Name"` with `DATABASE_URL` and `APP_URL` set. Open the link it prints, choose a password, and turn on 2-step login.
+`npm run make-admin -- "0300 1234567" --name "Your Name"` with `DATABASE_URL` and `APP_URL` set. Open the link it prints, choose a password, and turn on 2-step login. If the script says there is already an account with that number, it changes nothing: anyone can sign up with a number that isn't theirs. Make sure the account is really this person's before you add `--existing`.
 
 ## 6. Backups
 

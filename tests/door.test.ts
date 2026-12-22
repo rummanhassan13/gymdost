@@ -384,7 +384,7 @@ describe("machines without a key, and copies", () => {
     const d = new FakeDevice({ url: BASE(), serial, secret: SECRET(), ip: "198.51.100.1" });
     expect((await g.owner.post(`/api/devices/${id}/action`, { action: "confirm" })).error?.code).toBe("not_seen");
     expect(await (await d.call("GET", "getrequest")).text).toBe("OK");
-    const confirm = (ip: string) => g.owner.call("POST", `/api/devices/${id}/action`, { action: "confirm" }, { "x-real-ip": ip });
+    const confirm = (ip: string) => g.owner.call("POST", `/api/devices/${id}/action`, { action: "confirm" }, { "x-forwarded-for": ip });
     expect((await confirm("198.51.100.2")).error?.code).toBe("other_network");
     expect((await confirm("198.51.100.1")).status).toBe(200);
     await d.start(); await d.settle();

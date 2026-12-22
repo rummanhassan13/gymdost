@@ -22,8 +22,9 @@ One Next.js app, one Postgres database, one small Cloudflare Worker.
 7. **Anything that changes data writes one `audit` line** in plain words.
 8. **Errors people can fix are `AppError`** with a sentence they can act on. Anything else becomes a general message and a server log line.
 9. **Screens** use `useApi(path)` to read and `act(() => api.post(...), { title })` to change; `act` shows errors and refreshes. Use the pieces in `src/components/ui.tsx`. No browser storage for gym data.
-10. **Applied migrations never change.** Add a new numbered file.
-11. **No secrets, real people or real numbers in the repository.** It is public.
+10. **What a caller sends is read before the transaction opens**, never inside it: slow phones would hold the few database connections. `gymRoute` does this; a route that takes more than 256 KB sets `maxBody`. Addresses for limits come from `clientIp()`, never straight from a header.
+11. **Applied migrations never change.** Add a new numbered file.
+12. **No secrets, real people or real numbers in the repository.** It is public.
 
 ## Tests
 

@@ -6,6 +6,7 @@ import { now } from "../clock";
 import { safeEqual } from "../crypto";
 import { withSystem, type Tx } from "../db";
 import { env } from "../env";
+import { callerIp } from "../ip";
 import {
   accessOptions, attendanceOptions, commandWorked, memberCommands, parseAccessLog, parseAttlog, parseInfo, parseOperlog, parseRegistry, parseResults, timeZoneValue,
   type PauseMethod, type Scan, type Want,
@@ -31,7 +32,7 @@ const text = (body: string, status = 200) => new Response(body, { status, header
  */
 export function doorCaller(h: Headers): { ip: string } | null {
   if (safeEqual(h.get("x-gateway-secret") ?? "", env.gatewaySecret)) return { ip: ip(h.get("x-device-ip")) };
-  if (process.env.DOOR_DIRECT === "1") return { ip: ip(h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]) };
+  if (process.env.DOOR_DIRECT === "1") return { ip: ip(callerIp(h)) };
   return null;
 }
 const ip = (v: string | null | undefined) => (/^[0-9a-fA-F:.]{3,45}$/.test(v?.trim() ?? "") ? v!.trim() : "unknown");
