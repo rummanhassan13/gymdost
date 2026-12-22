@@ -103,6 +103,26 @@ describe("reminders job", () => {
     await clock("2027-03-14", "00:20"); await tick("reminders");
     expect((await todo(g)).filter((x) => x.startsWith("Untouched"))).toEqual([]);
   });
+  it("doesn't repeat what staff did by hand that day, or what they skipped", async () => {
+    const g = await newGym("By Hand Gym");
+    const D = "2027-03-10";
+    const [sent, waiting, skipped] = [await addMember(g, { name: "Sent", due: D }), await addMember(g, { name: "Waiting", due: D }), await addMember(g, { name: "Skipped", due: D })];
+    await clock(D, "08:00");
+    const byHand = async (id: string, action: string) => {
+      await g.owner.ok("POST", "/api/messages/remind", { memberIds: [id], template: "before" }); // not the kind the clock would pick
+      const m = (await g.owner.ok("GET", "/api/messages")).items.find((x: any) => x.memberId === id);
+      await g.owner.ok("POST", `/api/messages/${m.id}`, { action, shown: m.rev });
+    };
+    await byHand(sent, "open");
+    await g.owner.ok("POST", "/api/messages/remind", { memberIds: [waiting] });
+    await clock(D); await tick("reminders");
+    expect(await todo(g)).toEqual(["Skipped:today", "Waiting:today"]);
+    expect((await messagesOf(g)).find((m) => m.name === "Waiting").automatic).toBe(false);
+    const m = (await g.owner.ok("GET", "/api/messages")).items.find((x: any) => x.memberId === skipped);
+    await g.owner.ok("POST", `/api/messages/${m.id}`, { action: "skip" });
+    await tick("reminders");
+    expect(await todo(g)).toEqual(["Waiting:today"]);
+  });
   it("drops what nobody sent for 3 days, and doesn't bring it back", async () => {
     const g = await newGym("Old Gym");
     await setGym(g, { remind_days_before: 7, remind_on_day: false });

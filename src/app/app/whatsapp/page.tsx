@@ -9,7 +9,7 @@ import { useCan, useCanWrite, useGym, useMe, useToday } from "@/components/sessi
 import { Avatar, Button, cx, Empty, Field, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { act, api, useApi } from "@/lib/api";
 import { displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
-import { messageLabel, type AnyTemplate, type History, type HistoryItem, type Reach, type SendItem, type ToSend, type Wording } from "@/lib/messages";
+import { messageLabel, type AnyTemplate, type Counts, type History, type HistoryItem, type Reach, type SendItem, type ToSend, type Wording } from "@/lib/messages";
 import { checkWording, compose, LANG_LABEL, sampleFacts, TEMPLATE_LABEL, TEMPLATE_VARS } from "@/lib/templates";
 import type { Gym, Lang, TemplateKey } from "@/lib/types";
 
@@ -265,6 +265,7 @@ function HistoryPart({ query, before, last, more }: { query: string; before: str
 }
 function MessageHistory() {
   const owner = useCan("admin");
+  const { data: n } = useApi<Counts>("/api/messages/counts");
   const [status, setStatus] = useState<"" | "opened" | "skipped" | "failed">("");
   const [template, setTemplate] = useState<AnyTemplate | "">("");
   const [typed, setTyped] = useState(""), [q, setQ] = useState("");
@@ -274,7 +275,7 @@ function MessageHistory() {
   useEffect(() => setPages([""]), [query]);
   return (
     <Panel className="overflow-hidden">
-      <PanelHead title="History" sub="Tap a message to read it." />
+      <PanelHead title="History" sub={`${n ? `This month: ${n.openedMonth} opened, ${n.failedMonth} not on WhatsApp. ` : ""}Tap a message to read it.`} />
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <Tabs value={status} onChange={setStatus} items={[{ value: "", label: "All" }, { value: "opened", label: "Opened" }, { value: "skipped", label: "Not sent" }, { value: "failed", label: "Not on WhatsApp" }]} />
         <select className={cx(inputCls, "sm:w-[200px]")} aria-label="Kind of message" value={template} onChange={(e) => setTemplate(e.target.value as AnyTemplate | "")}>

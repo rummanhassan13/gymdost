@@ -189,6 +189,11 @@ describe("sending with one tap", () => {
     expect((await desk.post("/api/messages/remind", { memberId: id, template: "today", shown: i.rev })).error?.code).toBe("gone");
   });
 
+  it("serves the page", async () => {
+    const r = await desk.raw("GET", "/app/whatsapp"), html = await r.text();
+    expect(r.status).toBe(200);
+    expect(html).toContain("ready to send from your gym");
+  });
   it("limits each role", async () => {
     const id = await addMember(g, { name: "Roles", due: today });
     await remind(manager, [id]);
