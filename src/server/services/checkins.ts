@@ -33,18 +33,23 @@ export async function attendanceDay(c: GymCtx, o: { date?: string; show: "all" |
     where at >= ${from} and at < ${to} and result = 'allowed' group by 1`;
   const hours = Array<number>(24).fill(0);
   for (const r of hourly) hours[r.h] = r.n;
-  return { date, items: items.slice(0, limit) as unknown as AttendanceDay["items"], more: items.length > limit, counts: { ...n, hours } as AttendanceDay["counts"] };
+  // Trainers don't see money matters anywhere, so not the reason somebody was turned away either (see forTrainer).
+  const shown = items.slice(0, limit).map((i) => (c.role === "trainer" ? { ...i, reason: null } : i));
+  return { date, items: shown as unknown as AttendanceDay["items"], more: items.length > limit, counts: { ...n, hours } as AttendanceDay["counts"] };
 }
 
-/** Judges and stores one check-in made here (desk or QR). The same visit isn't stored twice. */
+/**
+ * Judges and stores one check-in made here (desk or QR). The same visit isn't stored twice. The minute ahead is for presses at
+ * the same moment: one that began first may get its turn last, and then the stored visit is a little later than its own clock.
+ */
 async function checkIn(tx: Tx, gymId: string, memberId: string, method: "desk" | "qr") {
   await tx`select pg_advisory_xact_lock(hashtext(${"checkin:" + memberId}))`;
   const [s] = await tx`select s.access, s.access_reason, m.name, app_now() as at from member_state s join members m on m.id = s.member_id where s.member_id = ${memberId} and s.gym_id = ${gymId}`;
   if (!s) throw notFound("Member");
   const result = s.access ? "allowed" : "blocked";
   const [same] = await tx`select at, reason from checkins where gym_id = ${gymId} and member_id = ${memberId} and result = ${result}
-    and at > app_now() - make_interval(mins => ${SAME_VISIT_MINUTES}) and at <= app_now() and not exists (
-      select 1 from checkins l where l.member_id = ${memberId} and l.at > checkins.at and l.at <= app_now() and l.result <> ${result})
+    and at > app_now() - make_interval(mins => ${SAME_VISIT_MINUTES}) and at <= app_now() + interval '1 minute' and not exists (
+      select 1 from checkins l where l.member_id = ${memberId} and l.at > checkins.at and l.at <= app_now() + interval '1 minute' and l.result <> ${result})
     order by at desc limit 1`;
   if (!same) await tx`insert into checkins (gym_id, member_id, at, method, result, reason, created_at) values (${gymId}, ${memberId}, app_now(), ${method}, ${result}, ${s.accessReason}, app_now())`;
   return { ok: s.access as boolean, name: s.name as string, reason: s.accessReason as string | null, at: (same?.at ?? s.at) as string, repeat: !!same };

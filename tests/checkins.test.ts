@@ -89,6 +89,14 @@ describe("checking in with the printed code", () => {
 });
 
 describe("the desk and the list", () => {
+  it("a press that began first but got its turn last is the same visit", async () => {
+    const g = await newGym("Turns"), id = await addMember(g, { code: 1001, name: "Quick", due: "2027-01-05" });
+    await setClock("2026-12-23T13:00:00Z");
+    await g.owner.ok("POST", "/api/checkins", { memberId: id });
+    await setClock("2026-12-23T12:59:58Z");
+    expect(await g.owner.ok("POST", "/api/checkins", { memberId: id })).toMatchObject({ repeat: true });
+    expect(await scansOf(g.gymId)).toHaveLength(1);
+  });
   it("staff check people in; trainers see only their own clients and change nothing", async () => {
     await setClock("2026-12-22T19:30:00Z"); // 00:30 on the 23rd in Lahore
     const g = await newGym("Desk"); const desk = await g.staff("receptionist"), trainer = await g.staff("trainer");
