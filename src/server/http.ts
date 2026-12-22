@@ -125,7 +125,9 @@ export async function gymAccess(session: Session): Promise<GymAccess> {
     where g.id = ${session.gymId}`);
   const role = r?.role ?? (session.isPlatformAdmin && r?.visiting ? "support" : null);
   if (!role) throw new AppError("no_gym", "You no longer have access to this gym.", 403);
-  const locked = r.suspended || r.sub === "suspended" || r.sub === "cancelled"
+  const locked = r.suspended
+    ? "GymDost has paused this gym. You can still see and export everything. Contact us to sort it out."
+    : r.sub === "suspended" || r.sub === "cancelled"
     ? "This gym's GymDost plan has ended. You can still see and export everything. The owner can pay under Billing to start again."
     : null;
   return { gymId: r.id, staffId: r.staffId, staffName: r.staffName, role, timezone: r.timezone, locked };
