@@ -8,7 +8,9 @@ import { useState } from "react";
  */
 export function HourChart({ counts, currentHour, avg }: { counts: number[]; currentHour: number; avg: number[] }) {
   const [hover, setHover] = useState<number | null>(null);
-  const hours = counts.map((_, h) => h).filter((h) => h >= 5 && h <= 23);
+  // Most gyms open around 5 am. Show the night too when somebody came then, so the bars add up to the total.
+  const from = Math.min(5, ...counts.map((n, h) => (n > 0 || avg[h] > 0 || h === currentHour ? h : 5)));
+  const hours = counts.map((_, h) => h).filter((h) => h >= from);
   const max = Math.ceil(Math.max(4, ...hours.map((h) => Math.max(counts[h], avg[h]))) / 2) * 2;
   const W = 640;
   const H = 180;
@@ -20,7 +22,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Check-ins per hour today, compared with the 30-day average">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Check-ins per hour today, compared with the usual number">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#dde4e2" strokeWidth="1" />
@@ -46,7 +48,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
                   opacity={hover === null || hover === h ? 1 : 0.55}
                 />
               )}
-              {/* 30-day average tick */}
+              {/* what is usual at this hour */}
               <line x1={x + 3} x2={x + bw - 3} y1={y(avg[h])} y2={y(avg[h])} stroke={future ? "#9aa8ac" : "#18252b"} strokeWidth="2" strokeDasharray={future ? "3 2" : undefined} />
               {(h % 3 === 0 || isNow) && (
                 <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={isNow ? "#18252b" : "#6f7e83"} fontWeight={isNow ? 600 : 400}>
@@ -63,7 +65,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
             {label(hover)}–{label((hover + 1) % 24)}
           </p>
           <p>
-            Today {hover > currentHour ? "—" : counts[hover]} · usual {avg[hover].toFixed(0)}
+            Today {hover > currentHour ? "—" : counts[hover]} · usual {avg[hover] > 0 && avg[hover] < 1 ? "under 1" : avg[hover].toFixed(0)}
           </p>
         </div>
       )}
@@ -72,7 +74,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
           <span className="inline-block h-2.5 w-3 rounded-sm bg-iron-3" /> Today
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-3 bg-iron" /> 30-day average
+          <span className="inline-block h-0.5 w-3 bg-iron" /> Usual, over the last 30 days
         </span>
       </div>
     </div>

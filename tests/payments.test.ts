@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { withGym } from "../src/server/db";
+import { recordPayment } from "../src/server/services/payments";
 import { type Client, newGym, setClock, sql, type TestGym } from "./helpers/client";
 
 let gym: TestGym, other: TestGym, owner: Client, manager: Client, desk: Client, trainer: Client, code = 5000;
@@ -227,6 +229,25 @@ describe("reversing", () => {
       await Promise.all([reverse(data.paymentId), pay(desk, m, 5000)]);
       expect(await state(m)).toEqual({ due: "2027-01-20", day: 20, credit: 0 });
     }
+  });
+});
+
+describe("called by the screenshot inbox and by approvals", () => {
+  it("keeps the receipt's own time, never a future one, and the name of whoever took the money", async () => {
+    await setClock(null);
+    const [{ user_id: ownerId }] = await sql()`select user_id from gymdost.staff where gym_id = ${gym.gymId} and role = 'owner'`;
+    const [{ user_id: deskId }] = await sql()`select user_id from gymdost.staff where gym_id = ${gym.gymId} and role = 'receptionist'`;
+    const run = (p: object) => withGym({ userId: ownerId, gymId: gym.gymId }, (tx) => recordPayment({ tx, gymId: gym.gymId, userId: ownerId, actor: "Boss", role: "owner", today: new Date().toISOString().slice(0, 10) }, { amount: 5000, method: "raast", source: "inbox", ...p } as any));
+    const past = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    const a = await run({ memberId: await member(), ref: "INBOX-1", paidAt: past });
+    const b = await run({ memberId: await member(), ref: "INBOX-2", paidAt: "2099-01-01T00:00:00Z" });
+    const c = await run({ memberId: await member(), method: "cash", source: "desk", amount: 4000, acceptShort: true, acceptReason: "ok", takenBy: { userId: deskId, name: "Desk One" } });
+    const row = async (id: string) => (await sql()`select paid_at, recorded_by, recorded_name from gymdost.payments where id = ${id}`)[0];
+    expect((await row(a.paymentId)).paid_at.toISOString()).toBe(past);
+    expect((await row(b.paymentId)).paid_at.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+    expect(await row(c.paymentId)).toMatchObject({ recorded_by: deskId, recorded_name: "Desk One" });
+    expect((await sql()`select actor from gymdost.audit where entity_id = ${c.paymentId}`)[0].actor).toBe("Boss");
+    await expect(run({ memberId: await member(), ref: "inbox 1" })).rejects.toThrow(/already used/);
   });
 });
 
