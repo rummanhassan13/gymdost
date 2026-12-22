@@ -5,6 +5,7 @@ import type { Session } from "./auth";
 import { now } from "./clock";
 import { withGym, withSystem } from "./db";
 import { gymAccess } from "./http";
+import { countWaiting } from "./services/messages";
 
 export async function loadMe(s: Session): Promise<Me> {
   const gyms = await withSystem((tx) => tx`select g.id, g.name, s.role from staff s join gyms g on g.id = s.gym_id where s.user_id = ${s.userId} and s.active order by g.name`);
@@ -19,7 +20,8 @@ export async function loadMe(s: Session): Promise<Me> {
       remind_days_after, remind_time, auto_reminders, wa_mode, daily_summary, daily_summary_time from gyms`;
     const [sub] = await tx`select plan, status, trial_ends_at from subscriptions`;
     const [n] = await tx`select (select count(*)::int from inbox_items where status = 'pending') as inbox,
-      (select count(*)::int from approvals where status = 'pending') as approvals, (select count(*)::int from messages where status = 'todo') as todo`;
-    return { ...me, gym: { ...g } as Me["gym"], role: a.role, staffId: a.staffId, today: todayIn(a.timezone, now()), subscription: sub ? ({ ...sub } as Me["subscription"]) : null, locked: a.locked, pendingInbox: n.inbox, pendingApprovals: n.approvals, toSend: n.todo };
+      (select count(*)::int from approvals where status = 'pending') as approvals`;
+    const todo = await countWaiting(tx, a.gymId);
+    return { ...me, gym: { ...g } as Me["gym"], role: a.role, staffId: a.staffId, today: todayIn(a.timezone, now()), subscription: sub ? ({ ...sub } as Me["subscription"]) : null, locked: a.locked, pendingInbox: n.inbox, pendingApprovals: n.approvals, toSend: todo.messages + todo.summary };
   });
 }

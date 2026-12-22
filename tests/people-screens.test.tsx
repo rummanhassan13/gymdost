@@ -110,6 +110,9 @@ describe("Members", () => {
     expect((go as HTMLButtonElement).disabled).toBe(true);
     await userEvent.type(screen.getByLabelText(/WhatsApp number/), "34567");
     expect(screen.getByText(/First fee of PKR 5,000 is due today/)).toBeTruthy();
+    const agreed = screen.getByLabelText(/They agreed to fee reminders and receipts on WhatsApp/) as HTMLInputElement;
+    expect(agreed.checked).toBe(false); // members agree first: it is never ticked for them
+    await userEvent.click(agreed);
     await userEvent.click(go);
     expect((await screen.findByRole("dialog", { name: "Record a payment" })).textContent).toBe(`pay ${added.id}`);
     expect(sent).toHaveLength(1);

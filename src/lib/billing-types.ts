@@ -18,7 +18,8 @@ export interface BillingView {
   trialEndsAt: string; trialDaysLeft: number | null;
   periodStart: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean;
   activeMembers: number;
-  estimate: { plan: BillingPlan; amount: number; moved: boolean; on: string } | null;
+  /** `door`: on Standard because a door machine is switched on. */
+  estimate: { plan: BillingPlan; amount: number; moved: boolean; door?: boolean; on: string } | null;
   invoices: Invoice[];
   payTo: { configured: boolean; bank: string; title: string; account: string; iban: string; raast: string };
   online: { label: string; test: boolean } | null;

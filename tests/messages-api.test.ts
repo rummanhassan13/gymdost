@@ -211,6 +211,20 @@ describe("sending with one tap", () => {
     expect((await g.owner.patch("/api/templates", wording)).status).toBe(200);
     expect((await g.owner.patch("/api/templates", { ...wording, body: null })).status).toBe(200);
   });
+  it("doesn't count a message in the menu that the page no longer lists", async () => {
+    const id = await addMember(g, { name: "Changed Mind", due: today });
+    await remind(desk, [id]);
+    expect((await desk.ok("GET", "/api/me")).toSend).toBe(1);
+    await sql().begin(async (tx) => { await tx`set local search_path = gymdost, pg_temp`; await tx`update members set due_date = ${addDays(today, 40)} where id = ${id}`; }); // as if the day had passed: nothing told the message
+    expect(await list(desk)).toEqual([]);
+    expect((await desk.ok("GET", "/api/me")).toSend).toBe(0); expect((await desk.ok("GET", "/api/messages/counts")).toSend).toBe(0);
+  });
+  it("prepares no evening summary once the owner's number is cleared", async () => {
+    const b = await newGym("No Phone Gym");
+    await b.owner.ok("PATCH", "/api/gym", { ownerPhone: "" });
+    expect((await sql()`select owner_phone from gymdost.gyms where id = ${b.gymId}`)[0].owner_phone).toBeNull();
+    expect((await b.owner.ok("GET", "/api/audit")).rows[0].detail).toMatch(/empty|removed/i);
+  });
   it("shows the evening summary to the owner only, also in the database", async () => {
     const [s] = await sql()`insert into gymdost.messages (gym_id, template, lang, about_date, phone, channel, status, automatic, body) select id, 'summary', 'en', ${today}, owner_phone, 'click', 'todo', true, 'secret takings' from gymdost.gyms where id = ${g.gymId} returning id`;
     for (const c of [desk, manager]) {

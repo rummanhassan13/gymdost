@@ -27,4 +27,4 @@ One Next.js app, one Postgres database, one small Cloudflare Worker.
 
 ## Tests
 
-`npm test` creates an empty database, applies the migrations, starts the app and talks to it over HTTP. See `tests/helpers/global.ts` for the settings and `tests/helpers/client.ts` for `newGym()`, which signs up a gym and invites staff.
+`npm test` creates an empty database, applies the migrations, starts the app and talks to it over HTTP. See `tests/helpers/global.ts` for the settings and `tests/helpers/client.ts` for `newGym()`, which signs up a gym and invites staff. `tests/month.test.ts` runs two gyms for seven weeks and checks every number against books of its own; `tests/joined-screens.test.tsx` opens every screen on the real app for each role. `tests/server-package.test.ts` checks the file made by `scripts/package-server.sh` and only runs when asked; its first lines say how.

@@ -27,7 +27,7 @@ export const PRICE_TEXT = {
 };
 
 /** The price of one month. A Starter gym with too many members is billed on Standard. */
-export function monthlyBill(plan: BillingPlan, activeMembers: number): { plan: BillingPlan; amount: number; moved: boolean } {
+export function monthlyBill(plan: BillingPlan, activeMembers: number): { plan: BillingPlan; amount: number; moved: boolean; door?: boolean } {
   if (plan === "starter" && activeMembers <= PRICING.starter.maxMembers) return { plan, amount: PRICING.starter.monthly, moved: false };
   return { plan: "standard", amount: Math.max(PRICING.standard.minimum, activeMembers * PRICING.standard.perMember), moved: plan === "starter" };
 }

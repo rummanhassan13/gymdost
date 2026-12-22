@@ -257,6 +257,7 @@ describe("confirming", () => {
     expect((await look(desk, b.id)).flags).toEqual([]);
     expect((await confirm(desk, b.id)).data).toMatchObject({ renewed: true, dueDate: "2027-01-22" });
     const c = await item(g, { member_id: m, amount: 4500 });
+    expect((await confirm(manager, c.id, { acceptShort: true })).error?.code).toBe("reason"); // the same rule as at the desk
     expect((await confirm(manager, c.id, { acceptShort: true, acceptReason: "Student" })).data).toMatchObject({ renewed: true, short: 0 });
     expect((await payments(m)).at(-1)).toMatchObject({ amount: 4500, discount: 500 });
   });

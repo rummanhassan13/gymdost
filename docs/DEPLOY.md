@@ -42,7 +42,7 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 **Docker:** `docker build -t gymdost .`, then run it with the settings and a volume on `/data`.
 
-**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run. The gateway below has to run the clock, because once a day is too seldom for reminders.
+**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run, which needs `CRON_SECRET`. The gateway below has to run the clock, because once a day is too seldom for reminders.
 
 Check it: `https://your-address/api/health` answers `{"ok":true}`.
 

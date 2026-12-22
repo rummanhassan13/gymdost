@@ -69,7 +69,7 @@ export function toResponse(e: unknown): Response {
   console.error("[api]", e);
   return Response.json({ error: { code: "server_error", message: "Something went wrong on our side. Try again in a minute." } }, { status: 500 });
 }
-const send = (v: unknown) => (v instanceof Response ? v : Response.json(v ?? { ok: true }, { headers: { "cache-control": "no-store" } }));
+const send = (v: unknown) => (v instanceof Response ? v : Response.json(v === undefined ? { ok: true } : v, { headers: { "cache-control": "no-store" } }));
 
 /** A route anyone may call. */
 export const publicRoute = (fn: (r: Req) => Promise<unknown>) => async (req: Request, args: RouteArgs) => {

@@ -13,7 +13,7 @@ export async function summaryText(tx: Tx, gymId: string, day: string): Promise<s
   const [late] = await tx`select count(*)::int as n, coalesce(sum(amount), 0)::int as total from payments
     where gym_id = ${gymId} and status = 'confirmed' and source <> 'import' and ${inDay("recorded_at")} and paid_at < ${g.start}`;
   const [back] = await tx`select count(*)::int as n, coalesce(sum(amount), 0)::int as total from payments where gym_id = ${gymId} and status = 'reversed' and ${inDay("reversed_at")}`;
-  const [door] = await tx`select count(*) filter (where result = 'allowed')::int as allowed, count(*) filter (where result <> 'allowed')::int as turned from checkins where gym_id = ${gymId} and ${inDay("at")}`;
+  const [door] = await tx`select count(*) filter (where result = 'allowed')::int as allowed, count(*) filter (where result = 'blocked')::int as turned from checkins where gym_id = ${gymId} and ${inDay("at")}`;
   const [{ n: shots }] = await tx`select count(*)::int as n from inbox_items where gym_id = ${gymId} and status = 'pending'`;
   const [due] = await tx`select count(*)::int as n, coalesce(sum(greatest(s.price - m.credit, 0)), 0)::int as total from members m join member_state s on s.member_id = m.id
     where m.gym_id = ${gymId} and m.due_date = ${addDays(day, 1)} and s.status not in ('archived','frozen')`;

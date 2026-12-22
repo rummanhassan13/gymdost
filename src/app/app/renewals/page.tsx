@@ -25,7 +25,7 @@ function schedule(g: Gym) {
 export default function RenewalsPage() {
   const gym = useGym();
   const today = useToday();
-  const desk = useCan("payments");
+  const desk = useCan("payments"), owner = useCan("admin");
   const canWrite = useCanWrite();
   const { data: members, error, reload } = useApi<Member[]>("/api/members");
   const [drawer, setDrawer] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export default function RenewalsPage() {
     <>
       <PageHead title="Renewals" sub={<>
         {auto ? <>WhatsApp reminders are prepared {when} the fee date.</> : <>Automatic reminders are off.</>}{" "}
-        <Link href="/app/whatsapp" className="underline">{auto ? "Change the schedule" : "Turn them on"}</Link>
+        <Link href="/app/whatsapp" className="underline">{!owner ? "See the schedule" : auto ? "Change the schedule" : "Turn them on"}</Link>
       </>} />
 
       {auto && members && (

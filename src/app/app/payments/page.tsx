@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MemberDrawer } from "@/components/gym";
 import { RecordPaymentModal, ReversePaymentModal } from "@/components/payments";
-import { useCan, useCanWrite, useMe, useToday } from "@/components/session";
+import { useCan, useCanDo, useMe, useToday } from "@/components/session";
 import { Button, cx, Empty, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { addMonths } from "@/lib/dates";
@@ -23,7 +23,7 @@ const monthName = (m: string) => fmtDate(`${m}-01`, { month: "long", year: "nume
 export default function PaymentsPage() {
   const me = useMe();
   const totals = useCan("totals") || me.role === "support";
-  const canPay = useCan("payments") && useCanWrite();
+  const canPay = useCanDo("payments");
   const [view, setView] = useState<"ledger" | "audit">("ledger");
   const [pay, setPay] = useState(false);
   return (
@@ -39,7 +39,7 @@ export default function PaymentsPage() {
 
 function LedgerView() {
   const today = useToday(), me = useMe();
-  const totals = useCan("totals") || me.role === "support", canExport = useCan("totals"), canReverse = useCan("reverse") && useCanWrite();
+  const totals = useCan("totals") || me.role === "support", canExport = useCan("totals"), canReverse = useCanDo("reverse");
   const thisMonth = today.slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
   const [day, setDay] = useState<string | null>(null);

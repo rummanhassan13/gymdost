@@ -72,9 +72,14 @@ export const messageDate = (iso: string, lang: Lang, year = false) => {
 
 /** What a message says, before it is put into words. Amounts are whole rupees and dates "YYYY-MM-DD". */
 export interface Facts { name: string; gym: string; date?: string; amount: number; raast: string; title: string; grace: number; link: string; until?: string; short?: number; receipt?: number }
+/** "{grace} days after" reads wrong with 0 or 1, in the standard wording and in most a gym would write. */
+const GRACE: Record<Lang, [find: RegExp, none: string, one: string]> = {
+  en: [/\{grace\} days after/g, "right after", "1 day after"], roman: [/\{grace\} din baad/g, "foran baad", "1 din baad"], ur: [/\{grace\} دن بعد/g, "فوراً بعد", "1 دن بعد"],
+};
 /** Puts the facts into the wording. */
 export function compose(body: string, lang: Lang, f: Facts) {
-  const text = fill(body.replace(/\r\n?/g, "\n"), {
+  const [find, none, one] = GRACE[lang];
+  const text = fill(body.replace(/\r\n?/g, "\n").replace(find, (as) => (f.grace === 0 ? none : f.grace === 1 ? one : as)), {
     name: firstName(f.name), gym: f.gym, date: f.date ? messageDate(f.date, lang) : "", amount: num(f.amount), raast: f.raast || NO_RAAST[lang], title: f.title, grace: f.grace, link: f.link,
     until: f.until ? messageDate(f.until, lang, true) : "", short: num(f.short ?? 0), receipt: f.receipt ?? "",
   }).trim();

@@ -6,13 +6,13 @@ import { MemberDrawer } from "@/components/gym";
 import { HourChart } from "@/components/HourChart";
 import { ReminderModal } from "@/components/messages";
 import { RecordPaymentModal } from "@/components/payments";
-import { useCan, useCanWrite, useGym, useMe, useToday } from "@/components/session";
+import { useCan, useCanDo, useCanWrite, useGym, useMe, useToday } from "@/components/session";
 import { Avatar, Button, cx, Empty, PageHead, Panel, PanelHead, StatusBadge } from "@/components/ui";
 import { useApi } from "@/lib/api";
+import { requestTitle } from "@/lib/members";
 import { diffDays, todayIn } from "@/lib/dates";
 import { fmtDate, fmtTime, num, pkr } from "@/lib/format";
 import type { Dashboard, SetupStep } from "@/lib/money";
-import type { Approval } from "@/lib/types";
 
 const big = { fontFamily: "var(--font-display)" };
 const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
@@ -21,7 +21,7 @@ const linkButton = "inline-flex h-10 items-center justify-center gap-2 rounded-[
 const SETUP: Record<SetupStep["key"], { title: string; body: string; href: string; go: string }> = {
   raast: { title: "Add your Raast ID", body: "It goes into every fee message, so members know where to pay.", href: "/app/settings", go: "Open Settings" },
   plans: { title: "Set your plans and prices", body: "We started you with one monthly plan at PKR 5,000.", href: "/app/settings", go: "Open Settings" },
-  members: { title: "Bring in your members", body: "Import your register from Excel, or add them one by one.", href: "/app/import", go: "Import members" },
+  members: { title: "Bring in your members", body: "Import your register as a CSV file from Excel or Google Sheets, or add them one by one.", href: "/app/import", go: "Import members" },
   door: { title: "Connect the door", body: "Ticks itself when your fingerprint machine first calls in.", href: "/app/attendance", go: "Open Door & check-ins" },
   qr: { title: "Print the check-in QR code", body: "Ticks itself when the first member checks in with it.", href: "/app/attendance", go: "Open Door & check-ins" },
 };
@@ -42,12 +42,9 @@ function Setup({ steps }: { steps: SetupStep[] }) {
   );
 }
 
-const asks = (a: Approval) =>
-  a.kind === "accept_short" ? `Accept ${pkr(a.payload.amount ?? 0)} as the full fee` : a.kind === "override" ? "Open the door for 24 hours" : `${a.kind === "freeze" ? "Freeze for" : "Extend by"} ${plural(a.payload.days ?? 0, "day")}`;
-
 export default function TodayPage() {
   const me = useMe(), gym = useGym(), today = useToday();
-  const canPay = useCan("payments") && useCanWrite(), canWrite = useCanWrite(), boss = useCan("override");
+  const canPay = useCanDo("payments"), canWrite = useCanWrite(), boss = useCan("override");
   const { data: d, error, reload } = useApi<Dashboard>(me.role === "trainer" ? null : "/api/dashboard", { refreshInterval: 60_000 });
   const [payOpen, setPayOpen] = useState(false);
   const [drawer, setDrawer] = useState<string | null>(null);
@@ -124,7 +121,7 @@ export default function TodayPage() {
         <Panel className="mt-4 border-marigold">
           <PanelHead title="Open requests" sub={boss ? "Your staff are waiting for an answer" : "Waiting for the owner or manager"} action={<Link href="/app/approvals" className="inline-flex items-center gap-1 whitespace-nowrap text-sm text-ink-2 hover:text-ink">{boss ? "Answer" : "See all"} <ChevronRight size={15} /></Link>} />
           <ul className="divide-y divide-line">
-            {d.requests.map((a) => <li key={a.id} className="px-5 py-3 text-sm"><span className="font-medium">{asks(a)}</span> · {a.memberName}<span className="block text-ink-3">{a.requestedName}{a.reason && `: ${a.reason}`}</span></li>)}
+            {d.requests.map((a) => <li key={a.id} className="px-5 py-3 text-sm"><span className="font-medium">{requestTitle(a)}</span> · {a.memberName}<span className="block text-ink-3">{a.requestedName}{a.reason && `: ${a.reason}`}</span></li>)}
           </ul>
         </Panel>
       )}

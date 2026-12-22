@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { act, api, useApi } from "@/lib/api";
 import { codeMeaning, PAUSE_NAME, type DoorDevice, type PauseMethod } from "@/lib/door";
 import { fmtDateTime, timeAgo } from "@/lib/format";
+import { nDays } from "@/lib/members";
 import { toast } from "@/lib/toast";
-import { useCan, useCanWrite, useGym, useMe } from "./session";
+import { useCanDo, useCanWrite, useGym, useMe } from "./session";
 import { Button, cx, Empty, Field, inputCls, Modal, Panel, PanelHead, Pill } from "./ui";
 
 const doDevice = (id: string, action: string, title: string, body?: string) => act(() => api.post(`/api/devices/${id}/action`, { action }), { title, body });
@@ -116,7 +117,7 @@ export function DeviceSettings({ d, onClose }: { d: DoorDevice; onClose: () => v
 }
 
 function DeviceRow({ d, onSettings }: { d: DoorDevice; onSettings: () => void }) {
-  const boss = useCan("devices") && useCanWrite();
+  const boss = useCanDo("devices");
   const gym = useGym();
   const state = !d.active ? "off" : !d.pairedAt ? "new" : d.online ? "online" : "offline";
   return (
@@ -150,14 +151,14 @@ function DeviceRow({ d, onSettings }: { d: DoorDevice; onSettings: () => void })
       {d.failing > 0 && <p className="mt-3 text-sm text-overdue">{d.failing} {d.failing === 1 ? "member" : "members"} couldn&apos;t be changed on the machine: {codeMeaning(d.failCode)}. It keeps trying. Members who should be stopped may still get in.</p>}
       {state === "offline" && <p className="mt-3 text-sm text-ink-2">The door keeps working with the list it has. Payments and pauses reach it, and scans reach you, when it&apos;s back online.</p>}
       {d.pauseMethod === "delete" && d.pairedAt && <p className="mt-3 text-xs text-ink-3">Late members are deleted from this machine and must enrol again after they pay.</p>}
-      {state === "online" && <p className="mt-3 text-xs text-ink-3">Members are stopped {gym.graceDays} days after the due date.</p>}
+      {state === "online" && <p className="mt-3 text-xs text-ink-3">Members are stopped {gym.graceDays ? `when a fee is more than ${nDays(gym.graceDays)} late` : "the day after the due date"}.</p>}
     </div>
   );
 }
 
 export function DevicesPanel() {
   const { data, error, loading } = useApi<DoorDevice[]>("/api/devices", { refreshInterval: 30_000 });
-  const boss = useCan("devices") && useCanWrite();
+  const boss = useCanDo("devices");
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const picked = data?.find((d) => d.id === open);

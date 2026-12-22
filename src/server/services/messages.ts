@@ -194,6 +194,12 @@ export async function dropStale(tx: Tx, o: { gymId?: string; memberId?: string }
   return r.count;
 }
 
+/** How many messages the WhatsApp page lists for this person. The owner's evening summary is one more, which only the owner sees. */
+export async function countWaiting(tx: Tx, gymId: string): Promise<{ messages: number; summary: number }> {
+  const [n] = await tx`select count(*) filter (where w.template <> 'summary')::int as messages, count(*) filter (where w.template = 'summary')::int as summary from (${waiting(tx)} and g.gym_id = ${gymId}) w where w.gone is null`;
+  return n as unknown as { messages: number; summary: number };
+}
+
 /** Turns rows of `waiting` into what the screen shows, worded from the data as it is now. */
 async function toItems(c: GymCtx, rows: Record<string, any>[]): Promise<SendItem[]> {
   if (!rows.length) return [];
@@ -332,11 +338,10 @@ export async function history(c: GymCtx, f: { status?: "opened" | "skipped" | "f
 }
 export async function counts(c: GymCtx): Promise<Counts> {
   const [n] = await c.tx`
-    select (select count(*)::int from (${waiting(c.tx)} and g.gym_id = ${c.gymId}) w where w.gone is null and w.template <> 'summary') as to_send,
-      count(*) filter (where g.status = 'opened' and (g.sent_at at time zone ${c.timezone})::date = ${c.today}::date)::int as opened_today,
+    select count(*) filter (where g.status = 'opened' and (g.sent_at at time zone ${c.timezone})::date = ${c.today}::date)::int as opened_today,
       count(*) filter (where g.status = 'opened')::int as opened_month, count(*) filter (where g.status = 'failed')::int as failed_month
     from messages g where g.gym_id = ${c.gymId} and g.template <> 'summary' and g.acted_at >= (date_trunc('month', ${c.today}::date::timestamp) at time zone ${c.timezone})`;
-  return n as unknown as Counts;
+  return { ...n, toSend: (await countWaiting(c.tx, c.gymId)).messages } as unknown as Counts;
 }
 /** Who can get messages, and who hasn't agreed to them. */
 export async function reach(c: GymCtx): Promise<Reach> {

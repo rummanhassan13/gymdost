@@ -4,12 +4,12 @@ import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Info, Plus, ScanText, Un
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MemberPicker } from "@/components/gym";
-import { useCan, useCanWrite, useGym, useToday } from "@/components/session";
+import { useCan, useCanDo, useCanWrite, useGym, useToday } from "@/components/session";
 import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, Pill, StatusBadge, Tabs, cx } from "@/components/ui";
 import { act, api, ApiError, refresh, useApi } from "@/lib/api";
 import { timeIn, todayIn, zonedInstant } from "@/lib/dates";
 import { displayPhone, fmtDate, fmtDateTime, pkr, timeAgo } from "@/lib/format";
-import { blocks, FLAG_TEXT, INBOX_METHODS, REJECT_REASONS, type InboxFlag, type InboxItem, type InboxList, type InboxMethod } from "@/lib/inbox";
+import { blocks, FLAG_TEXT, INBOX_METHODS, looksClean, REJECT_REASONS, type InboxFlag, type InboxItem, type InboxList, type InboxMethod } from "@/lib/inbox";
 import { computeRenewal } from "@/lib/renewal";
 import { TooBig, uploadForm } from "@/lib/shrink";
 import { LANG_LABEL } from "@/lib/templates";
@@ -103,7 +103,7 @@ function Detail({ item, onDone, onBack, reload }: { item: InboxItem; onDone: () 
   const plan = m && n > 0 ? computeRenewal({ amount: n, price: m.price, months: m.months, credit: m.credit, dueDate: m.dueDate, anchorDay: m.anchorDay, lapsed: m.status === "lapsed", today, acceptShort: accept && canAccept }) : null;
   const short = !!m && n > 0 && n + m.credit < m.price;
   const first = m?.name.split(" ")[0] ?? "";
-  const missing = !m ? "Pick the member first." : !n ? "Enter the amount." : !txnId.trim() ? "Enter the transaction ID." : !method ? "Choose how it was paid." : null;
+  const missing = !m ? "Pick the member first." : !n ? "Enter the amount." : !txnId.trim() ? "Enter the transaction ID." : !method ? "Choose how it was paid." : short && accept && canAccept && why.trim().length < 3 ? "Say why you're accepting less." : null;
 
   const save = async (patch: Record<string, unknown>, clear?: keyof Draft) => {
     const ok = await act(() => api.patch(`/api/inbox/${item.id}`, patch));
@@ -220,7 +220,7 @@ function Detail({ item, onDone, onBack, reload }: { item: InboxItem; onDone: () 
                 {m && plan && !stop && (
                   <p className={cx("mt-5 rounded-[10px] px-3 py-2.5 text-sm", plan.cycles ? "bg-paid-soft text-paid" : "bg-due-soft text-due")}>
                     {plan.cycles
-                      ? `Confirming renews ${first} until ${fmtDate(plan.periodTo, { day: "numeric", month: "long" })} and turns door access on.${plan.creditAfter > 0 ? ` ${pkr(plan.creditAfter)} is kept for the next fee.` : ""}${m.optIn ? ` A receipt message in ${LANG_LABEL[m.lang]} will be ready to send.` : ""}`
+                      ? `Confirming renews ${first} until ${fmtDate(plan.periodTo, { day: "numeric", month: "long" })}${m.status === "frozen" ? ". The door stays closed until the freeze ends" : plan.periodTo >= today ? " and turns door access on" : ""}.${plan.creditAfter > 0 ? ` ${pkr(plan.creditAfter)} is kept for the next fee.` : ""}${m.optIn ? ` A receipt message in ${LANG_LABEL[m.lang]} will be ready to send.` : ""}`
                       : `Confirming keeps ${pkr(n)} as part payment. ${pkr(plan.short)} is still due and the due date stays ${fmtDate(m.dueDate)}.`}
                   </p>
                 )}
@@ -282,7 +282,7 @@ function Detail({ item, onDone, onBack, reload }: { item: InboxItem; onDone: () 
 
 /* ---------- the page ---------- */
 export default function InboxPage() {
-  const canAdd = useCan("inbox") && useCanWrite();
+  const canAdd = useCanDo("inbox");
   const [tab, setTab] = useState<"pending" | "done">("pending");
   const open = useApi<InboxList>("/api/inbox", { refreshInterval: (d?: InboxList) => (d?.items.some(busyReading) ? 3_000 : 30_000) });
   const done = useApi<InboxList>(tab === "done" ? "/api/inbox?status=done" : null);
@@ -364,7 +364,7 @@ export default function InboxPage() {
                       <span className="mt-1.5 flex flex-wrap gap-1">
                         {i.status === "confirmed" && (i.payment?.reversed ? <Pill tone="bad">Reversed</Pill> : <Pill tone="ok">Confirmed</Pill>)}
                         {i.status === "rejected" && <Pill tone="bad">Rejected</Pill>}
-                        {i.status === "pending" && !busyReading(i) && i.flags.length === 0 && i.member && <Pill tone="ok">Matched</Pill>}
+                        {looksClean(i) && <Pill tone="ok">Matched</Pill>}
                         {i.status === "pending" && i.flags.map((f) => <Pill key={f} tone={FLAG_TEXT[f].tone === "warn" ? "warn" : "bad"}>{FLAG_TEXT[f].title}</Pill>)}
                       </span>
                     </span>

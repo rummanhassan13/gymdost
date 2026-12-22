@@ -88,7 +88,7 @@ function Notice() {
   const text =
     me.role === "support" ? "You're looking at this gym as GymDost support. You can see but not change anything, and the owner can see this visit."
     : me.locked ? me.locked
-    : sub?.status === "past_due" ? "Your GymDost invoice is overdue. Pay it under Billing to keep everything running."
+    : sub?.status === "past_due" ? (me.role === "owner" ? "Your GymDost invoice is overdue. Pay it under Billing to keep everything running." : "This gym's GymDost invoice is overdue. The owner can pay it under Billing.")
     : sub?.status === "trialing" && left <= 7 && me.role === "owner" ? (left > 0 ? `Your free trial ends in ${left} ${left === 1 ? "day" : "days"}.` : "Your free trial ends today.")
     : null;
   if (!text) return null;

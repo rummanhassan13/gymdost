@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MemberDrawer } from "@/components/gym";
 import { Bubble, SendFlow, SendNext } from "@/components/messages";
-import { useCan, useCanWrite, useGym, useMe, useToday } from "@/components/session";
+import { useCan, useCanDo, useCanWrite, useGym, useMe, useToday } from "@/components/session";
 import { Avatar, Button, cx, Empty, Field, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { act, api, useApi } from "@/lib/api";
 import { displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
@@ -146,7 +146,7 @@ const dayWord = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 function Schedule() {
   const gym = useGym();
-  const editable = useCan("admin") && useCanWrite();
+  const editable = useCanDo("admin");
   const [busy, setBusy] = useState(false);
   const set = async (v: Partial<Gym>) => { setBusy(true); await act(() => api.patch("/api/gym", v), { title: "Schedule saved" }); setBusy(false); };
   const off = !editable || busy;

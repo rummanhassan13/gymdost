@@ -34,7 +34,7 @@ export default function PrivacyPage() {
             "The gym's GymDost plan, invoices and transfer IDs",
             "People who ask for a visit on our website: name, number, gym, area and what they wrote",
           ]),
-          "We use one cookie, to keep you signed in. There are no advertising or tracking cookies.",
+          "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. There are no advertising or tracking cookies.",
         ] },
         { h: "What we use it for", p: [
           "To run GymDost for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",

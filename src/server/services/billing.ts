@@ -40,6 +40,14 @@ export async function countActive(tx: Tx, gymId: string): Promise<number> {
   return r.n;
 }
 
+/** The next bill. The door is on Standard only, so a gym with a machine switched on is billed on Standard, also when it chose Starter before it added the machine. */
+async function nextBill(tx: Tx, gymId: string, wanted: BillingPlan, members: number) {
+  const bill = monthlyBill(wanted, members);
+  if (bill.plan !== "starter") return bill;
+  const [door] = await tx`select 1 from devices where gym_id = ${gymId} and active limit 1`;
+  return door ? { ...monthlyBill("standard", members), moved: true, door: true } : bill;
+}
+
 const trialRunning = (s: Pick<Sub, "currentPeriodEnd" | "trialEndsAt">) => !s.currentPeriodEnd && now() < new Date(s.trialEndsAt);
 
 /** The status that follows from the dates and the invoices. Never stored anywhere else, so it can't drift. */
@@ -72,8 +80,10 @@ async function issueInvoice(tx: Tx, s: Sub, start: string): Promise<Mail[]> {
   const end = addMonths(start, 1, anchor);
   const members = await countActive(tx, s.gymId);
   const wanted = s.nextPlan ?? s.plan;
-  const bill = monthlyBill(wanted, members);
-  const note = bill.moved
+  const bill = await nextBill(tx, s.gymId, wanted, members);
+  const note = bill.door
+    ? "A door machine is switched on, and the fingerprint door is part of Standard, so this month is on Standard."
+    : bill.moved
     ? `You had ${members} active members on this day. Starter covers ${PRICING.starter.maxMembers}, so this month is on Standard.`
     : bill.plan !== s.plan ? `Plan changed from ${PLAN_LABEL[s.plan]} to ${PLAN_LABEL[bill.plan]}.` : "";
   const due = addDays(s.today, PRICING.payWithinDays);
@@ -346,13 +356,13 @@ export async function billingView(tx: Tx, gymId: string): Promise<BillingView> {
   const today = todayIn(s.timezone, now());
   const activeMembers = await countActive(tx, gymId);
   const nextOn: string = s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt));
-  const bill = monthlyBill(s.nextPlan ?? s.plan, activeMembers);
+  const bill = await nextBill(tx, gymId, s.nextPlan ?? s.plan, activeMembers);
   const provider = onlineProvider();
   return {
     plan: s.plan, nextPlan: s.nextPlan, status: s.status, pausedReason: s.paused ? s.suspendedReason || "No reason given" : null,
     trialEndsAt: s.trialEndsAt, trialDaysLeft: s.status === "trialing" ? Math.max(0, diffDays(todayIn(s.timezone, new Date(s.trialEndsAt)), today)) : null,
     periodStart: s.currentPeriodStart, periodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd, activeMembers,
-    estimate: s.status === "cancelled" || s.cancelAtPeriodEnd ? null : { plan: bill.plan, amount: bill.amount, moved: bill.moved, on: nextOn < today ? today : nextOn },
+    estimate: s.status === "cancelled" || s.cancelAtPeriodEnd ? null : { ...bill, on: nextOn < today ? today : nextOn },
     invoices: (await tx`select ${INVOICE_COLS(tx)} from invoices where gym_id = ${gymId} order by issued_at desc, number desc`) as unknown as Invoice[],
     payTo: payTo(), online: provider ? { label: provider.label, test: provider.test } : null,
   };

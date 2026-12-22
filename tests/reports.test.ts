@@ -1,6 +1,9 @@
 import Papa from "papaparse";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { csvCell } from "../src/lib/csv";
+import { looksClean, type InboxItem } from "../src/lib/inbox";
+import { comingLess } from "../src/lib/members";
+import type { Member } from "../src/lib/types";
 import { type Client, newGym, setClock, type TestGym } from "./helpers/client";
 import { sql } from "./helpers/gymdb";
 
@@ -77,6 +80,22 @@ describe("Today", () => {
     expect((await g.owner.ok("GET", "/api/dashboard")).setup).toBeNull();
     expect((await desk.ok("GET", "/api/dashboard")).setup).toBeNull();
   });
+  it("doesn't send a manager to do what only the owner can", async () => {
+    const b = await newGym("Two Bosses"), mgr = await b.staff("manager");
+    const keys = async (c: Client) => (await c.ok("GET", "/api/dashboard")).setup.map((s: any) => s.key);
+    expect(await keys(b.owner)).toEqual(["raast", "plans", "members", "door", "qr"]);
+    expect(await keys(mgr)).toEqual(["plans", "members", "door", "qr"]);
+  });
+  it("says how many screenshots look clean by the same rule as the inbox", async () => {
+    const b = await newGym("Clean Gym"), m = await member(b, "2026-12-22");
+    const item = (o: object) => sql()`insert into gymdost.inbox_items ${sql()({ gym_id: b.gymId, via: "link", read_status: "done", amount: 5000, member_id: m, ...o } as any)}`;
+    await item({ txn_id: "AAA111", txn_norm: "AAA111", paid_on: "2026-12-22T05:00:00Z" });
+    await item({ txn_id: "AAA222", txn_norm: "AAA222", paid_on: "2026-12-22T05:00:00Z", amount: 100 }); // short
+    await item({ txn_id: "AAA333", txn_norm: "AAA333", paid_on: "2026-12-22T05:00:00Z", member_id: null }); // nobody picked
+    const { items } = await b.owner.ok("GET", "/api/inbox"), { inbox } = await b.owner.ok("GET", "/api/dashboard");
+    expect(items.map((i: InboxItem) => looksClean(i)).filter(Boolean)).toHaveLength(1);
+    expect(inbox).toMatchObject({ pending: 3, clean: 1, flagged: 2 });
+  });
   it("counts members, nudges and check-ins by hour on the gym's clock", async () => {
     await member(g, "2026-12-21", { name: "One late" }); await member(g, "2026-12-10", { name: "Long late", opt_in: false });
     await member(g, "2026-12-29", { name: "Soon" }); await member(g, "2027-01-20", { name: "Fine" }); await member(g, "2026-11-01", { name: "Lapsed" });
@@ -96,7 +115,11 @@ describe("Today", () => {
   });
   it("counts people coming less often once there are 30 days to look at", async () => {
     await sql()`insert into gymdost.checkins (gym_id, at, method, result) values (${g.gymId}, '2026-11-20T10:00:00Z', 'fingerprint', 'allowed')`;
-    expect((await g.owner.ok("GET", "/api/dashboard")).members.quiet).toBe(2); // "Soon" and "Fine"; "Visitor" came 5 times
+    await member(g, "2026-12-15", { name: "Late too" });
+    await sql()`insert into gymdost.checkins (gym_id, member_id, at, method, result) select gym_id, id, '2026-10-01T10:00:00Z', 'qr', 'allowed' from gymdost.members where gym_id = ${g.gymId} and name in ('Soon', 'Fine', 'Late too')`; // long ago
+    expect((await g.owner.ok("GET", "/api/dashboard")).members.quiet).toBe(3); // "Soon", "Fine" and the first member; "Visitor" came 5 times, "Late too" isn't paying, and the rest never came at all
+    const list: Member[] = await g.owner.ok("GET", "/api/members"); // the filter on the Members page counts the same people
+    expect(list.filter((m) => comingLess(m, "2026-12-22")).map((m) => m.name).sort()).toEqual(["Fine", expect.stringMatching(/^M\d+$/), "Soon"]);
   });
   it("lists open requests", async () => {
     const [{ user_id: u }] = await sql()`select user_id from gymdost.staff where gym_id = ${g.gymId} and role = 'receptionist'`;

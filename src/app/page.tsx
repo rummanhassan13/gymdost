@@ -28,17 +28,17 @@ const STEPS = [
 
 const FEATURES = [
   { icon: Users, title: "Members and renewals", body: "Every member's plan, due date, visits and payment history in one place. Freeze, extend, and see who has stopped coming." },
-  { icon: Fingerprint, title: "Fingerprint door control", body: "For ZKTeco and eSSL machines that support cloud push. Past the grace period, an unpaid member is switched off on the machine. We check your model first." },
+  { icon: Fingerprint, title: "Fingerprint door control", body: "For ZKTeco machines that support cloud push. Past the grace period, an unpaid member is switched off on the machine. We check your model first." },
   { icon: ReceiptText, title: "A cash ledger that adds up", body: "Payments can't be deleted, only reversed by the owner with a reason. See exactly how much cash each staff member took." },
   { icon: MessageCircle, title: "An evening summary for the owner", body: "The day in one message, ready each evening for you to open: cash, transfers, screenshots waiting, check-ins, and how many fees are due tomorrow." },
   { icon: QrCode, title: "QR check-in", body: "No fingerprint machine yet? Stick a QR code at the entrance and members check in from their phones." },
-  { icon: ScanText, title: "Import your register in minutes", body: "Upload your Excel or Google Sheet. We tidy the phone numbers, catch duplicates and work out missing due dates." },
+  { icon: ScanText, title: "Import your register in minutes", body: "Save your Excel or Google Sheet as a CSV file and upload it. We tidy the phone numbers, catch duplicates and work out missing due dates." },
 ];
 
 const FAQ = [
   { q: "Do my members need to install an app?", a: "No. They get your message on WhatsApp and open a link to upload their receipt. Only you and your staff log in to GymDost, from a phone or computer." },
   { q: "Does GymDost collect the fees?", a: "No. Members pay into your own Raast ID, wallet or bank account. We only read the screenshot they send, so you get your money the same way and at the same time as today." },
-  { q: "Will my fingerprint machine work?", a: "It needs a cloud setting, often called ADMS or cloud server, which many ZKTeco and eSSL machines have. Tell us the model and we'll check it with you before you rely on it. Otherwise you can use QR check-in." },
+  { q: "Will my fingerprint machine work?", a: "It needs a cloud setting, often called ADMS or cloud server, which many ZKTeco machines have. Tell us the model and we'll check it with you before you rely on it. Otherwise you can use QR check-in." },
   { q: "What if the internet goes down at the gym?", a: "The machine keeps its own list of who's allowed in, so the door keeps working. Scans upload, and changes reach the door, when the connection comes back." },
   { q: "Are the WhatsApp messages sent automatically?", a: "Not today. GymDost writes each message and opens WhatsApp with it filled in, and your staff press send. It comes from your gym's own number, so members can reply to you as usual." },
   { q: "Do I pay extra for WhatsApp messages?", a: "No. They go out from the WhatsApp already on your gym's phone, so there is no charge per message from us." },
@@ -132,7 +132,7 @@ export default function Home() {
                 <p className="mt-3 font-semibold">Saad Malik · 6:51 pm</p>
                 <p className="text-sm text-white/65">5 days overdue. Door stayed shut.</p>
               </div>
-              <p className="text-sm text-white/55 sm:col-span-2">Examples, not real people. For ZKTeco and eSSL machines that support cloud push (ADMS). The machine keeps working if your internet drops.</p>
+              <p className="text-sm text-white/55 sm:col-span-2">Examples, not real people. For ZKTeco machines that support cloud push (ADMS). The machine keeps working if your internet drops.</p>
             </div>
           </div>
         </section>
@@ -167,7 +167,7 @@ export default function Home() {
               <p className="mt-3 font-display text-[24px] font-semibold leading-tight" style={{ fontFamily: "var(--font-display)" }}>
                 Your members&apos; data stays yours
               </p>
-              <p className="mt-2 text-ink-2">Kept separate from every other gym inside the database. Fingerprints stay on your machine. Export everything whenever you want.</p>
+              <p className="mt-2 text-ink-2">Kept separate from every other gym inside the database. Fingerprints stay on your machine. Download your members, payments and check-ins whenever you want.</p>
               <p className="mt-4 text-sm font-medium underline-offset-4 group-hover:underline">How we protect it</p>
             </Link>
           </div>
