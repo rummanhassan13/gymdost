@@ -111,7 +111,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
         }
       }
       if (visits.length) await tx`insert into checkins ${tx(visits as any)}`;
-      if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() where gym_id = ${gym.id} and status = 'todo'`;
+      if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now(), acted_at = app_now(), acted_name = ${gym.staff[d % 3 ? "receptionist" : "manager"].name} where gym_id = ${gym.id} and status = 'todo'`;
     });
     if (d === DAYS - 9 && move(18)) await withSystem(async (tx) => {
       const c = as(tx, "owner", day), ok = people.filter((p) => !p.stopsAfter);
