@@ -17,6 +17,9 @@ describe("the demo gym", () => {
     const [{ total }] = await sql()`select sum(amount)::int as total from payments p join gyms g on g.id = p.gym_id
       where g.slug = 'iron-republic-demo' and p.status = 'confirmed' and date_trunc('month', p.paid_at at time zone g.timezone) = date_trunc('month', now() at time zone g.timezone)`;
     expect((await c.ok("GET", "/api/dashboard")).money.collected).toBe(total ?? 0);
+    const { items } = await c.ok("GET", "/api/messages?view=history");
+    expect(items.length).toBeGreaterThan(10);
+    expect(items.filter((m: any) => m.status === "opened" && !m.actedName)).toEqual([]); // everything done by staff says who
     expect((await c.ok("GET", "/api/me")).pendingInbox).toBe(3);
   });
 });

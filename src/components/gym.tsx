@@ -3,7 +3,7 @@ import { Ban, CalendarPlus, Clock, DoorOpen, Fingerprint, MessageCircle, Pencil,
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { act, api, useApi } from "@/lib/api";
-import { displayPhone, fmtDate, fmtDateTime, fmtLongDate, pkr, relDay, timeAgo } from "@/lib/format";
+import { by, displayPhone, fmtDate, fmtDateTime, fmtLongDate, pkr, relDay, timeAgo } from "@/lib/format";
 import { comingLess, everyMonths, feeDue, matchesMember, messageText, nDays, requestTitle } from "@/lib/members";
 import { LANG_LABEL } from "@/lib/templates";
 import { type Approval, type Member, type Message, METHOD_LABEL, type Payment, type Staff } from "@/lib/types";
@@ -204,7 +204,7 @@ function Detail({ d, setOpen }: { d: MemberDetail; setOpen: (o: Open) => void })
                   <p className={cx("font-medium", p.status === "reversed" && "text-ink-3 line-through")}>{pkr(p.amount)}</p>
                   <p className="text-xs text-ink-3">{fmtDateTime(p.paidAt)} · {METHOD_LABEL[p.method]} · receipt {p.receiptNo} · {p.recordedName}</p>
                   {p.status === "confirmed" && <p className="text-xs text-ink-3">{p.cycles > 0 ? `Paid until ${fmtLongDate(p.periodTo)}` : "Part payment"}{p.discount > 0 && ` · accepted ${pkr(p.discount)} short`}</p>}
-                  {p.status === "reversed" && <p className="text-xs text-overdue">Reversed by {p.reversedName}: {p.reverseReason}</p>}
+                  {p.status === "reversed" && <p className="text-xs text-overdue">Reversed{by(p.reversedName)}: {p.reverseReason}</p>}
                 </div>
                 {p.status === "confirmed" && canReverse && canWrite && <button className="text-xs text-ink-3 underline hover:text-overdue" onClick={() => setOpen({ is: "reverse", payment: p })}>Reverse</button>}
               </li>

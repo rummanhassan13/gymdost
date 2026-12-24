@@ -8,7 +8,7 @@ import { useCan, useCanDo, useMe, useToday } from "@/components/session";
 import { Button, cx, Empty, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { addMonths } from "@/lib/dates";
-import { fmtDate, fmtDateTime, num, pkr } from "@/lib/format";
+import { by, fmtDate, fmtDateTime, num, pkr } from "@/lib/format";
 import type { AuditPage, Ledger, LedgerRow } from "@/lib/money";
 import { METHOD_LABEL } from "@/lib/types";
 
@@ -122,7 +122,7 @@ function LedgerView() {
                         <button className="text-left font-medium hover:underline" onClick={() => setDrawer(p.memberId)}>{p.memberName}</button>
                         <p className="text-xs text-ink-3">Receipt {p.receiptNo} · {fmtDateTime(p.paidAt)}</p>
                         <p className="text-xs text-ink-3 md:hidden">{METHOD_LABEL[p.method]}{p.ref && ` · ${p.ref}`} · {p.recordedName}</p>
-                        {p.status === "reversed" ? <p className="text-xs text-overdue">Reversed by {p.reversedName} on {fmtDate(p.reversedAt!)}: {p.reverseReason}</p>
+                        {p.status === "reversed" ? <p className="text-xs text-overdue">Reversed{by(p.reversedName)} on {fmtDate(p.reversedAt!)}: {p.reverseReason}</p>
                           : p.discount > 0 ? <p className="text-xs text-due">Accepted {pkr(p.discount)} short</p>
                           : p.cycles === 0 && <p className="text-xs text-due">Part payment</p>}
                       </td>

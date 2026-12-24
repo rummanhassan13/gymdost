@@ -32,6 +32,9 @@ export function timeAgo(iso: string) {
   return `${Math.floor(s / 86400)} d ago`;
 }
 
+/** " by Sana", or nothing when it isn't known who did it. */
+export const by = (name: string | null | undefined) => (name ? ` by ${name}` : "");
+
 export function displayPhone(p: string | null) {
   if (!p) return "No phone";
   if (!p.startsWith("+92")) return p;

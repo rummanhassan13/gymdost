@@ -215,8 +215,8 @@ async function lockItem(c: Actor, id: string) {
   return i;
 }
 const open = (i: Row) => {
-  if (i.status === "confirmed") throw new AppError("already_done", `${i.resolvedName} already confirmed this screenshot.`, 409);
-  if (i.status === "rejected") throw new AppError("already_done", `${i.resolvedName} already rejected this screenshot.`, 409);
+  if (i.status === "confirmed") throw new AppError("already_done", `${i.resolvedName ?? "Someone"} already confirmed this screenshot.`, 409);
+  if (i.status === "rejected") throw new AppError("already_done", `${i.resolvedName ?? "Someone"} already rejected this screenshot.`, 409);
 };
 
 /** Saves corrections. Typed values win over anything the reader finds later. */

@@ -78,7 +78,7 @@ export async function decide(c: Actor, id: string, decision: "approve" | "reject
   if (!["owner", "manager"].includes(c.role)) throw new AppError("forbidden", "Only the owner or manager can answer a request.", 403);
   const [a] = await c.tx`select a.*, m.name from approvals a join members m on m.id = a.member_id where a.id = ${id} and a.gym_id = ${c.gymId} for update of a`;
   if (!a) throw notFound("Request");
-  if (a.status !== "pending") throw new AppError("already_decided", `${a.decidedName} already ${a.status} this request.`, 409, { status: a.status });
+  if (a.status !== "pending") throw new AppError("already_decided", `${a.decidedName ?? "Someone"} already ${a.status} this request.`, 409, { status: a.status });
   const kind = a.kind as ApprovalKind, p = a.payload as Approval["payload"];
   await c.tx`update approvals set status = ${decision === "approve" ? "approved" : "rejected"}, decided_by = ${c.userId}, decided_name = ${c.actor}, decided_at = app_now(), decision_note = ${note.trim()} where id = ${id}`;
   if (decision === "reject") {

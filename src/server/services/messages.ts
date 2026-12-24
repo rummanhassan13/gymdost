@@ -253,7 +253,7 @@ const refuse = (code: string, message: string, data?: unknown) => Response.json(
 async function check(c: GymCtx, g: Locked): Promise<Response | null> {
   const gone = (why: string) => refuse("gone", `Don't send this one. ${g.name ? `${g.name}: ` : ""}${why.replace(/^./, (x) => x.toLowerCase())}.`);
   if (g.status !== "todo") return g.actedName ? refuse("done", `${g.actedName} already handled this one.`) : gone(g.error ?? "No longer needed");
-  if (g.claimed && !g.mine) return refuse("taken", `${g.claimedName} is sending this one.`);
+  if (g.claimed && !g.mine) return refuse("taken", `${g.claimedName ?? "Someone"} is sending this one.`);
   const w = await loadWaiting(c, g.id);
   if (w?.gone) {
     await dropStale(c.tx, { gymId: c.gymId });
