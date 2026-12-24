@@ -75,7 +75,7 @@ export default function MembersPage() {
           <input className={cx(inputCls, "pl-9")} placeholder={trainer ? "Search name or number" : "Search name, phone or number"} value={q} onChange={(e) => pick(setQ)(e.target.value)} aria-label="Search members" />
         </div>
         {!trainer && (
-          <select className={cx(inputCls, "w-auto max-w-full")} value={plan} onChange={(e) => pick(setPlan)(e.target.value)} aria-label="Filter by plan">
+          <select className={cx(inputCls, "w-auto! max-w-full")} value={plan} onChange={(e) => pick(setPlan)(e.target.value)} aria-label="Filter by plan">
             <option value="all">All plans</option>
             {plans?.map((p) => <option key={p.id} value={p.id}>{p.name}{p.active ? "" : " (retired)"}</option>)}
           </select>

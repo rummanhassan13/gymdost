@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
 import { FakeDevice } from "./scripts/fake-device";
@@ -65,7 +66,12 @@ async function main() {
   await step("owner-add-member", async () => { await p.goto(URL_ + "/app/members"); await p.getByRole("button", { name: /add member/i }).first().click({ timeout: 6000 }); await p.getByRole("dialog").waitFor(); await shot(p, "owner-add-member-computer"); });
   await step("receipt", async () => { await p.goto(URL_ + "/app/payments"); const href = await p.locator('a[href^="/app/payments/"]').first().getAttribute("href", { timeout: 6000 }); await p.goto(URL_ + href); await shot(p, "payment-receipt-computer"); });
   await step("landing pictures", async () => { const c = await b.newContext({ ...PC, viewport: { width: 1440, height: 940 }, deviceScaleFactor: 1.5, storageState: await o.storageState() }); const q = await c.newPage(); await q.goto(URL_ + "/app"); await q.locator("main h1").first().waitFor(); await shot(q, "for-landing-computer"); });
-  await step("check-in page", async () => { const html = JSON.stringify(await ok(await api.get(URL_ + "/api/me"))); const slug = html.match(/"slug":"([\w-]+)"/)?.[1]; const g = await ok(await api.get(URL_ + "/api/gym")); const t = JSON.stringify(g).match(/"qrToken":"([^"]+)"/)?.[1]; const q = await ph.newPage(); await q.goto(URL_ + "/c/" + (slug ?? "x") + (t ? "?k=" + t : "")); await shot(q, "member-check-in-phone"); });
+  await step("check-in page", async () => { const { url } = await ok(await api.get(URL_ + "/api/checkins/qr")); const q = await ph.newPage(); await q.goto(url); await shot(q, "member-check-in-phone"); });
+  await step("invoice", async () => {
+    execFileSync("psql", [process.env.DATABASE_URL!, "-c", "insert into gymdost.invoices (gym_id, number, plan, period_start, period_end, active_members, amount, due_date) select id, 'NAF-0001', 'standard', '2026-12-24', '2027-01-24', 128, 3200, '2026-12-31' from gymdost.gyms where slug like 'iron-republic%'"]);
+    const v = await ok(await api.get(URL_ + "/api/billing")); await p.goto(URL_ + "/app/billing/invoice/" + v.invoices[0].id); await shot(p, "invoice-computer");
+    execFileSync("psql", [process.env.DATABASE_URL!, "-c", "delete from gymdost.invoices where number = 'NAF-0001'"]);
+  });
   await step("dead link", async () => { const q = await ph.newPage(); await q.goto(URL_ + "/p/" + "a".repeat(43)); await shot(q, "member-dead-link-phone"); });
 
   const [dpc, dph] = await both(desk);
