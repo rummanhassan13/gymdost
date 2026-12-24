@@ -261,7 +261,7 @@ async function upload(tx: Tx, d: Device, table: string, body: string, q: (n: str
       const gone = await tx`update device_members dm set state = 'unknown', fails = 0, retry_at = null from members m
         where m.id = dm.member_id and m.gym_id = ${d.gymId} and m.code in ${tx(o.changed)} and dm.device_id = ${d.id}
           and (dm.state = 'enabled' or (dm.state = 'paused' and ${d.pauseMethod !== "delete"})) returning dm.member_id`;
-      if (gone.length) await warn(tx, d, "Somebody deleted a member on the machine itself. GymDost puts them back, but their fingerprint has to be enrolled again.");
+      if (gone.length) await warn(tx, d, "Somebody deleted a member on the machine itself. Nafaro puts them back, but their fingerprint has to be enrolled again.");
     }
     // The machine shows us its own copy of a person: does the pause we sent really stand there?
     if (o.users.length && d.pauseMethod === "group" && d.kind === "attendance") {
@@ -270,7 +270,7 @@ async function upload(tx: Tx, d: Device, table: string, body: string, q: (n: str
         where m.gym_id = ${d.gymId} and m.code = v.code and dm.member_id = m.id and dm.device_id = ${d.id} and dm.state in ('enabled','paused')
           and v."group" <> case dm.state when 'paused' then ${d.pauseGroup}::int else 1 end and dm.updated_at < app_now() - interval '10 minutes'
         returning m.name, dm.member_id`;
-      if (wrong.length) await warn(tx, d, `The machine shows ${wrong[0].name}${wrong.length > 1 ? ` and ${wrong.length - 1} more` : ""} in another access group than GymDost set. If this comes back, pausing by group doesn't work on this machine: choose another way.`);
+      if (wrong.length) await warn(tx, d, `The machine shows ${wrong[0].name}${wrong.length > 1 ? ` and ${wrong.length - 1} more` : ""} in another access group than Nafaro set. If this comes back, pausing by group doesn't work on this machine: choose another way.`);
     }
     if (stamp(q("OpStamp") || q("Stamp"))) await tx`update devices set operlog_stamp = ${q("OpStamp") || q("Stamp")} where id = ${d.id}`;
     return `OK: ${body.split(/\r?\n/).filter((l) => l.trim()).length}`;

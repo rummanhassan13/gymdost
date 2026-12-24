@@ -1,5 +1,5 @@
 /**
- * Who runs GymDost, as shown on the website, invoices, the privacy policy and the terms.
+ * Who runs Nafaro, as shown on the website, invoices, the privacy policy and the terms.
  * Everything in [square brackets] is a gap the owner of the business has to fill in before selling.
  * The company name is the one the demo used and also has to be confirmed.
  */

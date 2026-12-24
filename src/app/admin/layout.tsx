@@ -5,7 +5,7 @@ import { SessionProvider } from "@/components/session";
 import { getSession } from "@/server/auth";
 import { loadMe } from "@/server/me";
 
-export const metadata: Metadata = { title: "GymDost admin", robots: { index: false } };
+export const metadata: Metadata = { title: "Nafaro admin", robots: { index: false } };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const session = await getSession();

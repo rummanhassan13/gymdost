@@ -8,7 +8,7 @@ import { useCan, useCanDo, useCanWrite, useGym, useToday } from "@/components/se
 import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, Pill, StatusBadge, Tabs, cx } from "@/components/ui";
 import { act, api, ApiError, refresh, useApi } from "@/lib/api";
 import { timeIn, todayIn, zonedInstant } from "@/lib/dates";
-import { displayPhone, fmtDate, fmtDateTime, pkr, timeAgo } from "@/lib/format";
+import { by, displayPhone, fmtDate, fmtDateTime, pkr, timeAgo } from "@/lib/format";
 import { blocks, FLAG_TEXT, INBOX_METHODS, looksClean, REJECT_REASONS, type InboxFlag, type InboxItem, type InboxList, type InboxMethod } from "@/lib/inbox";
 import { computeRenewal } from "@/lib/renewal";
 import { TooBig, uploadForm } from "@/lib/shrink";
@@ -243,7 +243,7 @@ function Detail({ item, onDone, onBack, reload }: { item: InboxItem; onDone: () 
               <p className={cx("flex items-center gap-2 text-sm", item.status === "confirmed" && !item.payment?.reversed ? "text-paid" : "text-overdue")}>
                 {item.status === "confirmed" && !item.payment?.reversed ? <CheckCircle2 size={16} className="shrink-0" /> : <X size={16} className="shrink-0" />}
                 <span>
-                  {item.status === "confirmed" ? `Confirmed by ${item.resolvedName}, receipt ${item.payment?.receiptNo}${item.payment?.reversed ? ". The owner reversed this payment later." : ""}` : `Rejected by ${item.resolvedName}: ${item.rejectReason}`}
+                  {item.status === "confirmed" ? `Confirmed${by(item.resolvedName)}, receipt ${item.payment?.receiptNo}${item.payment?.reversed ? ". The owner reversed this payment later." : ""}` : `Rejected${by(item.resolvedName)}${item.rejectReason ? `: ${item.rejectReason}` : ""}`}
                   {item.resolvedAt && <span className="block text-xs text-ink-3">{fmtDateTime(item.resolvedAt)}</span>}
                 </span>
               </p>

@@ -8,7 +8,7 @@ import { useCan, useCanDo, useMe, useToday } from "@/components/session";
 import { Button, cx, Empty, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { addMonths } from "@/lib/dates";
-import { fmtDate, fmtDateTime, num, pkr } from "@/lib/format";
+import { by, fmtDate, fmtDateTime, num, pkr } from "@/lib/format";
 import type { AuditPage, Ledger, LedgerRow } from "@/lib/money";
 import { METHOD_LABEL } from "@/lib/types";
 
@@ -63,7 +63,7 @@ function LedgerView() {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {month !== "all" && (
-          <div className="flex items-center rounded-[10px] border border-line-strong bg-paper">
+          <div className="flex items-center rounded-[10px] border border-edge bg-paper">
             <button className="p-2.5 text-ink-2 hover:text-ink" onClick={() => move(-1)} aria-label="Earlier month"><ChevronLeft size={16} /></button>
             <span className="min-w-[130px] text-center text-sm font-medium" aria-live="polite">{monthName(month)}</span>
             <button className="p-2.5 text-ink-2 hover:text-ink disabled:opacity-30" onClick={() => move(1)} disabled={month >= thisMonth} aria-label="Later month"><ChevronRight size={16} /></button>
@@ -122,12 +122,12 @@ function LedgerView() {
                         <button className="text-left font-medium hover:underline" onClick={() => setDrawer(p.memberId)}>{p.memberName}</button>
                         <p className="text-xs text-ink-3">Receipt {p.receiptNo} · {fmtDateTime(p.paidAt)}</p>
                         <p className="text-xs text-ink-3 md:hidden">{METHOD_LABEL[p.method]}{p.ref && ` · ${p.ref}`} · {p.recordedName}</p>
-                        {p.status === "reversed" ? <p className="text-xs text-overdue">Reversed by {p.reversedName} on {fmtDate(p.reversedAt!)}: {p.reverseReason}</p>
+                        {p.status === "reversed" ? <p className="text-xs text-overdue">Reversed{by(p.reversedName)} on {fmtDate(p.reversedAt!)}: {p.reverseReason}</p>
                           : p.discount > 0 ? <p className="text-xs text-due">Accepted {pkr(p.discount)} short</p>
                           : p.cycles === 0 && <p className="text-xs text-due">Part payment</p>}
                       </td>
                       <td className={cx("whitespace-nowrap px-2 py-2.5 text-right font-medium", p.status === "reversed" && "text-ink-3 line-through")}>{pkr(p.amount)}</td>
-                      <td className="hidden px-3 py-2.5 md:table-cell">{METHOD_LABEL[p.method]}{p.ref && <span className="block break-all text-xs text-ink-3">{p.ref}</span>}</td>
+                      <td className="hidden px-3 py-2.5 md:table-cell">{METHOD_LABEL[p.method]}{p.ref && <span className="block min-w-[14ch] break-all text-xs text-ink-3">{p.ref}</span>}</td>
                       <td className="hidden px-2 py-2.5 md:table-cell">{p.recordedName}{p.source !== "desk" && <span className="ml-1.5"><Pill tone="info">{p.source === "inbox" ? "Screenshot" : "Import"}</Pill></span>}
                         {fmtDate(p.recordedAt) !== fmtDate(p.paidAt) && <span className="block text-xs text-ink-3">Entered {fmtDate(p.recordedAt)}</span>}</td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right text-xs">

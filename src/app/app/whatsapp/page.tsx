@@ -8,7 +8,7 @@ import { Bubble, SendFlow, SendNext } from "@/components/messages";
 import { useCan, useCanDo, useCanWrite, useGym, useMe, useToday } from "@/components/session";
 import { Avatar, Button, cx, Empty, Field, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { act, api, useApi } from "@/lib/api";
-import { displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
+import { by, displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
 import { messageLabel, type AnyTemplate, type Counts, type History, type HistoryItem, type Reach, type SendItem, type ToSend, type Wording } from "@/lib/messages";
 import { checkWording, compose, LANG_LABEL, sampleFacts, TEMPLATE_LABEL, TEMPLATE_VARS } from "@/lib/templates";
 import type { Gym, Lang, TemplateKey } from "@/lib/types";
@@ -48,7 +48,7 @@ function ToSendList({ onOpen, onMember }: { onOpen: (id: string) => void; onMemb
                   <Avatar name={i.memberName!} size={34} />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{i.memberName}</span>
-                    <span className="block text-xs text-ink-3">{messageLabel(i.template)} · {LANG_LABEL[i.lang]} · {i.automatic ? "ready" : `added by ${i.createdBy}`} {timeAgo(i.createdAt)}</span>
+                    <span className="block text-xs text-ink-3">{messageLabel(i.template)} · <bdi>{LANG_LABEL[i.lang]}</bdi> · {i.automatic ? "ready" : `added by ${i.createdBy}`} {timeAgo(i.createdAt)}</span>
                   </span>
                 </button>
                 {i.takenBy && <Pill tone="info">{i.takenBy} is sending this</Pill>}
@@ -112,7 +112,7 @@ function WordingEditor() {
       <PanelHead title="What messages say" sub={owner ? "Each member gets the message in their own language." : "Each member gets the message in their own language. Only the owner can change the wording."} action={saved.custom ? <Pill tone="info">Your wording</Pill> : <Pill>Standard</Pill>} />
       <div className="space-y-4 p-5">
         <Tabs value={key} onChange={setKey} items={(Object.keys(TEMPLATE_LABEL) as TemplateKey[]).map((k) => ({ value: k, label: <>{TEMPLATE_LABEL[k]}{dot(unsaved(k))}</> }))} />
-        <Tabs value={lang} onChange={setLang} items={(Object.keys(LANG_LABEL) as Lang[]).map((l) => ({ value: l, label: <>{LANG_LABEL[l]}{dot(unsaved(key, l))}</> }))} />
+        <Tabs value={lang} onChange={setLang} items={(Object.keys(LANG_LABEL) as Lang[]).map((l) => ({ value: l, label: <><bdi>{LANG_LABEL[l]}</bdi>{dot(unsaved(key, l))}</> }))} />
         <div>
           <Field label="Text" hint={editable ? "Words in {curly brackets} are filled in for each member. Tap one to add it." : undefined}>
             <textarea ref={box} className={cx(inputCls, "h-36 py-2 leading-relaxed", lang === "ur" && "urdu h-52 text-right")} dir={lang === "ur" ? "rtl" : "ltr"} value={text} readOnly={!editable} maxLength={1000}
@@ -165,7 +165,7 @@ function Schedule() {
   const quiet = !gym.autoReminders;
   return (
     <Panel>
-      <PanelHead title="Schedule" sub={editable ? "When GymDost puts reminders on the list." : "Only the owner can change the schedule."} />
+      <PanelHead title="Schedule" sub={editable ? "When Nafaro puts reminders on the list." : "Only the owner can change the schedule."} />
       <div className="grid gap-4 p-5 sm:grid-cols-2">
         {tick("Prepare reminders every day", gym.autoReminders, (v) => ({ autoReminders: v }))}
         {pick("First reminder", gym.remindDaysBefore, [0, 1, 2, 3, 5, 7], (n) => (n ? `${dayWord(n)} before` : "None"), (n) => ({ remindDaysBefore: n }), quiet)}
@@ -184,9 +184,9 @@ function Schedule() {
 
 function HowItWorks() {
   const steps = [
-    ["GymDost writes the message", "Reminders are ready each day at the time you choose. A receipt is ready as soon as you record a payment."],
+    ["Nafaro writes the message", "Reminders are ready each day at the time you choose. A receipt is ready as soon as you record a payment."],
     ["You tap Open WhatsApp", "WhatsApp opens on this phone or computer with the member's chat and the text ready. Use the device where the gym's WhatsApp is signed in."],
-    ["You press send there", "It goes from your gym's own number, with no message fee. GymDost can't see whether you pressed send, so the history says \"Opened\"."],
+    ["You press send there", "It goes from your gym's own number, with no message fee. Nafaro can't see whether you pressed send, so the history says \"Opened\"."],
   ];
   return (
     <Panel>
@@ -196,7 +196,7 @@ function HowItWorks() {
           <li key={title} className="flex gap-3 text-sm"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-iron text-xs font-semibold text-white">{i + 1}</span><span><span className="font-medium">{title}</span><span className="block text-ink-2">{body}</span></span></li>
         ))}
       </ol>
-      <p className="border-t border-line px-5 py-3 text-xs text-ink-3">Sending from GymDost by itself comes later.</p>
+      <p className="border-t border-line px-5 py-3 text-xs text-ink-3">Sending from Nafaro by itself comes later.</p>
     </Panel>
   );
 }
@@ -227,7 +227,7 @@ function NotAgreed({ onMember }: { onMember: (id: string) => void }) {
 /* ---------- history ---------- */
 
 const outcome = (m: HistoryItem): { text: string; tone: "ok" | "bad" | "neutral" } =>
-  m.status === "opened" ? { text: `Opened by ${m.actedName}`, tone: "ok" }
+  m.status === "opened" ? { text: `Opened${by(m.actedName)}`, tone: "ok" }
   : m.status === "failed" ? { text: m.error ?? "Couldn't send", tone: "bad" }
   : m.actedName ? { text: `Skipped by ${m.actedName}`, tone: "neutral" }
   : { text: `Not sent: ${(m.error ?? "no longer needed").replace(/^./, (c) => c.toLowerCase())}`, tone: "neutral" };
@@ -242,7 +242,7 @@ function HistoryRow({ m }: { m: HistoryItem }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <button className="flex min-w-0 flex-1 basis-[240px] items-center gap-2 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronDown size={15} className={cx("shrink-0 text-ink-3 transition-transform", open && "rotate-180")} />
-          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && ` · ${LANG_LABEL[m.lang]}`} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
+          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && <> · <bdi>{LANG_LABEL[m.lang]}</bdi></>} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
         </button>
         <Pill tone={o.tone}>{o.text}</Pill>
         {recent && canWrite && <Button size="sm" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); await act(() => api.post(`/api/messages/${m.id}`, { action: "undo" }), { title: "Back on the list" }); setBusy(false); }}><Undo2 size={14} /> Undo</Button>}

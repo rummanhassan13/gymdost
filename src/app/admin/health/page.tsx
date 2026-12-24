@@ -4,7 +4,7 @@ import type { AdminLogEntry, AdminOverview } from "@/lib/admin-types";
 import { useApi } from "@/lib/api";
 import { fmtDateTime, timeAgo } from "@/lib/format";
 
-const JOB: Record<string, string> = { inbox: "Reading screenshots", reminders: "Preparing reminders", summary: "Evening summaries", billing: "GymDost invoices", cleanup: "Tidying up" };
+const JOB: Record<string, string> = { inbox: "Reading screenshots", reminders: "Preparing reminders", summary: "Evening summaries", billing: "Nafaro invoices", cleanup: "Tidying up" };
 
 export default function AdminHealth() {
   const { data: o, error } = useApi<AdminOverview>("/api/admin/overview", { refreshInterval: 60_000 });
@@ -27,7 +27,7 @@ export default function AdminHealth() {
         )}
       </Panel>
       <Panel className="mt-4">
-        <PanelHead title="What GymDost's team did" sub="Can't be changed or deleted" />
+        <PanelHead title="What Nafaro's team did" sub="Can't be changed or deleted" />
         {!log ? <p className="p-8 text-center text-sm text-ink-3" role="status">Loading…</p> : log.length === 0 ? <Empty title="Nothing yet" /> : (
           <ul className="divide-y divide-line text-sm">{log.map((l) => <li key={l.id} className="px-5 py-3"><span className="font-medium">{l.action}</span>{l.gymName && ` · ${l.gymName}`}{l.detail && <span className="text-ink-2"> · {l.detail}</span>}<span className="block text-xs text-ink-3">{l.adminName} · {fmtDateTime(l.at)}</span></li>)}</ul>
         )}

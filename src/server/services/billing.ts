@@ -13,11 +13,11 @@ import { AppError, notFound } from "../errors";
 import { sendEmail } from "./email";
 
 /*
- * How GymDost bills the gyms. The rules are written out in docs/BILLING.md.
+ * How Nafaro bills the gyms. The rules are written out in docs/BILLING.md.
  * Everything here runs with full database access, so every query names the gym.
  * Order of locks: the subscription first, then its invoices.
  */
-const SYSTEM = "GymDost";
+const SYSTEM = "Nafaro";
 type Who = { userId: string | null; actor: string };
 type Mail = { to: string; subject: string; text: string };
 
@@ -71,7 +71,7 @@ async function setStatus(tx: Tx, s: Sub, status: SubscriptionStatus) {
 
 async function ownerMail(tx: Tx, s: Sub, subject: string, text: string): Promise<Mail[]> {
   const rows = await tx`select u.email, u.name from staff f join users u on u.id = f.user_id where f.gym_id = ${s.gymId} and f.role = 'owner' and f.active and u.email is not null and not u.disabled`;
-  return rows.map((u) => ({ to: u.email, subject, text: `Hi ${u.name},\n\n${text}\n\n${env.appUrl}/app/billing\n\nGymDost` }));
+  return rows.map((u) => ({ to: u.email, subject, text: `Hi ${u.name},\n\n${text}\n\n${env.appUrl}/app/billing\n\nNafaro` }));
 }
 
 /** Makes the invoice for the month starting on `start` and moves the period on. */
@@ -93,8 +93,8 @@ async function issueInvoice(tx: Tx, s: Sub, start: string): Promise<Mail[]> {
     returning number`;
   await tx`update subscriptions set plan = ${bill.plan}, next_plan = null, anchor_day = ${anchor}, current_period_start = ${start}, current_period_end = ${end}, updated_at = app_now() where gym_id = ${s.gymId}`;
   Object.assign(s, { plan: bill.plan, nextPlan: null, anchorDay: anchor, currentPeriodStart: start, currentPeriodEnd: end });
-  await audit({ tx, gymId: s.gymId, actor: SYSTEM }, "GymDost invoice made", `${inv.number} · ${pkr(bill.amount)} for ${members} active members · due ${due}${bill.moved ? " · moved from Starter to Standard" : ""}`, "invoice", inv.number);
-  return ownerMail(tx, s, `GymDost invoice ${inv.number}: ${pkr(bill.amount)}`, `Your GymDost invoice for ${fmtLongDate(start)} to ${fmtLongDate(addDays(end, -1))} is ready: ${pkr(bill.amount)} for ${members} active members.${note ? ` ${note}` : ""} Please pay by ${fmtLongDate(due)}.`);
+  await audit({ tx, gymId: s.gymId, actor: SYSTEM }, "Nafaro invoice made", `${inv.number} · ${pkr(bill.amount)} for ${members} active members · due ${due}${bill.moved ? " · moved from Starter to Standard" : ""}`, "invoice", inv.number);
+  return ownerMail(tx, s, `Nafaro invoice ${inv.number}: ${pkr(bill.amount)}`, `Your Nafaro invoice for ${fmtLongDate(start)} to ${fmtLongDate(addDays(end, -1))} is ready: ${pkr(bill.amount)} for ${members} active members.${note ? ` ${note}` : ""} Please pay by ${fmtLongDate(due)}.`);
 }
 
 /**
@@ -115,7 +115,7 @@ export async function advance(tx: Tx, gymId: string): Promise<{ issued: number; 
     if (s.cancelAtPeriodEnd) {
       await setStatus(tx, s, "cancelled");
       await tx`update subscriptions set cancel_at_period_end = false where gym_id = ${gymId}`;
-      await audit({ tx, gymId, actor: SYSTEM }, "GymDost plan ended", "Cancelled by the owner. The gym's records are kept.");
+      await audit({ tx, gymId, actor: SYSTEM }, "Nafaro plan ended", "Cancelled by the owner. The gym's records are kept.");
       break;
     }
     if (s.status === "suspended") break; // a stopped gym isn't charged for time it can't use
@@ -123,10 +123,10 @@ export async function advance(tx: Tx, gymId: string): Promise<{ issued: number; 
     issued++;
     await setStatus(tx, s, await statusNow(tx, s));
   }
-  if (s.status !== before && s.status === "past_due") mails.push(...(await ownerMail(tx, s, "Your GymDost invoice is overdue", `Please pay it within ${PRICING.suspendAfterDays} days to keep everything running.`)));
+  if (s.status !== before && s.status === "past_due") mails.push(...(await ownerMail(tx, s, "Your Nafaro invoice is overdue", `Please pay it within ${PRICING.suspendAfterDays} days to keep everything running.`)));
   if (s.status !== before && s.status === "suspended") {
-    await audit({ tx, gymId, actor: SYSTEM }, "GymDost plan stopped", `An invoice is more than ${PRICING.suspendAfterDays} days late. Everything can still be read and exported, and the door keeps working.`);
-    mails.push(...(await ownerMail(tx, s, "Your GymDost plan has stopped", "An invoice is unpaid, so your team can look at and export everything but not add to it. Your door keeps working for members who were paid up. Paying the invoice starts everything again.")));
+    await audit({ tx, gymId, actor: SYSTEM }, "Nafaro plan stopped", `An invoice is more than ${PRICING.suspendAfterDays} days late. Everything can still be read and exported, and the door keeps working.`);
+    mails.push(...(await ownerMail(tx, s, "Your Nafaro plan has stopped", "An invoice is unpaid, so your team can look at and export everything but not add to it. Your door keeps working for members who were paid up. Paying the invoice starts everything again.")));
   }
   return { issued, status: s.status, mails };
 }
@@ -148,11 +148,11 @@ const invoiceGym = async (tx: Tx, id: string) => {
   return i.gymId as string;
 };
 const refUsed = (e: { code?: string; constraint_name?: string }) => {
-  if (e.code === "23505" && String(e.constraint_name) === "invoices_ref") throw new AppError("duplicate_ref", "This transaction ID was already used for a GymDost invoice. Check the ID on your receipt.", 409);
+  if (e.code === "23505" && String(e.constraint_name) === "invoices_ref") throw new AppError("duplicate_ref", "This transaction ID was already used for a Nafaro invoice. Check the ID on your receipt.", 409);
   throw e;
 };
 
-/** The owner says they've sent a transfer. Nothing counts as paid until GymDost has seen the money. */
+/** The owner says they've sent a transfer. Nothing counts as paid until Nafaro has seen the money. */
 export async function submitTransfer(gymId: string, who: Who, invoiceId: string, i: { ref: string; method: "bank" | "raast" }) {
   const refNorm = normaliseRef(i.ref);
   if (!refNorm || refNorm.length < 5) throw new AppError("bad_ref", "Enter the transaction ID from your receipt. It has at least 5 letters or numbers.");
@@ -163,7 +163,7 @@ export async function submitTransfer(gymId: string, who: Who, invoiceId: string,
     if (inv.status !== "open") throw new AppError("not_open", inv.status === "paid" ? "This invoice is already paid." : "This invoice was cancelled. There's nothing to pay.", 409);
     await tx`update invoices set status = 'submitted', method = ${i.method}, ref = ${i.ref.trim()}, ref_norm = ${refNorm}, submitted_at = app_now(), submitted_name = ${who.actor}, sent_back_reason = '' where id = ${inv.id}`.catch(refUsed);
     await setStatus(tx, s, await statusNow(tx, s));
-    await audit({ ...who, tx, gymId }, "Paid GymDost invoice", `${inv.number} · ${pkr(inv.amount)} · transaction ${i.ref.trim()} · waiting for GymDost to check`, "invoice", inv.number);
+    await audit({ ...who, tx, gymId }, "Paid Nafaro invoice", `${inv.number} · ${pkr(inv.amount)} · transaction ${i.ref.trim()} · waiting for Nafaro to check`, "invoice", inv.number);
   });
 }
 
@@ -187,11 +187,11 @@ export async function markPaid(tx: Tx, invoiceId: string, p: PaidBy): Promise<{ 
     await tx`update invoices set period_start = ${s.today}, period_end = ${end}, note = 'Your paid month started on the day you paid.' where id = ${inv.id}`;
     await tx`update subscriptions set anchor_day = ${dayOf(s.today)}, current_period_start = ${s.today}, current_period_end = ${end} where gym_id = ${gymId}`;
   }
-  await audit({ tx, gymId, userId: p.userId, actor: p.by }, "GymDost invoice paid", `${inv.number} · ${pkr(inv.amount)}${p.test ? " · TEST MONEY" : ""}${inv.status === "submitted" && p.provider ? ` · also had transaction ${inv.ref}` : ""}${reopened ? " · everything works again" : ""}`, "invoice", inv.number);
+  await audit({ tx, gymId, userId: p.userId, actor: p.by }, "Nafaro invoice paid", `${inv.number} · ${pkr(inv.amount)}${p.test ? " · TEST MONEY" : ""}${inv.status === "submitted" && p.provider ? ` · also had transaction ${inv.ref}` : ""}${reopened ? " · everything works again" : ""}`, "invoice", inv.number);
   return { gymId, number: inv.number, reopened };
 }
 
-/** GymDost couldn't find the transfer. The owner gets at least 3 more days before anything stops. */
+/** Nafaro couldn't find the transfer. The owner gets at least 3 more days before anything stops. */
 export async function sendBack(tx: Tx, invoiceId: string, who: Who, reason: string) {
   const gymId = await invoiceGym(tx, invoiceId);
   const s = await lockSub(tx, gymId);
@@ -200,7 +200,7 @@ export async function sendBack(tx: Tx, invoiceId: string, who: Who, reason: stri
   const due = s.status === "suspended" ? inv.dueDate : [inv.dueDate, addDays(s.today, 3 - PRICING.suspendAfterDays)].sort()[1];
   await tx`update invoices set status = 'open', ref = null, ref_norm = null, method = null, submitted_at = null, submitted_name = null, due_date = ${due}, sent_back_reason = ${reason} where id = ${inv.id}`;
   await setStatus(tx, s, await statusNow(tx, s));
-  await audit({ ...who, tx, gymId }, "GymDost couldn't find a transfer", `${inv.number} · transaction ${inv.ref} · ${reason}`, "invoice", inv.number);
+  await audit({ ...who, tx, gymId }, "Nafaro couldn't find a transfer", `${inv.number} · transaction ${inv.ref} · ${reason}`, "invoice", inv.number);
   return { gymId, number: inv.number as string, mails: await ownerMail(tx, s, `We couldn't find your transfer for ${inv.number}`, `Reason: ${reason}\nPlease check the transaction ID and enter it again.`) };
 }
 
@@ -213,7 +213,7 @@ export async function voidInvoice(tx: Tx, invoiceId: string, who: Who, reason: s
   await tx`update invoices set status = 'void', note = ${reason} where id = ${inv.id}`;
   await setStatus(tx, s, await statusNow(tx, s));
   if (s.status !== "cancelled" && s.currentPeriodEnd && s.currentPeriodEnd < s.today) await restFrom(tx, s);
-  await audit({ ...who, tx, gymId }, "GymDost invoice cancelled", `${inv.number} · ${pkr(inv.amount)} · ${reason}`, "invoice", inv.number);
+  await audit({ ...who, tx, gymId }, "Nafaro invoice cancelled", `${inv.number} · ${pkr(inv.amount)} · ${reason}`, "invoice", inv.number);
   return { gymId, number: inv.number as string };
 }
 /** After a stop, the next month begins today instead of charging for the time in between. */
@@ -267,7 +267,7 @@ export async function requestPlan(gymId: string, who: Who, plan: BillingPlan) {
     // More features open at once; the price changes with the next invoice. Moving down waits for the next invoice.
     if (plan === "standard" || trialRunning(s)) await tx`update subscriptions set plan = ${plan}, next_plan = null, updated_at = app_now() where gym_id = ${gymId}`;
     else await tx`update subscriptions set next_plan = ${plan === s.plan ? null : plan}, updated_at = app_now() where gym_id = ${gymId}`;
-    await audit({ ...who, tx, gymId }, "Changed GymDost plan", `To ${PLAN_LABEL[plan]}${plan === "starter" && !trialRunning(s) && plan !== s.plan ? " from the next invoice" : ""}`);
+    await audit({ ...who, tx, gymId }, "Changed Nafaro plan", `To ${PLAN_LABEL[plan]}${plan === "starter" && !trialRunning(s) && plan !== s.plan ? " from the next invoice" : ""}`);
   });
 }
 
@@ -277,7 +277,7 @@ export async function cancelPlan(gymId: string, who: Who, reason: string) {
     if (s.status === "cancelled") throw new AppError("cancelled", "This plan has already ended.");
     if (s.cancelAtPeriodEnd) return;
     await tx`update subscriptions set cancel_at_period_end = true, cancel_reason = ${reason}, updated_at = app_now() where gym_id = ${gymId}`;
-    await audit({ ...who, tx, gymId }, "Cancelled GymDost", `Ends ${s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt))}${reason ? ` · ${reason}` : ""}`);
+    await audit({ ...who, tx, gymId }, "Cancelled Nafaro", `Ends ${s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt))}${reason ? ` · ${reason}` : ""}`);
   });
   await deliver((await withSystem((tx) => advance(tx, gymId))).mails); // a stopped gym past its month ends straight away
 }
@@ -286,11 +286,11 @@ export async function cancelPlan(gymId: string, who: Who, reason: string) {
 export async function restartPlan(gymId: string, who: Who): Promise<{ payFirst: boolean }> {
   const r = await withSystem(async (tx) => {
     const s = await lockSub(tx, gymId);
-    if (s.paused) throw new AppError("paused", "GymDost has paused this gym. Contact us first.", 403);
+    if (s.paused) throw new AppError("paused", "Nafaro has paused this gym. Contact us first.", 403);
     if (s.status !== "cancelled") {
       if (s.cancelAtPeriodEnd) {
         await tx`update subscriptions set cancel_at_period_end = false, cancel_reason = '', updated_at = app_now() where gym_id = ${gymId}`;
-        await audit({ ...who, tx, gymId }, "Kept GymDost", "The cancellation was taken back");
+        await audit({ ...who, tx, gymId }, "Kept Nafaro", "The cancellation was taken back");
       }
       return { payFirst: false, mails: [] as Mail[] };
     }
@@ -300,13 +300,13 @@ export async function restartPlan(gymId: string, who: Who): Promise<{ payFirst: 
       await setStatus(tx, s, "suspended");
       // It may not be 10 days late yet; it has to be paid before a new start either way.
       await tx`update invoices set due_date = least(due_date, ${addDays(s.today, -PRICING.suspendAfterDays - 1)}::date) where gym_id = ${gymId} and status in ('open','submitted')`;
-      await audit({ ...who, tx, gymId }, "Asked to start GymDost again", "An earlier invoice has to be paid first");
+      await audit({ ...who, tx, gymId }, "Asked to start Nafaro again", "An earlier invoice has to be paid first");
       return { payFirst: true, mails: [] as Mail[] };
     }
     s.anchorDay = dayOf(s.today);
     await setStatus(tx, s, "active");
     const mails = await issueInvoice(tx, s, s.today);
-    await audit({ ...who, tx, gymId }, "Started GymDost again", PLAN_LABEL[s.plan]);
+    await audit({ ...who, tx, gymId }, "Started Nafaro again", PLAN_LABEL[s.plan]);
     return { payFirst: false, mails };
   });
   await deliver(r.mails);
@@ -330,12 +330,12 @@ export async function pauseGym(tx: Tx, gymId: string, who: Who, reason: string) 
   await lockSub(tx, gymId);
   const r = await tx`update gyms set suspended = true, suspended_reason = ${reason} where id = ${gymId} and not suspended returning id`;
   if (!r.length) throw new AppError("already", "This gym is already paused.", 409);
-  await audit({ ...who, tx, gymId }, "GymDost paused this gym", reason);
+  await audit({ ...who, tx, gymId }, "Nafaro paused this gym", reason);
 }
 export async function unpauseGym(tx: Tx, gymId: string, who: Who, reason: string) {
   const s = await lockSub(tx, gymId);
   const r = await tx`update gyms set suspended = false, suspended_reason = '' where id = ${gymId} and suspended returning id`;
-  if (!r.length) throw new AppError("not_paused", "This gym isn't paused by GymDost. An unpaid gym opens again when its invoice is marked paid.", 409);
+  if (!r.length) throw new AppError("not_paused", "This gym isn't paused by Nafaro. An unpaid gym opens again when its invoice is marked paid.", 409);
   // Time spent paused isn't charged, and an invoice doesn't become overdue because of it.
   if (s.currentPeriodEnd && s.currentPeriodEnd < s.today) await restFrom(tx, s);
   if (!s.currentPeriodEnd && !trialRunning(s)) {
@@ -344,7 +344,7 @@ export async function unpauseGym(tx: Tx, gymId: string, who: Who, reason: string
   }
   if (s.status !== "suspended") await tx`update invoices set due_date = greatest(due_date, ${addDays(s.today, 3)}::date) where gym_id = ${gymId} and status = 'open'`;
   await setStatus(tx, s, await statusNow(tx, s));
-  await audit({ ...who, tx, gymId }, "GymDost opened this gym again", reason);
+  await audit({ ...who, tx, gymId }, "Nafaro opened this gym again", reason);
 }
 
 /* ---------- reading ---------- */

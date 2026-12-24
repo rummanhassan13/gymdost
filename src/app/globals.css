@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
-  GymDost design tokens
+  Nafaro design tokens
   Iron: the dark of a rubber gym floor. Chalk: cool off-white, like lifting chalk.
   Marigold: the brand accent (borrowed from the PKR 5,000 note), used as a fill, never as text on white.
+  Edge: the border of anything you type in.
   Paid / Due / Overdue are status colours and always appear with a word or icon.
 */
 @theme {
@@ -14,9 +15,10 @@
   --color-paper: #ffffff;
   --color-line: #dde4e2;
   --color-line-strong: #c3cdca;
+  --color-edge: #7b8a8f;
   --color-ink: #18252b;
   --color-ink-2: #4a5a60;
-  --color-ink-3: #6f7e83;
+  --color-ink-3: #5c6b70;
   --color-marigold: #f2a900;
   --color-marigold-soft: #fdf1cf;
   --color-paid: #157a4f;
@@ -32,6 +34,8 @@
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", "IBM Plex Sans", serif;
+
+  --text-xs: 13px;
 
   --radius-card: 14px;
 }
@@ -91,4 +95,9 @@
   background:
     repeating-linear-gradient(0deg, rgba(24,37,43,0.025) 0 1px, transparent 1px 22px),
     #fff;
+}
+
+/* The header logo waits until the opening animation puts its own logo down in the same place. */
+#nafaro-intro:not([hidden]) ~ header [data-intro-home] {
+  visibility: hidden;
 }

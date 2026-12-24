@@ -50,14 +50,14 @@ Attendance-only models (no lock relay) open no door at all. They can only record
 
 ## Setting up a gym
 
-1. Each member's number in GymDost must be **the same as their user ID on the machine**. Check a few before connecting: we write our names over the names with those numbers.
+1. Each member's number in Nafaro must be **the same as their user ID on the machine**. Check a few before connecting: we write our names over the names with those numbers.
 2. Nobody who runs the machine as administrator should use a member's number: we send every member as an ordinary user, which would take their admin rights away. Tell the gym to keep a separate number for that.
-3. In GymDost: **Door & check-ins → Add**, type the serial number (sticker, or Menu → System info).
+3. In Nafaro: **Door & check-ins → Add**, type the serial number (sticker, or Menu → System info).
 4. On the machine: **Menu → COMM. → Cloud Server Setting**. Enable Domain Name **on**; server address as shown, for example `http://door.example.com/d/1234567890`; port 80; HTTPS and proxy off. If it refuses `http://`, leave that out.
 5. Restart the machine. The page should say **Online** within a minute. Check the machine's clock.
 6. If it never connects: some firmware can't take anything after the name. Turn off "Ask for the key in the address", type the short address, and press "Yes, that's our machine" while on the gym's Wi-Fi.
-7. New members: add them in GymDost first. A minute later their number is on the machine; enrol the finger under that number.
-8. Selling or moving a machine: remove it in GymDost **and** clear the machine itself. Removing doesn't delete people from it.
+7. New members: add them in Nafaro first. A minute later their number is on the machine; enrol the finger under that number.
+8. Selling or moving a machine: remove it in Nafaro **and** clear the machine itself. Removing doesn't delete people from it.
 
 ## Testing one real machine
 
@@ -108,7 +108,7 @@ What it can't stop: somebody who photographs the printed code can check in from 
 - `DOOR_POLL_SECONDS` changes the 30. Longer means a payment takes longer to reach the door.
 - On an ordinary Node server with `DOOR_DIRECT=1` neither limit applies. But Next.js sends answers in chunks without a length, and we don't know that every machine understands that. The gateway sends the length, so prefer it.
 
-Settings: `DOOR_URL`, `DOOR_POLL_SECONDS`, `DOOR_DIRECT`, `GATEWAY_SECRET` (see `.env.example`). When a gym's GymDost plan ends, its door and QR code keep working; staff just can't change anything.
+Settings: `DOOR_URL`, `DOOR_POLL_SECONDS`, `DOOR_DIRECT`, `GATEWAY_SECRET` (see `.env.example`). When a gym's Nafaro plan ends, its door and QR code keep working; staff just can't change anything.
 
 ## Trying it without a machine
 

@@ -6,7 +6,7 @@ import { pkr } from "@/lib/format";
 import { ReasonForm } from "./AdminShell";
 import { Button, Field, inputCls, Modal } from "./ui";
 
-/** Mark paid, send back or cancel one of the invoices GymDost sent a gym. */
+/** Mark paid, send back or cancel one of the invoices Nafaro sent a gym. */
 export function InvoiceActions({ invoice: i, gym }: { invoice: Invoice; gym: string }) {
   const [open, setOpen] = useState<"paid" | "send_back" | "void" | null>(null);
   const [ref, setRef] = useState("");
@@ -20,7 +20,7 @@ export function InvoiceActions({ invoice: i, gym }: { invoice: Invoice; gym: str
       <Button size="sm" variant="ghost" onClick={() => setOpen("void")}>Cancel invoice</Button>
       <Modal open={open === "paid"} onClose={() => setOpen(null)} title={`${pkr(i.amount)} from ${gym}`} width={440}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void send({ action: "paid", ref: ref || null }, "Marked paid"); }}>
-          <p className="text-sm text-ink-2">{i.ref ? <>Find transaction <span className="font-mono font-medium text-ink">{i.ref}</span> for exactly {pkr(i.amount)} in GymDost&apos;s own bank or wallet app. A screenshot isn&apos;t proof.</> : <>Only do this once you&apos;ve seen {pkr(i.amount)} in GymDost&apos;s own account.</>}</p>
+          <p className="text-sm text-ink-2">{i.ref ? <>Find transaction <span className="font-mono font-medium text-ink">{i.ref}</span> for exactly {pkr(i.amount)} in Nafaro&apos;s own bank or wallet app. A screenshot isn&apos;t proof.</> : <>Only do this once you&apos;ve seen {pkr(i.amount)} in Nafaro&apos;s own account.</>}</p>
           {!i.ref && <Field label="Transaction ID (leave empty for cash)"><input className={inputCls} value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} /></Field>}
           <div className="flex justify-end gap-2"><Button type="button" onClick={() => setOpen(null)}>Not yet</Button><Button variant="dark" type="submit" disabled={busy}>The money is here</Button></div>
         </form>

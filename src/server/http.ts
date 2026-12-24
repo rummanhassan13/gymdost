@@ -110,7 +110,7 @@ export const gymRoute = (roles: Role[], fn: (c: GymCtx) => Promise<unknown>, opt
     if (!read && !opts.whenLocked && g.locked) throw new AppError("subscription", g.locked, 402);
     const base = await parse(read ? req : new Request(req.url, { method: req.method, headers: req.headers, body: new Uint8Array(await readBody(req, opts.maxBody, opts.tooBig)) }), args, opts.maxBody);
     const out = await withGym({ userId: session.userId, gymId: g.gymId }, (tx) =>
-      fn({ ...base, tx, session, gymId: g.gymId, userId: session.userId, staffId: g.staffId, role: g.role, actor: g.role === "support" ? `${session.name} (GymDost support)` : g.staffName ?? session.name, timezone: g.timezone, today: todayIn(g.timezone, now()) }));
+      fn({ ...base, tx, session, gymId: g.gymId, userId: session.userId, staffId: g.staffId, role: g.role, actor: g.role === "support" ? `${session.name} (Nafaro support)` : g.staffName ?? session.name, timezone: g.timezone, today: todayIn(g.timezone, now()) }));
     return send(out);
   } catch (e) { return toResponse(e); }
 };
@@ -130,9 +130,9 @@ export async function gymAccess(session: Session): Promise<GymAccess> {
   const role = r?.role ?? (session.isPlatformAdmin && r?.visiting ? "support" : null);
   if (!role) throw new AppError("no_gym", "You no longer have access to this gym.", 403);
   const locked = r.suspended
-    ? "GymDost has paused this gym. You can still see and export everything. Contact us to sort it out."
+    ? "Nafaro has paused this gym. You can still see and export everything. Contact us to sort it out."
     : r.sub === "suspended" || r.sub === "cancelled"
-    ? "This gym's GymDost plan has ended. You can still see and export everything. The owner can pay under Billing to start again."
+    ? "This gym's Nafaro plan has ended. You can still see and export everything. The owner can pay under Billing to start again."
     : null;
   return { gymId: r.id, staffId: r.staffId, staffName: r.staffName, role, timezone: r.timezone, locked };
 }

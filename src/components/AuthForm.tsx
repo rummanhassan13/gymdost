@@ -19,7 +19,7 @@ export function AuthForm({ title, sub, button, onSubmit, children, foot }: { tit
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <h1 className="text-[26px] font-semibold leading-tight">{title}</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.028em]">{title}</h1>
         {sub && <p className="mt-1 text-[15px] text-ink-2">{sub}</p>}
       </div>
       {children}

@@ -26,7 +26,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#dde4e2" strokeWidth="1" />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#6f7e83">
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#5c6b70">
               {t}
             </text>
           </g>
@@ -51,7 +51,7 @@ export function HourChart({ counts, currentHour, avg }: { counts: number[]; curr
               {/* what is usual at this hour */}
               <line x1={x + 3} x2={x + bw - 3} y1={y(avg[h])} y2={y(avg[h])} stroke={future ? "#9aa8ac" : "#18252b"} strokeWidth="2" strokeDasharray={future ? "3 2" : undefined} />
               {(h % 3 === 0 || isNow) && (
-                <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={isNow ? "#18252b" : "#6f7e83"} fontWeight={isNow ? 600 : 400}>
+                <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={isNow ? "#18252b" : "#5c6b70"} fontWeight={isNow ? 600 : 400}>
                   {isNow ? "now" : label(h)}
                 </text>
               )}

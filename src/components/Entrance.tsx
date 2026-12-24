@@ -32,7 +32,7 @@ export function Entrance({ slug, token, gym, known }: { slug: string; token: str
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-chalk p-5">
       <div className="w-full max-w-[400px] rounded-[20px] border border-line bg-paper p-6">
-        <h1 className="text-[26px] font-semibold leading-tight">{gym}</h1>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.028em] leading-tight">{gym}</h1>
         {ask ? (
           <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); void go({ phone, code }); }}>
             <p className="text-sm text-ink-2">Check in with your mobile number and member number. This phone remembers you for next time.</p>
@@ -63,7 +63,7 @@ function Shown({ r, onAgain, onOther }: { r: EntranceResult; onAgain: () => void
       {!old && <div aria-hidden className="absolute inset-y-0 w-1/3 bg-white/15" style={{ left: `${((t / 25) % 160) - 40}%`, transform: "skewX(-14deg)", transition: "left 250ms linear" }} />}
       <div className="relative" role="status">
         {r.ok ? <CheckCircle2 size={96} className="mx-auto" /> : <Ban size={96} className="mx-auto" />}
-        <h1 className="mt-4 text-[44px] font-semibold leading-tight">{old ? "Scan again" : r.ok ? "Checked in" : "Not checked in"}</h1>
+        <h1 className="mt-4 text-[44px] font-extrabold tracking-[-0.028em] leading-tight">{old ? "Scan again" : r.ok ? "Checked in" : "Not checked in"}</h1>
         <p className="mt-1 text-[22px]">{r.name}</p>
         {r.reason && <p className="mt-2 text-[18px]">{r.reason}</p>}
         {!r.ok && <p className="mt-1">Please speak to the desk.</p>}

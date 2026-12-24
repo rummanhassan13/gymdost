@@ -1,4 +1,4 @@
-# Putting GymDost online
+# Putting Nafaro online
 
 Nothing here has been deployed yet. Do a first run with made-up data before any real gym uses it.
 
@@ -24,7 +24,7 @@ Before gyms pay you: move off Vercel's free plan (or use your own hosting), and 
    ```
    Run this again after every update, before the new version starts.
 
-GymDost keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas".
+Nafaro keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas".
 
 ## 2. Files
 
@@ -50,7 +50,7 @@ Check it: `https://your-address/api/health` answers `{"ok":true}`.
 
 ### All on Vercel and Supabase, with nothing on your computer
 
-Good for showing GymDost with made-up data. It needs no Cloudflare account, but door machines can't connect without the gateway, because they speak plain http.
+Good for showing Nafaro with made-up data. It needs no Cloudflare account, but door machines can't connect without the gateway, because they speak plain http.
 
 1. **Files:** in Supabase's Storage make a private bucket called `receipts`, and under Storage → S3 make an access key. Set `R2_ENDPOINT` to the endpoint shown there (it ends in `/storage/v1/s3`), `R2_REGION` to the project's region, `R2_BUCKET` to `receipts`, and the two keys. The free plan holds 1 GB.
 2. **Database and clock:** a production build on Vercel brings the database up to date by itself (`scripts/on-deploy.ts`). With `CLOCK_IN_DATABASE=1` it also has Supabase call the clock every 5 minutes.

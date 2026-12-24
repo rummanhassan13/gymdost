@@ -61,7 +61,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const me = useMe();
   return (
     <div className="flex h-full flex-col gap-6 overflow-y-auto bg-iron px-4 py-5 text-white">
-      <Link href="/app" className="px-2" onClick={onNavigate}><Logo light /></Link>
+      <Link href="/app" className="px-2" onClick={onNavigate}><Logo onDark /></Link>
       <div className="rounded-[12px] border border-white/10 px-3 py-3">
         {me.gyms.length > 1 && me.role !== "support" ? (
           <select aria-label="Gym" className="w-full bg-iron text-[14px] font-semibold text-white" value={me.gym!.id}
@@ -74,7 +74,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <Nav onNavigate={onNavigate} />
       <div className="mt-auto space-y-2 border-t border-white/10 pt-4">
         <p className="px-3 text-[13px] text-white/80">{me.user.name}<span className="block text-xs text-white/50">{ROLE_LABEL[me.role!]}</span></p>
-        {me.user.isPlatformAdmin && <Link href="/admin" className="block px-3 text-[13px] text-white/60 hover:text-white">GymDost admin</Link>}
+        {me.user.isPlatformAdmin && <Link href="/admin" className="block px-3 text-[13px] text-white/60 hover:text-white">Nafaro admin</Link>}
         <button onClick={signOut} className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-white/60 hover:bg-white/5 hover:text-white"><LogOut size={15} /> Sign out</button>
       </div>
     </div>
@@ -86,9 +86,9 @@ function Notice() {
   const sub = me.subscription;
   const left = sub ? diffDays(todayIn(me.gym!.timezone, new Date(sub.trialEndsAt)), me.today) : 0;
   const text =
-    me.role === "support" ? "You're looking at this gym as GymDost support. You can see but not change anything, and the owner can see this visit."
+    me.role === "support" ? "You're looking at this gym as Nafaro support. You can see but not change anything, and the owner can see this visit."
     : me.locked ? me.locked
-    : sub?.status === "past_due" ? (me.role === "owner" ? "Your GymDost invoice is overdue. Pay it under Billing to keep everything running." : "This gym's GymDost invoice is overdue. The owner can pay it under Billing.")
+    : sub?.status === "past_due" ? (me.role === "owner" ? "Your Nafaro invoice is overdue. Pay it under Billing to keep everything running." : "This gym's Nafaro invoice is overdue. The owner can pay it under Billing.")
     : sub?.status === "trialing" && left <= 7 && me.role === "owner" ? (left > 0 ? `Your free trial ends in ${left} ${left === 1 ? "day" : "days"}.` : "Your free trial ends today.")
     : null;
   if (!text) return null;
@@ -109,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-chalk">
       <aside className="fixed inset-y-0 left-0 hidden w-[248px] lg:block"><Sidebar /></aside>
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between bg-iron px-4 lg:hidden">
-        <Link href="/app"><Logo light /></Link>
+        <Link href="/app"><Logo onDark /></Link>
         <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-white" aria-label="Open menu"><Menu size={22} /></button>
       </div>
       {open && (

@@ -1,5 +1,5 @@
 /**
- * Makes a made-up gym, "Iron Republic Fitness", with 75 days of history, to show GymDost to gym owners.
+ * Makes a made-up gym, "Iron Republic Fitness", with 75 days of history, to show Nafaro to gym owners.
  * It goes through the same rules as the real app, day by day, so every figure adds up.
  *
  *   DATABASE_URL=... APP_SECRET=... APP_URL=... npm run demo-gym -- --email demo@example.com
@@ -52,7 +52,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
 
   const gym = await withSystem(async (tx) => {
     const [taken] = await tx`select 1 from users where email = ${o.email.toLowerCase()}`;
-    if (taken) throw new Error("That email already has a GymDost account. Use another one for the demo.");
+    if (taken) throw new Error("That email already has a Nafaro account. Use another one for the demo.");
     const [u] = await tx`insert into users (name, email, password_hash, terms_accepted_at) values ('Kashif Demo', ${o.email.toLowerCase()}, ${hash}, now()) returning id`;
     const g = await createGym(tx, { userId: u.id, ownerName: "Kashif Demo", ownerPhone: null, ownerEmail: o.email.toLowerCase(), gymName: "Iron Republic Fitness (demo)", area: "Johar Town", city: "Lahore" });
     await tx`update gyms set slug = ${SLUG}, owner_phone = ${phone()}, raast_id = '0390-1234567', account_title = 'Iron Republic Demo', created_at = ${at(start, 9)} where id = ${g.id}`;
@@ -90,9 +90,9 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
       else if (r() < 0.45) await add(tx, day, day);
       if (move(10, 0)) {
         const rows = await tx`select m.id, (m.due_date - ${day}::date)::int as n from members m join member_state s on s.member_id = m.id where m.gym_id = ${gym.id} and s.status in ('active','due_soon','due_today','overdue') and m.opt_in and (m.due_date - ${day}::date)::int in (3, 0, -2)`;
-        await putReminders({ ...as(tx, "manager", day), role: "system", actor: "GymDost" }, rows.map((x) => ({ memberId: x.id as string, key: x.n === 3 ? "before" as const : x.n === 0 ? "today" as const : "overdue" as const })), true);
+        await putReminders({ ...as(tx, "manager", day), role: "system", actor: "Nafaro" }, rows.map((x) => ({ memberId: x.id as string, key: x.n === 3 ? "before" as const : x.n === 0 ? "today" as const : "overdue" as const })), true);
         // Staff sent them, except today's
-        if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() + interval '20 minutes' where gym_id = ${gym.id} and status = 'todo'`;
+        if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() + interval '20 minutes', acted_at = app_now() + interval '20 minutes', acted_name = ${gym.staff[d % 3 ? "receptionist" : "manager"].name} where gym_id = ${gym.id} and status = 'todo'`;
       }
     });
     await withSystem(async (tx) => {
@@ -111,7 +111,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
         }
       }
       if (visits.length) await tx`insert into checkins ${tx(visits as any)}`;
-      if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() where gym_id = ${gym.id} and status = 'todo'`;
+      if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now(), acted_at = app_now(), acted_name = ${gym.staff[d % 3 ? "receptionist" : "manager"].name} where gym_id = ${gym.id} and status = 'todo'`;
     });
     if (d === DAYS - 9 && move(18)) await withSystem(async (tx) => {
       const c = as(tx, "owner", day), ok = people.filter((p) => !p.stopsAfter);

@@ -51,12 +51,12 @@ export default function ImportPage() {
   return (
     <>
       <PageHead title="Import members" sub="Bring your register or Google Sheet across in one go. We tidy phone numbers, spot duplicates and show you every row before anything is saved."
-        action={<Button onClick={() => download("gymdost-members.csv", TEMPLATE)}><Download size={16} /> Blank sheet</Button>} />
+        action={<Button onClick={() => download("nafaro-members.csv", TEMPLATE)}><Download size={16} /> Blank sheet</Button>} />
       {!allowed ? <Panel><Empty title="Only the owner or manager can import members" /></Panel>
         : saved !== null ? (
           <Panel className="p-8 text-center">
             <CheckCircle2 size={36} className="mx-auto text-paid" />
-            <h2 className="mt-3 text-2xl font-semibold">{num(saved)} {saved === 1 ? "member" : "members"} imported</h2>
+            <h2 className="mt-3 text-2xl font-bold">{num(saved)} {saved === 1 ? "member" : "members"} imported</h2>
             <p className="mx-auto mt-1 max-w-[52ch] text-ink-2">They&apos;re on the members list with their due dates. Next, enrol their fingerprints on the door machine using each member&apos;s number.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link href="/app/members" className="inline-flex h-10 items-center rounded-[10px] bg-iron px-4 text-sm font-medium text-white hover:bg-iron-2">See members</Link>
@@ -66,7 +66,7 @@ export default function ImportPage() {
         ) : file ? <Check key={file.name + file.sheet.rows.length} file={file} onCancel={() => setFile(null)} onSaved={setSaved} />
         : (
           <div className="space-y-4">
-            {canWrite ? <DropZone onFile={onFile} onSample={() => load(sampleSheet(today), "sample-sheet.csv")} error={error} /> : <Panel><Empty title="Nothing can be added right now" body="The import is available again once your GymDost plan is active." /></Panel>}
+            {canWrite ? <DropZone onFile={onFile} onSample={() => load(sampleSheet(today), "sample-sheet.csv")} error={error} /> : <Panel><Empty title="Nothing can be added right now" body="The import is available again once your Nafaro plan is active." /></Panel>}
             <LastImportPanel />
           </div>
         )}

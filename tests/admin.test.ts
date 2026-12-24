@@ -145,7 +145,7 @@ describe("support visits", () => {
     const [v] = await a.owner.ok(GET, "/api/support-visits");
     expect(v).toMatchObject({ adminName: "Platform Person", reason: "Owner asked why a member is blocked", endedAt: null });
     expect(Date.parse(v.expiresAt) - Date.parse(v.startedAt)).toBe(3_600_000);
-    expect((await audits(a)).at(-1)).toMatchObject({ actor: "Platform Person (GymDost)", action: "Started a support visit" });
+    expect((await audits(a)).at(-1)).toMatchObject({ actor: "Platform Person (Nafaro)", action: "Started a support visit" });
     expect((await (await a.staff("manager")).get("/api/support-visits")).status).toBe(403);
     expect((await b.owner.post(`/api/support-visits/${v.id}/end`)).status).toBe(409); // another gym's owner
   });

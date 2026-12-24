@@ -64,7 +64,7 @@ export async function requestReset(identifier: string) {
     if (!u?.email || u.disabled) return null;
     return { to: u.email as string, name: u.name as string, url: await issueLink(tx, { userId: u.id, kind: "reset", hours: 1 }) };
   });
-  if (mail) await sendEmail({ to: mail.to, subject: "Set a new GymDost password", text: `Hi ${mail.name},\n\nOpen this link within an hour to set a new password:\n${mail.url}\n\nIf you didn't ask for this, ignore this email.` });
+  if (mail) await sendEmail({ to: mail.to, subject: "Set a new Nafaro password", text: `Hi ${mail.name},\n\nOpen this link within an hour to set a new password:\n${mail.url}\n\nIf you didn't ask for this, ignore this email.` });
 }
 
 /** What a reset or invitation link is for. An invitation shows the name the gym typed, not the one on the account, and never sets an admin's first password. */
@@ -91,7 +91,7 @@ export async function useLink(token: string, password: string) {
     if (!used.length) throw new AppError("link_expired", "This link was already used.", 410);
     const [u] = await tx`select * from users where id = ${t.userId} for update`;
     if (joining) {
-      if (!(await checkPassword(password, u.passwordHash))) throw new AppError("bad_login", "That isn't the password of your existing GymDost account.", 401);
+      if (!(await checkPassword(password, u.passwordHash))) throw new AppError("bad_login", "That isn't the password of your existing Nafaro account.", 401);
     } else {
       await tx`update users set password_hash = ${hash} where id = ${u.id}`;
       await tx`delete from sessions where user_id = ${u.id}`; // sign out everywhere
