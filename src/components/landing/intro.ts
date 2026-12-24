@@ -254,7 +254,7 @@ export function introLogo(w: number, h: number, size: number, glyphs: Glyphs): I
 /** Shows the animation once per visitor. Whatever goes wrong, the page underneath is what stays. */
 export function playIntro(make: typeof introLogo, glyphs: Glyphs) {
   const SEEN = "nafaro-intro", SPEED = 1.2, FLY = 0.55;
-  const box = document.getElementById("nafaro-intro"), canvas = box?.querySelector("canvas"), back = box?.querySelector<HTMLElement>("[data-back]"), c = canvas?.getContext("2d");
+  const box = document.getElementById("nafaro-intro"), canvas = box?.querySelector("canvas"), back = box?.querySelector<HTMLElement>("[data-back]"), button = box?.querySelector("button"), c = canvas?.getContext("2d");
   if (!box || !canvas || !back || !c) return;
   try {
     // Not for someone who asked for less movement, who came for one section of the page, or whose browser can't remember seeing it.
@@ -284,7 +284,9 @@ export function playIntro(make: typeof introLogo, glyphs: Glyphs) {
         let v = logo.view(t);
         if (f > 0) {
           const home = document.querySelector("[data-intro-home]")?.getBoundingClientRect(), e = f < 0.5 ? 4 * f ** 3 : 1 - (2 - 2 * f) ** 3 / 2;
-          back.style.opacity = String(1 - Math.min(1, f * 1.4));
+          // The page comes up once the logo has passed the headline.
+          back.style.opacity = String(1 - Math.max(0, f - 0.45) / 0.55);
+          if (button) button.style.visibility = "hidden";
           if (home?.width) {
             // where the finished logo has to be drawn to cover the one in the header
             const z = home.width / logo.width, k = v.z * (z / v.z) ** e, x = w / 2 + (home.left + home.width / 2 - w / 2) * e, y = h / 2 + (home.top + home.height / 2 - h / 2) * e;
