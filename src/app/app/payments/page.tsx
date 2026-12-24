@@ -127,7 +127,7 @@ function LedgerView() {
                           : p.cycles === 0 && <p className="text-xs text-due">Part payment</p>}
                       </td>
                       <td className={cx("whitespace-nowrap px-2 py-2.5 text-right font-medium", p.status === "reversed" && "text-ink-3 line-through")}>{pkr(p.amount)}</td>
-                      <td className="hidden px-3 py-2.5 md:table-cell">{METHOD_LABEL[p.method]}{p.ref && <span className="block break-all text-xs text-ink-3">{p.ref}</span>}</td>
+                      <td className="hidden px-3 py-2.5 md:table-cell">{METHOD_LABEL[p.method]}{p.ref && <span className="block min-w-[14ch] break-all text-xs text-ink-3">{p.ref}</span>}</td>
                       <td className="hidden px-2 py-2.5 md:table-cell">{p.recordedName}{p.source !== "desk" && <span className="ml-1.5"><Pill tone="info">{p.source === "inbox" ? "Screenshot" : "Import"}</Pill></span>}
                         {fmtDate(p.recordedAt) !== fmtDate(p.paidAt) && <span className="block text-xs text-ink-3">Entered {fmtDate(p.recordedAt)}</span>}</td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right text-xs">

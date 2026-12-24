@@ -11,4 +11,4 @@ The people are models, never customers: no names, quotes or results beside them.
 | `gym.webp`, `share.jpg` | [Pexels](https://www.pexels.com/photo/modern-gym-interior-with-geometric-lighting-29224211/) | foad shariyati | [Pexels](https://www.pexels.com/license/) |
 
 Backgrounds were removed, and a small sports brand's mark on the T-shirt in `member.webp` was covered.
-`dashboard.webp` and `dashboard-phone.webp` are pictures of this app with the demo gym. The new logo was put over the old one, because the app itself still has the old name.
+`dashboard.webp` and `dashboard-phone.webp` are pictures of this app with the made-up demo gym.
