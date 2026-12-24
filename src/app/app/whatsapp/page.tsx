@@ -242,7 +242,7 @@ function HistoryRow({ m }: { m: HistoryItem }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <button className="flex min-w-0 flex-1 basis-[240px] items-center gap-2 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronDown size={15} className={cx("shrink-0 text-ink-3 transition-transform", open && "rotate-180")} />
-          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && ` · $<bdi>{LANG_LABEL[m.lang]}</bdi>`} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
+          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && <> · <bdi>{LANG_LABEL[m.lang]}</bdi></>} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
         </button>
         <Pill tone={o.tone}>{o.text}</Pill>
         {recent && canWrite && <Button size="sm" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); await act(() => api.post(`/api/messages/${m.id}`, { action: "undo" }), { title: "Back on the list" }); setBusy(false); }}><Undo2 size={14} /> Undo</Button>}

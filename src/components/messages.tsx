@@ -276,7 +276,7 @@ export function ReminderModal({ open, onClose, memberIds, initialTemplate }: { o
         {item && (
           <div>
             <div className="mb-2 flex items-center justify-between gap-2 text-xs text-ink-3">
-              <span>{single ? "" : `${item.name} · `}{TEMPLATE_LABEL[item.template]} · {LANG_LABEL[item.lang]}{item.lastReminderAt && ` · last reminded ${timeAgo(item.lastReminderAt)}`}</span>
+              <span>{single ? "" : `${item.name} · `}{TEMPLATE_LABEL[item.template]} · <bdi>{LANG_LABEL[item.lang]}</bdi>{item.lastReminderAt && ` · last reminded ${timeAgo(item.lastReminderAt)}`}</span>
               {n > 1 && (
                 <span className="flex shrink-0 items-center gap-1">
                   <button className="rounded p-1 hover:bg-chalk disabled:opacity-40" disabled={at === 0} onClick={() => setAt(at - 1)} aria-label="Previous member"><ChevronLeft size={16} /></button>
