@@ -8,7 +8,9 @@ const watch = (p: Page) => {
   p.on("console", (m: ConsoleMessage) => { if (m.type() === "error" && !/status of 40[139]/.test(m.text())) problems.push(`${p.url()}: ${m.text()}`); });
   p.on("pageerror", (e) => problems.push(`${p.url()}: ${e.message}`));
 };
-const shot = async (p: Page, name: string) => { await p.waitForLoadState("networkidle"); await p.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true }); };
+/** A missing name or number must never show up as a word on the screen. */
+const complete = async (p: Page, name: string) => expect(await p.locator("body").innerText(), name).not.toMatch(/\b(null|undefined|NaN)\b/);
+const shot = async (p: Page, name: string) => { await p.waitForLoadState("networkidle"); await p.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true }); await complete(p, name); };
 /** Nothing may stick out sideways on a phone. */
 const fits = async (p: Page, name: string) => expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} scrolls sideways`).toBeLessThanOrEqual(1);
 const ok = async <T,>(r: { ok(): boolean; text(): Promise<string>; json(): Promise<T> }) => { if (!r.ok()) throw new Error(await r.text()); return r.json(); };

@@ -13,7 +13,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
 async function main() {
   const b = await chromium.launch();
   const step = async (name: string, fn: () => Promise<void>) => { try { await fn(); console.log("ok   " + name); } catch (e) { console.log(`FAIL ${name}: ${(e as Error).message.split("\n").slice(0, 4).join(" | ")}`); } };
-  const shot = async (p: Page, name: string) => { await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForTimeout(500); await p.screenshot({ path: `shots/${name}.png` }); };
+  const shot = async (p: Page, name: string) => { await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForTimeout(500); await p.screenshot({ path: `shots/${name}.png` }); const bad = (await p.locator("body").innerText()).match(/.*\b(null|undefined|NaN)\b.*/g); if (bad) console.log(`FAIL words on ${name}: ${bad.slice(0, 3).join(" | ")}`); };
   const lower = async (p: Page, name: string) => { const [h, v] = await p.evaluate(() => [document.documentElement.scrollHeight, innerHeight]); for (let i = 1; i <= 3 && h > v * i + 60; i++) { await p.evaluate((y) => scrollTo(0, y), Math.min(h - v, v * i - 90 * i)); await p.waitForTimeout(250); await p.screenshot({ path: `shots/${name}-lower${i}.png` }); } await p.evaluate(() => scrollTo(0, 0)); };
   const ok = async (r: any) => { if (!r.ok()) throw new Error(`${r.url()} ${await r.text()}`); return r.json(); };
   const both = async (ctx: BrowserContext) => [ctx, await b.newContext({ ...PHONE, storageState: await ctx.storageState() })] as const;
@@ -72,6 +72,8 @@ async function main() {
     const v = await ok(await api.get(URL_ + "/api/billing")); await p.goto(URL_ + "/app/billing/invoice/" + v.invoices[0].id); await shot(p, "invoice-computer");
     execFileSync("psql", [process.env.DATABASE_URL!, "-c", "delete from gymdost.invoices where number = 'NAF-0001'"]);
   });
+  await step("audit trail and history", async () => { await p.goto(URL_ + "/app/payments"); await p.getByRole("button", { name: "Audit trail" }).or(p.getByRole("tab", { name: "Audit trail" })).first().click({ timeout: 6000 }); await shot(p, "owner-audit-trail-computer"); });
+  await step("inbox done", async () => { await p.goto(URL_ + "/app/inbox"); await p.getByRole("button", { name: "Done", exact: true }).or(p.getByRole("tab", { name: "Done" })).first().click({ timeout: 6000 }); await shot(p, "owner-inbox-done-computer"); });
   await step("dead link", async () => { const q = await ph.newPage(); await q.goto(URL_ + "/p/" + "a".repeat(43)); await shot(q, "member-dead-link-phone"); });
 
   const [dpc, dph] = await both(desk);

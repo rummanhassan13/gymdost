@@ -92,7 +92,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
         const rows = await tx`select m.id, (m.due_date - ${day}::date)::int as n from members m join member_state s on s.member_id = m.id where m.gym_id = ${gym.id} and s.status in ('active','due_soon','due_today','overdue') and m.opt_in and (m.due_date - ${day}::date)::int in (3, 0, -2)`;
         await putReminders({ ...as(tx, "manager", day), role: "system", actor: "Nafaro" }, rows.map((x) => ({ memberId: x.id as string, key: x.n === 3 ? "before" as const : x.n === 0 ? "today" as const : "overdue" as const })), true);
         // Staff sent them, except today's
-        if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() + interval '20 minutes' where gym_id = ${gym.id} and status = 'todo'`;
+        if (d < DAYS) await tx`update messages set status = 'opened', sent_at = app_now() + interval '20 minutes', acted_at = app_now() + interval '20 minutes', acted_name = ${gym.staff[d % 3 ? "receptionist" : "manager"].name} where gym_id = ${gym.id} and status = 'todo'`;
       }
     });
     await withSystem(async (tx) => {

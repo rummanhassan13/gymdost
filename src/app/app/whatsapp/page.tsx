@@ -8,7 +8,7 @@ import { Bubble, SendFlow, SendNext } from "@/components/messages";
 import { useCan, useCanDo, useCanWrite, useGym, useMe, useToday } from "@/components/session";
 import { Avatar, Button, cx, Empty, Field, inputCls, PageHead, Panel, PanelHead, Pill, Tabs } from "@/components/ui";
 import { act, api, useApi } from "@/lib/api";
-import { displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
+import { by, displayPhone, fmtDateTime, timeAgo } from "@/lib/format";
 import { messageLabel, type AnyTemplate, type Counts, type History, type HistoryItem, type Reach, type SendItem, type ToSend, type Wording } from "@/lib/messages";
 import { checkWording, compose, LANG_LABEL, sampleFacts, TEMPLATE_LABEL, TEMPLATE_VARS } from "@/lib/templates";
 import type { Gym, Lang, TemplateKey } from "@/lib/types";
@@ -227,7 +227,7 @@ function NotAgreed({ onMember }: { onMember: (id: string) => void }) {
 /* ---------- history ---------- */
 
 const outcome = (m: HistoryItem): { text: string; tone: "ok" | "bad" | "neutral" } =>
-  m.status === "opened" ? { text: `Opened by ${m.actedName}`, tone: "ok" }
+  m.status === "opened" ? { text: `Opened${by(m.actedName)}`, tone: "ok" }
   : m.status === "failed" ? { text: m.error ?? "Couldn't send", tone: "bad" }
   : m.actedName ? { text: `Skipped by ${m.actedName}`, tone: "neutral" }
   : { text: `Not sent: ${(m.error ?? "no longer needed").replace(/^./, (c) => c.toLowerCase())}`, tone: "neutral" };
