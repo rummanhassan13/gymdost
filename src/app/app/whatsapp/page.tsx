@@ -48,7 +48,7 @@ function ToSendList({ onOpen, onMember }: { onOpen: (id: string) => void; onMemb
                   <Avatar name={i.memberName!} size={34} />
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{i.memberName}</span>
-                    <span className="block text-xs text-ink-3">{messageLabel(i.template)} · {LANG_LABEL[i.lang]} · {i.automatic ? "ready" : `added by ${i.createdBy}`} {timeAgo(i.createdAt)}</span>
+                    <span className="block text-xs text-ink-3">{messageLabel(i.template)} · <bdi>{LANG_LABEL[i.lang]}</bdi> · {i.automatic ? "ready" : `added by ${i.createdBy}`} {timeAgo(i.createdAt)}</span>
                   </span>
                 </button>
                 {i.takenBy && <Pill tone="info">{i.takenBy} is sending this</Pill>}
@@ -112,7 +112,7 @@ function WordingEditor() {
       <PanelHead title="What messages say" sub={owner ? "Each member gets the message in their own language." : "Each member gets the message in their own language. Only the owner can change the wording."} action={saved.custom ? <Pill tone="info">Your wording</Pill> : <Pill>Standard</Pill>} />
       <div className="space-y-4 p-5">
         <Tabs value={key} onChange={setKey} items={(Object.keys(TEMPLATE_LABEL) as TemplateKey[]).map((k) => ({ value: k, label: <>{TEMPLATE_LABEL[k]}{dot(unsaved(k))}</> }))} />
-        <Tabs value={lang} onChange={setLang} items={(Object.keys(LANG_LABEL) as Lang[]).map((l) => ({ value: l, label: <>{LANG_LABEL[l]}{dot(unsaved(key, l))}</> }))} />
+        <Tabs value={lang} onChange={setLang} items={(Object.keys(LANG_LABEL) as Lang[]).map((l) => ({ value: l, label: <><bdi>{LANG_LABEL[l]}</bdi>{dot(unsaved(key, l))}</> }))} />
         <div>
           <Field label="Text" hint={editable ? "Words in {curly brackets} are filled in for each member. Tap one to add it." : undefined}>
             <textarea ref={box} className={cx(inputCls, "h-36 py-2 leading-relaxed", lang === "ur" && "urdu h-52 text-right")} dir={lang === "ur" ? "rtl" : "ltr"} value={text} readOnly={!editable} maxLength={1000}
@@ -242,7 +242,7 @@ function HistoryRow({ m }: { m: HistoryItem }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <button className="flex min-w-0 flex-1 basis-[240px] items-center gap-2 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronDown size={15} className={cx("shrink-0 text-ink-3 transition-transform", open && "rotate-180")} />
-          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && ` · ${LANG_LABEL[m.lang]}`} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
+          <span className="min-w-0"><span className="block truncate font-medium">{m.memberName ?? "Owner"}</span><span className="block text-xs text-ink-3">{messageLabel(m.template)}{m.lang && ` · $<bdi>{LANG_LABEL[m.lang]}</bdi>`} · {fmtDateTime(m.actedAt ?? m.createdAt)}</span></span>
         </button>
         <Pill tone={o.tone}>{o.text}</Pill>
         {recent && canWrite && <Button size="sm" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); await act(() => api.post(`/api/messages/${m.id}`, { action: "undo" }), { title: "Back on the list" }); setBusy(false); }}><Undo2 size={14} /> Undo</Button>}
