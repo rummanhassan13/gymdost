@@ -44,10 +44,13 @@ test("no animation for reduced motion, for a link to a section, or without JavaS
   }
 });
 
-test("fits a small phone, and says Nafaro everywhere on the page", async ({ page }) => {
+test("every public page fits a small phone and says Nafaro", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/#features");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(page).toHaveTitle(/Nafaro/);
-  await expect(page.locator("body")).not.toContainText(/gymdost/i);
+  for (const path of ["/#features", "/pricing", "/security", "/privacy", "/terms", "/login", "/signup", "/forgot", "/link/not-a-link"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(1);
+    await expect(page, path).toHaveTitle(/Nafaro/);
+    await expect(page.getByRole("img", { name: "Nafaro" }).first(), path).toBeVisible();
+    await expect(page.locator("body"), path).not.toContainText(/gymdost/i, { useInnerText: true });
+  }
 });

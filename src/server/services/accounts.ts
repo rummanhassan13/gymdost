@@ -91,7 +91,7 @@ export async function useLink(token: string, password: string) {
     if (!used.length) throw new AppError("link_expired", "This link was already used.", 410);
     const [u] = await tx`select * from users where id = ${t.userId} for update`;
     if (joining) {
-      if (!(await checkPassword(password, u.passwordHash))) throw new AppError("bad_login", "That isn't the password of your existing GymDost account.", 401);
+      if (!(await checkPassword(password, u.passwordHash))) throw new AppError("bad_login", "That isn't the password of your existing Nafaro account.", 401);
     } else {
       await tx`update users set password_hash = ${hash} where id = ${u.id}`;
       await tx`delete from sessions where user_id = ${u.id}`; // sign out everywhere

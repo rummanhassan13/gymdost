@@ -1,7 +1,7 @@
 import { BOWL, BOWL_WIDTH, DOT, LETTER_O, LETTERS } from "./glyphs";
 
 /**
- * The side by side Nafaro logo, for the website only until the app itself takes the new name.
+ * The side by side Nafaro logo, for the website and the sign-in pages only, until the app itself takes the new name.
  * Never narrower than 96 px. White letters on charcoal, charcoal letters on light.
  */
 export function NafaroLogo({ width = 124, onDark = false, home = false }: { width?: number; onDark?: boolean; /** Where the opening animation puts its logo down */ home?: boolean }) {

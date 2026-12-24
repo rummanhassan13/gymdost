@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing";
 import { COMPANY as C } from "@/lib/company";
 
-export const metadata: Metadata = { title: "Privacy policy — GymDost" };
+export const metadata: Metadata = { title: "Privacy policy | Nafaro" };
 const list = (items: string[]) => <ul className="list-disc space-y-1.5 pl-5">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
 
 export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      intro={`This explains what GymDost keeps about gyms, their staff and their members, why, and what you can ask us to do with it. GymDost is run by ${C.legalName}, ${C.address}.`}
+      intro={`This explains what Nafaro keeps about gyms, their staff and their members, why, and what you can ask us to do with it. Nafaro is run by ${C.legalName}, ${C.address}.`}
       sections={[
         { h: "Who decides what", p: [
-          "Each gym decides which members it records in GymDost and why. For member records the gym is in charge, and we keep and process them only to run GymDost for that gym.",
-          "For the accounts of gym owners and staff, for GymDost's own invoices and for people who fill in the form on our website, we are in charge.",
+          "Each gym decides which members it records in Nafaro and why. For member records the gym is in charge, and we keep and process them only to run Nafaro for that gym.",
+          "For the accounts of gym owners and staff, for Nafaro's own invoices and for people who fill in the form on our website, we are in charge.",
         ] },
         { h: "What we keep about gym members", p: [
           list([
@@ -31,17 +31,17 @@ export default function PrivacyPage() {
             "Owners and staff: name, mobile number, email if given, role, a scrambled form of the password, and 2-step login settings",
             "Sign-ins: time, internet address and type of browser, so people can see and end their own sign-ins",
             "What each person changed in their gym",
-            "The gym's GymDost plan, invoices and transfer IDs",
+            "The gym's Nafaro plan, invoices and transfer IDs",
             "People who ask for a visit on our website: name, number, gym, area and what they wrote",
           ]),
           "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. There are no advertising or tracking cookies.",
         ] },
         { h: "What we use it for", p: [
-          "To run GymDost for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
+          "To run Nafaro for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
         ] },
         { h: "WhatsApp", p: [
-          "GymDost writes a message and opens WhatsApp on the gym's own phone or computer, where staff send it. From there it is between the gym, the member and WhatsApp, under WhatsApp's own policy. We don't see replies.",
-          "Gyms should only message members who agreed. A member who wants the messages to stop can tell the gym, which switches them off in GymDost.",
+          "Nafaro writes a message and opens WhatsApp on the gym's own phone or computer, where staff send it. From there it is between the gym, the member and WhatsApp, under WhatsApp's own policy. We don't see replies.",
+          "Gyms should only message members who agreed. A member who wants the messages to stop can tell the gym, which switches them off in Nafaro.",
         ] },
         { h: "Who else handles it", p: [
           `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
@@ -51,13 +51,13 @@ export default function PrivacyPage() {
           "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
         ] },
         { h: "How it is protected", p: [
-          `The database keeps each gym's records apart. Connections to GymDost are encrypted, passwords are stored scrambled, and each role sees only what it needs. The company that hosts our database encrypts it on disk.${C.backupsOn ? " A backup is made every night." : ""}`,
+          `The database keeps each gym's records apart. Connections to Nafaro are encrypted, passwords are stored scrambled, and each role sees only what it needs. The company that hosts our database encrypts it on disk.${C.backupsOn ? " A backup is made every night." : ""}`,
           "One connection is weaker: fingerprint machines can only talk to our gateway over an unencrypted connection. It carries member numbers, names and scan times.",
           "Our own team can look inside a gym for an hour at a time, after writing a reason, and can't change anything. The owner sees every visit.",
           "No system is perfectly safe. If something goes wrong that affects your information, we'll tell the gyms involved [and the authorities, within the time the law sets].",
         ] },
         { h: "How long we keep it", p: [
-          "Gym and member records stay while the gym uses GymDost, and after its plan ends, so it can come back or export them. When the owner asks us to delete the gym, we delete its records, receipt pictures and the accounts of people who only worked there.",
+          "Gym and member records stay while the gym uses Nafaro, and after its plan ends, so it can come back or export them. When the owner asks us to delete the gym, we delete its records, receipt pictures and the accounts of people who only worked there.",
           "We keep our own invoices for as long as tax and company law requires [number of years].",
           C.backupsOn ? "Deleted records can stay in backups for a short time until those are replaced [number of days]." : "[If backups are kept: how long deleted records stay in them.]",
           "Requests from our website form are kept for [number of months].",

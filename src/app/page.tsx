@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeakCalculator } from "@/components/Calculators";
 import { ContactForm } from "@/components/ContactForm";
-import { LandingFooter, LandingHeader } from "@/components/landing/chrome";
 import appleIcon from "@/components/landing/img/apple-icon.png";
 import dashboardPhone from "@/components/landing/img/dashboard-phone.webp";
 import dashboard from "@/components/landing/img/dashboard.webp";
@@ -15,7 +14,7 @@ import share from "@/components/landing/img/share.jpg";
 import { Intro } from "@/components/landing/Intro";
 import { Arms } from "@/components/landing/NafaroLogo";
 import { DoorPiece, FeesPiece, MembersPiece, ReceiptPiece, StaffPiece } from "@/components/landing/visuals";
-import { Section } from "@/components/marketing";
+import { Section, SitePage } from "@/components/marketing";
 import { pkr } from "@/lib/format";
 import { PRICE_TEXT, PRICING } from "@/lib/pricing";
 
@@ -69,10 +68,7 @@ const H2 = "text-[26px] font-extrabold leading-[1.05] tracking-[-0.028em] md:tex
 
 export default function Home() {
   return (
-    <div className="nafaro">
-      <Intro />
-      <LandingHeader />
-      <main>
+    <SitePage before={<Intro />}>
         {/* Opening: the dashboard, and an owner who has it under control */}
         <section className="relative overflow-hidden bg-iron text-white">
           <Arms className="-right-[14%] top-[-6%] w-[150%] max-w-none text-iron-2 lg:w-[82%]" />
@@ -237,8 +233,6 @@ export default function Home() {
             <div className="pb-16 pt-8 md:pb-20 lg:self-center lg:pt-20"><ContactForm /></div>
           </div>
         </section>
-      </main>
-      <LandingFooter />
-    </div>
+    </SitePage>
   );
 }
