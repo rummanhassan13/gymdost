@@ -15,7 +15,7 @@ jobs:
       - run: |
           npx next start -H 127.0.0.1 -p 4300 > /tmp/app.log 2>&1 &
           for i in $(seq 60); do curl -fs $APP_URL/ -o /dev/null && break; sleep 1; done
-          npx tsx pictures.ts || (tail -20 /tmp/app.log; exit 1)
+          node pictures.mjs || (tail -20 /tmp/app.log; exit 1)
       - run: |
           mkdir -p /tmp/out && cp -r shots /tmp/out/ && cd /tmp/out
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
