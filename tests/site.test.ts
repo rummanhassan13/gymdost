@@ -18,6 +18,14 @@ describe("the website", () => {
       for (const bad of [/Meta charges/i, /SOC 2/i, /ISO 27001/i, /open the (live )?demo/i, /messages? (are|is) sent automatically/i, /backed up/i, /backup is made every night/i, /12 months/i, /demo (build|form)/i]) expect(r.text, `${p} ${bad}`).not.toMatch(bad);
     }
   });
+  it("says Nafaro, never the old name", async () => {
+    for (const p of [...PAGES, "/login", "/signup", "/forgot"]) {
+      const { html, text } = await page(p);
+      expect(html.match(/<title>(.*?)<\/title>/)?.[1], p).toMatch(/Nafaro/);
+      expect(html, p).toMatch(/aria-label="Nafaro"/);
+      expect(text, p).not.toMatch(/gymdost/i);
+    }
+  });
   it("leads to sign-up and sign-in", async () => {
     for (const p of PAGES) {
       const { html } = await page(p);

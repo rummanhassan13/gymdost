@@ -15,7 +15,7 @@ export default function LinkPage() {
   return (
     <AuthForm
       title={t.kind === "invite" ? `Join ${t.gym}` : "Set a new password"}
-      sub={t.kind === "invite" ? <>Assalam o Alaikum {t.name}. You&apos;ll be a {ROLE_LABEL[t.role!].toLowerCase()}. {joining ? "Enter the password of your GymDost account." : "Choose a password to start."}</> : `For ${t.name}. You'll be signed out on other devices.`}
+      sub={t.kind === "invite" ? <>Assalam o Alaikum {t.name}. You&apos;ll be a {ROLE_LABEL[t.role!].toLowerCase()}. {joining ? "Enter the password of your Nafaro account." : "Choose a password to start."}</> : `For ${t.name}. You'll be signed out on other devices.`}
       button={t.kind === "invite" ? "Join" : "Save password"}
       onSubmit={async (f) => { const r = await api.post<{ mfa: boolean }>("/api/auth/link", { token, password: f.get("password") }); location.href = r.mfa ? "/login" : "/app"; }}>
       <Field label="Password" hint={joining ? undefined : "At least 8 characters."}><input name="password" type="password" className={inputCls} autoComplete={joining ? "current-password" : "new-password"} required minLength={8} autoFocus /></Field>

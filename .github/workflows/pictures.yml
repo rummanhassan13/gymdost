@@ -5,7 +5,7 @@ jobs:
   pictures:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env: { APP_URL: "http://127.0.0.1:4300", APP_SECRET: pictures-pictures-pictures-pictures-pictures, GATEWAY_SECRET: pictures-gateway, NEXT_TELEMETRY_DISABLED: 1, FRAMES: "1" }
+    env: { APP_URL: "http://127.0.0.1:4300", APP_SECRET: pictures-pictures-pictures-pictures-pictures, GATEWAY_SECRET: pictures-gateway, NEXT_TELEMETRY_DISABLED: 1, FRAMES: "0" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
