@@ -34,7 +34,7 @@ export class Book {
   turned: number[] = []; // moments somebody was stopped
   grace = 3;
   remind = { before: 3, after: 2 };
-  /** While GymDost has stopped the gym, and for 7 days after, the door judges by the day it stopped. */
+  /** While Nafaro has stopped the gym, and for 7 days after, the door judges by the day it stopped. */
   hold: { from: string; until: string | null } | null = null;
   reminded = new Set<string>();
 

@@ -122,7 +122,7 @@ function Form({ member: m, plans, onClose, onSaved, onOpenExisting }: Parameters
         {!m && boss && (
           <Field label="First fee">
             <select className={inputCls} value={paidUntil === null ? "due" : "paid"} onChange={(e) => setPaidUntil(e.target.value === "due" ? null : addMonths(isIsoDate(start) ? start : today, plan.months))}>
-              <option value="due">Not paid yet</option><option value="paid">Already paid before GymDost</option>
+              <option value="due">Not paid yet</option><option value="paid">Already paid before Nafaro</option>
             </select>
           </Field>
         )}

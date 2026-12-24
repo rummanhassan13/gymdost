@@ -1,4 +1,4 @@
-# GymDost
+# Nafaro
 
 Gym management for gyms in Pakistan: fees and renewals, WhatsApp reminders sent with one tap from the gym's own phone, payment screenshots read and matched, fingerprint door and QR check-in, staff roles, and billing for selling it to many gyms. Every gym's data is separated inside the database.
 
@@ -39,6 +39,7 @@ npx playwright test               # clicks through the app in a real browser
 - [Putting it online](docs/DEPLOY.md)
 - [Door machines](docs/DOOR.md): what is proven and what still needs a real machine
 - [Billing the gyms](docs/BILLING.md)
+- [Where the old name is still used](docs/NAMES.md)
 
 ## Not finished on purpose
 

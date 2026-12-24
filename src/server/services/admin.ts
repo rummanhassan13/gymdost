@@ -10,7 +10,7 @@ import { countActive, deliver, extendTrial, markPaid, pauseGym, sendBack, unpaus
 import { emailReady } from "./email";
 
 /*
- * The platform admin area: how GymDost's own team runs the service. Every change writes one line in
+ * The platform admin area: how Nafaro's own team runs the service. Every change writes one line in
  * admin_log, and one in the gym's own audit trail when it concerns a gym, so the owner sees it too.
  */
 export const VISIT_MINUTES = 60;
@@ -18,7 +18,7 @@ const JOB_NAMES = ["inbox", "reminders", "summary", "billing", "cleanup"];
 const CLOCK_LATE_MINUTES = 30;
 
 type Admin = Pick<Session, "id" | "userId" | "name">;
-const gymActor = (a: Admin) => ({ userId: a.userId, actor: `${a.name} (GymDost)` });
+const gymActor = (a: Admin) => ({ userId: a.userId, actor: `${a.name} (Nafaro)` });
 
 async function log(tx: Tx, a: Admin, action: string, detail: string, gymId: string | null = null) {
   await tx`insert into admin_log (at, admin_user_id, admin_name, gym_id, gym_name, action, detail)

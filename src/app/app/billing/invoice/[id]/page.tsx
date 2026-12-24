@@ -32,7 +32,7 @@ export default function InvoicePage() {
       <div id="invoice" className="mx-auto max-w-[720px] rounded-[var(--radius-card)] border border-line bg-paper p-6 md:p-10">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><Logo /><p className="mt-2 text-sm text-ink-3">{COMPANY.legalName}<br />{COMPANY.address}<br />{COMPANY.taxNumber}</p></div>
-          <div className="text-right"><h1 className="text-[24px] font-semibold">Invoice</h1><p className="text-sm text-ink-2">{i.number}<br />{fmtLongDate(i.issuedAt)}</p><p className="mt-1 text-sm font-semibold">{INVOICE_LABEL[i.status]}</p></div>
+          <div className="text-right"><h1 className="text-[24px] font-extrabold tracking-[-0.028em]">Invoice</h1><p className="text-sm text-ink-2">{i.number}<br />{fmtLongDate(i.issuedAt)}</p><p className="mt-1 text-sm font-semibold">{INVOICE_LABEL[i.status]}</p></div>
         </div>
         {i.testMoney && <p className="mt-6 rounded-[10px] bg-iron px-4 py-2 text-center text-sm font-semibold text-white">Test money. No real payment was made.</p>}
         <p className="mt-8 text-sm text-ink-3">For</p>

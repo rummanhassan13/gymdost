@@ -4,7 +4,7 @@ set -euo pipefail
 : "${BACKUP_PASSPHRASE:?Set BACKUP_PASSPHRASE}"
 url="${MIGRATION_DATABASE_URL:-${DATABASE_URL:?Set DATABASE_URL}}"
 if [ "$(psql "$url" -Atc "select count(*) from pg_namespace where nspname = 'gymdost'")" != 0 ]; then
-  echo "This database already holds GymDost data. Restore into a new, empty one." >&2; exit 1
+  echo "This database already holds Nafaro data. Restore into a new, empty one." >&2; exit 1
 fi
 psql "$url" -v ON_ERROR_STOP=1 -q <<'SQL'
 do $$ begin if not exists (select 1 from pg_roles where rolname = 'gymdost_app') then create role gymdost_app nologin nobypassrls; end if; end $$;

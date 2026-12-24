@@ -63,7 +63,7 @@ export function AdminShell({ needsTwoStep, children }: { needsTwoStep: boolean; 
   return (
     <div className="min-h-screen bg-chalk">
       <header className="flex items-center gap-4 bg-iron px-5 py-3 text-white">
-        <Link href="/admin"><Logo light /></Link>
+        <Link href="/admin"><Logo onDark /></Link>
         <span className="text-sm text-white/60">Admin</span>
         <span className="ml-auto hidden text-sm text-white/70 sm:block">{me.user.name}</span>
         {me.gyms.length > 0 && <Link href="/app" className="text-sm text-white/70 hover:text-white">My gym</Link>}
@@ -92,7 +92,7 @@ export function ReasonForm({ label, hint, button, danger, children, onDone }: { 
       {children}
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{label}</span>
-        <textarea className="h-20 w-full rounded-[10px] border border-line-strong bg-paper px-3 py-2 text-sm focus:border-iron focus:outline-none" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+        <textarea className="h-20 w-full rounded-[10px] border border-edge bg-paper px-3 py-2 text-sm focus:border-iron focus:outline-none" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
         {hint && <span className="mt-1 block text-xs text-ink-3">{hint}</span>}
       </label>
       <div className="flex justify-end"><Button type="submit" variant={danger ? "danger" : "dark"} disabled={busy || reason.trim().length < 5}>{busy ? "One moment…" : button}</Button></div>

@@ -52,7 +52,7 @@ function Row({ c, onOpen, onPay }: { c: Checkin; onOpen: (id: string) => void; o
         {c.memberId ? (
           <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => onOpen(c.memberId!)}><Avatar name={c.memberName ?? "?"} size={26} /><span className="truncate">{c.memberName}</span></button>
         ) : (
-          <span className="flex min-w-0 flex-1 items-center gap-2 text-ink-2"><HelpCircle size={20} className="shrink-0" /><span className="truncate">{/^\d+$/.test(c.code ?? "") ? `Number ${c.code} isn't in GymDost` : "Unknown card or finger"}</span></span>
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-ink-2"><HelpCircle size={20} className="shrink-0" /><span className="truncate">{/^\d+$/.test(c.code ?? "") ? `Number ${c.code} isn't in Nafaro` : "Unknown card or finger"}</span></span>
         )}
         <span className="text-ink-3" title={METHOD_NAME[c.method]}><Icon size={15} aria-label={METHOD_NAME[c.method]} /></span>
         {c.result === "allowed" ? <Pill tone="ok">In</Pill> : c.result === "blocked" ? <Pill tone="bad"><Ban size={11} /> Turned away</Pill> : <Pill>Unknown</Pill>}

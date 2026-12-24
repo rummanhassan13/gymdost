@@ -1,4 +1,4 @@
-# How GymDost is built
+# How Nafaro is built
 
 One Next.js app, one Postgres database, one small Cloudflare Worker.
 

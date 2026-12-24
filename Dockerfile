@@ -1,4 +1,4 @@
-# Runs GymDost on any server with Docker. Build: docker build -t gymdost .   Settings: see .env.example
+# Runs Nafaro on any server with Docker. Build: docker build -t gymdost .   Settings: see .env.example
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

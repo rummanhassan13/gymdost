@@ -1,4 +1,4 @@
-# How GymDost bills the gyms
+# How Nafaro bills the gyms
 
 Prices are in one file, `src/lib/pricing.ts`. Change them there and the website, the calculators, the terms, new invoices and the tests follow. Invoices already made keep their amount. The rules are in `src/server/services/billing.ts`.
 
@@ -24,7 +24,7 @@ The billing job runs every hour. Running it twice changes nothing. After missed 
 
 ## Paying
 
-**By transfer, now.** The owner sees GymDost's account (`BILLING_*` settings), sends the money and enters the transaction ID. An ID is accepted once across all gyms, however it is typed. The invoice is then "Being checked". An admin looks for the money in GymDost's own account and marks it paid, or sends it back with a reason. While an invoice is being checked it never makes a gym late. After it is sent back the owner has at least 3 days before anything stops.
+**By transfer, now.** The owner sees Nafaro's account (`BILLING_*` settings), sends the money and enters the transaction ID. An ID is accepted once across all gyms, however it is typed. The invoice is then "Being checked". An admin looks for the money in Nafaro's own account and marks it paid, or sends it back with a reason. While an invoice is being checked it never makes a gym late. After it is sent back the owner has at least 3 days before anything stops.
 
 **Online, later.** `src/server/billing/provider.ts` has one interface, `BillingProvider`. To add a company such as Safepay: write it, return it from `onlineProvider()` when its keys are set, and point its webhook at `/api/billing/webhook/<name>`. The signature is checked, and each message is stored with the company's own ID, so a repeat does nothing. A payment that doesn't fit (wrong amount, already paid, cancelled invoice) is never counted; it waits for an admin under Invoices.
 
@@ -40,7 +40,7 @@ Reception can't record fees while the plan is stopped, so members' due dates wou
 
 1. From the day the plan stops, the door judges everyone **by that day**. Whoever was let in then stays let in, for as long as the plan is stopped. Whoever was already kept out for not paying stays out.
 2. When the gym is back, this lasts **7 more days**, so reception can enter what members paid in the meantime. Then the normal rule returns.
-3. The same holds when a gym cancels and when GymDost pauses it.
+3. The same holds when a gym cancels and when Nafaro pauses it.
 
 This is in the database: `gyms.door_hold_from` and `door_hold_until` are set by triggers when a gym stops or comes back, and the `member_state` view, the one definition of door access, uses them. Freezing and "opened by staff" work as always.
 
@@ -55,4 +55,4 @@ Cancelling takes effect at the end of the month already invoiced (or of the tria
 Under `/admin`, with 2-step login: extend a trial (also after it ended, if nothing was paid; the unpaid invoice is cancelled), mark an invoice paid, send it back or cancel it, pause a gym and open it again (time paused isn't charged), look inside for an hour, and make a password link for an owner without email. Each needs a reason or a confirmation, and is written to `admin_log` and the gym's own record.
 
 - First admin: `npm run make-admin -- <phone or email> --name "Their Name"`. There is no default admin.
-- Deleting a gym for good when its owner asks: `npm run delete-gym -- <slug> --confirm <slug>`. It prints GymDost's own invoices first, to keep for the accounts.
+- Deleting a gym for good when its owner asks: `npm run delete-gym -- <slug> --confirm <slug>`. It prints Nafaro's own invoices first, to keep for the accounts.

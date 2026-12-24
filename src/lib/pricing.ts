@@ -1,5 +1,5 @@
 /**
- * What GymDost costs. The website, the calculators, billing and the tests all read this file,
+ * What Nafaro costs. The website, the calculators, billing and the tests all read this file,
  * so a price change is made here and nowhere else. Invoices already sent keep their amount.
  */
 export const PRICING = {

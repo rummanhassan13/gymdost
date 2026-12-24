@@ -18,7 +18,7 @@ export default function AdminLeads() {
             {leads.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
                 <span className="min-w-[220px] flex-1"><span className="font-medium">{l.gym}</span> {l.status === "new" && <Pill tone="warn">New</Pill>}<span className="block text-xs text-ink-3">{[l.name, l.city, fmtDateTime(l.createdAt)].filter(Boolean).join(" · ")}</span>{l.note && <span className="mt-1 block text-ink-2">{l.note}</span>}</span>
-                <a href={waLink(l.phone, `Assalam o Alaikum ${l.name}, GymDost here. You asked about ${l.gym} on our website.`)} target="_blank" rel="noreferrer" className="font-medium underline">{displayPhone(l.phone)}</a>
+                <a href={waLink(l.phone, `Assalam o Alaikum ${l.name}, Nafaro here. You asked about ${l.gym} on our website.`)} target="_blank" rel="noreferrer" className="font-medium underline">{displayPhone(l.phone)}</a>
                 <select aria-label={`Status of ${l.gym}`} className={`${inputCls} w-[150px]`} value={l.status} onChange={(e) => act(() => api.patch(`/api/admin/leads/${l.id}`, { status: e.target.value }), { title: "Saved" })}>{Object.entries(LABEL).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
               </li>
             ))}

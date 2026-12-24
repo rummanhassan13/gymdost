@@ -17,7 +17,7 @@ export default function AdminInvoices() {
   const [fix, setFix] = useState<PaymentProblem | null>(null);
   return (
     <>
-      <PageHead title="Invoices" sub="Transfers from gyms are checked by hand against GymDost's own account." />
+      <PageHead title="Invoices" sub="Transfers from gyms are checked by hand against Nafaro's own account." />
       {!!data?.problems.length && (
         <Panel className="mb-4 border-overdue/40">
           <PanelHead title="Online payments that need you" />

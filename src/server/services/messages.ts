@@ -13,11 +13,11 @@ import type { Actor } from "./members";
 import { summaryText } from "./summary";
 
 /**
- * WhatsApp messages. GymDost prepares them, a person sends them with one tap from the gym's own phone.
+ * WhatsApp messages. Nafaro prepares them, a person sends them with one tap from the gym's own phone.
  *
  *   todo     waiting on the list
  *   opened   somebody opened it in WhatsApp. We can't see whether they pressed send there.
- *   skipped  left out by a person (acted_name) or dropped by GymDost because it no longer applied (error says why)
+ *   skipped  left out by a person (acted_name) or dropped by Nafaro because it no longer applied (error says why)
  *   failed   the number isn't on WhatsApp
  *
  * `delivery` is the one place to change when the gym gets a WhatsApp provider: return that channel with
@@ -75,7 +75,7 @@ export async function prepareMessage(c: Actor, memberId: string, key: TemplateKe
   if (!r?.phone || !r.optIn) return null;
   const [row] = await c.tx`insert into messages ${c.tx({
     ...delivery(), gymId: c.gymId, memberId, template: key, lang: r.lang, phone: r.phone, body: r.body, vars: c.tx.json((o.extra ?? {}) as any),
-    dedupeKey: o.dedupeKey ?? null, paymentId: o.paymentId ?? null, automatic: !!o.automatic, createdBy: o.automatic ? "GymDost" : c.actor, createdAt: now(),
+    dedupeKey: o.dedupeKey ?? null, paymentId: o.paymentId ?? null, automatic: !!o.automatic, createdBy: o.automatic ? "Nafaro" : c.actor, createdAt: now(),
   })} on conflict do nothing returning id`;
   return row?.id ?? null;
 }
@@ -109,7 +109,7 @@ export async function putReminders(c: Actor, list: { memberId: string; key: Temp
   const taken = automatic ? new Set<string>() : new Set((await c.tx`select dedupe_key from messages where gym_id = ${c.gymId} and dedupe_key = any(${rows.map((r) => r.dedupe)})`).map((r) => r.dedupeKey as string));
   const added = await c.tx`insert into messages ${c.tx(rows.map(({ m, key, due, dedupe }) => ({
     ...delivery(), gymId: c.gymId, memberId: m.id, template: key, lang: m.lang, phone: m.phone, body: compose(wording(key, m.lang), m.lang, facts(m)), aboutDate: due,
-    dedupeKey: taken.has(dedupe) ? null : dedupe, automatic, createdBy: automatic ? "GymDost" : c.actor, createdAt: now(),
+    dedupeKey: taken.has(dedupe) ? null : dedupe, automatic, createdBy: automatic ? "Nafaro" : c.actor, createdAt: now(),
   })))} on conflict do nothing returning id`;
   const waiting = await c.tx`select id from messages where gym_id = ${c.gymId} and member_id = any(${ids}) and status = 'todo' and template = any(${REMINDERS})`;
   return { added: added.length, ids: waiting.map((r) => r.id as string) };

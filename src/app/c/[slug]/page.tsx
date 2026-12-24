@@ -14,7 +14,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!gym)
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-chalk p-6 text-center">
-        <h1 className="text-[26px] font-semibold">This code no longer works</h1>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.028em]">This code no longer works</h1>
         <p className="mt-2 max-w-[34ch] text-ink-2">Scan the code at the gym&apos;s entrance again, or ask at the desk.</p>
       </main>
     );

@@ -63,7 +63,7 @@ function LedgerView() {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {month !== "all" && (
-          <div className="flex items-center rounded-[10px] border border-line-strong bg-paper">
+          <div className="flex items-center rounded-[10px] border border-edge bg-paper">
             <button className="p-2.5 text-ink-2 hover:text-ink" onClick={() => move(-1)} aria-label="Earlier month"><ChevronLeft size={16} /></button>
             <span className="min-w-[130px] text-center text-sm font-medium" aria-live="polite">{monthName(month)}</span>
             <button className="p-2.5 text-ink-2 hover:text-ink disabled:opacity-30" onClick={() => move(1)} disabled={month >= thisMonth} aria-label="Later month"><ChevronRight size={16} /></button>

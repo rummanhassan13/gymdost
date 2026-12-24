@@ -1,5 +1,5 @@
 /**
- * Gives one person GymDost's admin area. There is no default admin, and this never asks for or prints a password.
+ * Gives one person Nafaro's admin area. There is no default admin, and this never asks for or prints a password.
  *
  *   DATABASE_URL=... APP_URL=https://... npm run make-admin -- "0300 1234567" --name "Their Name"
  *   DATABASE_URL=... npm run make-admin -- someone@example.com --remove

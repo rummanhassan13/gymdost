@@ -70,7 +70,7 @@ export function FeeScreen({ code, initial }: { code: string; initial: FeePage })
 
       <section className="rounded-[18px] bg-iron p-5 text-white">
         <p className="text-sm text-white/70">{p.gym}</p>
-        <h1 className="mt-1 text-[19px] font-semibold">{t.hello(p.firstName)}</h1>
+        <h1 className="mt-1 text-[19px] font-extrabold tracking-[-0.028em]">{t.hello(p.firstName)}</h1>
         <div className="mt-5 border-t border-white/15 pt-4">
           {p.due > 0 && p.state !== "paid" ? (
             <>
@@ -88,7 +88,7 @@ export function FeeScreen({ code, initial }: { code: string; initial: FeePage })
       </section>
 
       <section className="mt-4 rounded-[18px] border border-line bg-paper p-5">
-        <h2 className="text-[17px] font-semibold">{t.how}</h2>
+        <h2 className="text-[17px] font-bold">{t.how}</h2>
         {p.raastId ? (
           <>
             <p className="mt-2 text-[15px] text-ink-2">{t.how1(money)}</p>
@@ -119,7 +119,7 @@ export function FeeScreen({ code, initial }: { code: string; initial: FeePage })
 
       {p.sent.length > 0 && (
         <section className="mt-4 rounded-[18px] border border-line bg-paper p-5">
-          <h2 className="text-[17px] font-semibold">{t.sent}</h2>
+          <h2 className="text-[17px] font-bold">{t.sent}</h2>
           <ul className="mt-2 divide-y divide-line">
             {p.sent.map((s) => {
               const { icon: Icon, cls } = STATUS[s.status];
