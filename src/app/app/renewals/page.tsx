@@ -57,7 +57,7 @@ export default function RenewalsPage() {
         <Panel className="mb-4 flex flex-wrap items-center gap-4 px-5 py-4">
           <Clock size={20} className="text-ink-3" />
           <p className="min-w-[200px] flex-1 text-sm">
-            <span className="font-medium">{scheduled} {scheduled === 1 ? "reminder" : "reminders"}</span> will be ready tomorrow at {clock(gym.remindTime)}, {gym.waMode === "click" ? "for staff to send from the gym phone" : `sent from ${gym.waMode === "own" ? "your gym's number" : "the GymDost shared number"}`}.
+            <span className="font-medium">{scheduled} {scheduled === 1 ? "reminder" : "reminders"}</span> will be ready tomorrow at {clock(gym.remindTime)}, {gym.waMode === "click" ? "for staff to send from the gym phone" : `sent from ${gym.waMode === "own" ? "your gym's number" : "the Nafaro shared number"}`}.
           </p>
         </Panel>
       )}
@@ -70,7 +70,7 @@ export default function RenewalsPage() {
             <Panel key={lane.key} className="flex flex-col overflow-hidden">
               <div className={cx("flex items-center justify-between gap-3 border-b px-5 py-4", lane.tone === "bad" ? "border-overdue/20 bg-overdue-soft" : lane.tone === "today" ? "border-marigold/40 bg-marigold-soft" : "border-line")}>
                 <div>
-                  <h2 className="text-[17px] font-semibold">{lane.title} <span className="text-ink-3">{lane.items.length}</span></h2>
+                  <h2 className="text-[17px] font-bold">{lane.title} <span className="text-ink-3">{lane.items.length}</span></h2>
                   <p className="text-xs text-ink-2">{lane.sub} · {pkr(lane.items.reduce((a, m) => a + feeDue(m), 0))}</p>
                 </div>
                 {lane.items.length > 0 && desk && <Button size="sm" variant="wa" disabled={!canWrite} onClick={() => setRemind(lane.items.map((m) => m.id))}><MessageCircle size={15} /> Remind all</Button>}

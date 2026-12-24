@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeakCalculator } from "@/components/Calculators";
 import { ContactForm } from "@/components/ContactForm";
-import appleIcon from "@/components/landing/img/apple-icon.png";
 import dashboardPhone from "@/components/landing/img/dashboard-phone.webp";
 import dashboard from "@/components/landing/img/dashboard.webp";
 import gym from "@/components/landing/img/gym.webp";
@@ -12,7 +11,7 @@ import owner from "@/components/landing/img/owner.webp";
 import receptionist from "@/components/landing/img/receptionist.webp";
 import share from "@/components/landing/img/share.jpg";
 import { Intro } from "@/components/landing/Intro";
-import { Arms } from "@/components/landing/NafaroLogo";
+import { Arms } from "@/components/Logo";
 import { DoorPiece, FeesPiece, MembersPiece, ReceiptPiece, StaffPiece } from "@/components/landing/visuals";
 import { Section, SitePage } from "@/components/marketing";
 import { pkr } from "@/lib/format";
@@ -26,8 +25,6 @@ export const metadata: Metadata = {
   metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
   title: TITLE,
   description: DESCRIPTION,
-  applicationName: "Nafaro",
-  icons: { apple: appleIcon.src },
   openGraph: { type: "website", siteName: "Nafaro", title: TITLE, description: DESCRIPTION, url: "/", images: [{ url: share.src, width: share.width, height: share.height, alt: "Nafaro. Your whole gym, one dashboard." }] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [share.src] },
 };

@@ -9,7 +9,7 @@ import { dropStale, putReminders } from "../services/messages";
 /** Gyms whose plan has ended keep their data but nothing is prepared for them. Same rule as gymAccess in http.ts. */
 export const openGyms = (tx: Tx) => tx`gyms g left join subscriptions b on b.gym_id = g.id where not g.suspended and coalesce(b.status, '') not in ('suspended','cancelled')`;
 
-const system = (tx: Tx, gymId: string, today: string): Actor => ({ tx, gymId, today, actor: "GymDost", userId: null, role: "system" });
+const system = (tx: Tx, gymId: string, today: string): Actor => ({ tx, gymId, today, actor: "Nafaro", userId: null, role: "system" });
 
 /** Runs work for several gyms side by side. One gym's failure is written down and doesn't stop the others. */
 export async function eachGym<T>(gyms: T[], fn: (g: T) => Promise<void>, name: (g: T) => string) {

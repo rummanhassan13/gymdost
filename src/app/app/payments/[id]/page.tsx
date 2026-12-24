@@ -25,7 +25,7 @@ export default function ReceiptPage() {
       </div>
       <div id="receipt" className="mx-auto max-w-[460px] rounded-[var(--radius-card)] border border-line bg-paper p-6 text-sm">
         <div className="text-center">
-          <h1 className="text-xl font-semibold">{gym.name}</h1>
+          <h1 className="text-xl font-extrabold tracking-[-0.028em]">{gym.name}</h1>
           <p className="text-ink-3">{[gym.area, gym.city].filter(Boolean).join(", ")}</p>
           {gym.phone && <p className="text-ink-3">{displayPhone(gym.phone)}</p>}
         </div>

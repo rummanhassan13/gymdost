@@ -214,7 +214,7 @@ describe("paying by transfer", () => {
     await at("2027-02-25"); await tick();
     expect((await sub(g)).status).toBe("active");
   });
-  it("shows a clear placeholder while GymDost's account isn't set up", async () => {
+  it("shows a clear placeholder while Nafaro's account isn't set up", async () => {
     expect((await g.owner.ok("GET", "/api/billing")).payTo.configured).toBe(false);
   });
 });
@@ -248,7 +248,7 @@ describe("the online provider (test money)", () => {
     const all = await Promise.all([1, 2, 3, 4].map(() => sendWebhook(pay(inv), T).then((r) => r.json())));
     expect(all.filter((r) => r.outcome === "paid")).toHaveLength(1);
     expect(all.filter((r) => r.duplicate)).toHaveLength(3);
-    const lines = await sql()`select 1 from gymdost.audit where gym_id = ${g.gymId} and action = 'GymDost invoice paid'`;
+    const lines = await sql()`select 1 from gymdost.audit where gym_id = ${g.gymId} and action = 'Nafaro invoice paid'`;
     expect(lines).toHaveLength(1);
     // a second real payment for the same invoice is kept for a refund, not swallowed
     const again = JSON.stringify({ ...JSON.parse(pay(inv)), eventId: "evt_second" });

@@ -137,7 +137,7 @@ describe("every screen, on the real app", () => {
   it("works for each role, and the menu has only what they can use", async () => {
     await tour("a manager", staff.manager, MANAGER); await tour("a receptionist", staff.receptionist, DAILY); await tour("a trainer", staff.trainer, TRAINER);
   });
-  it("lets GymDost support look and nothing else", () => tour("support", admin, OWNER.filter((p) => p !== "/app/import"), { stopped: true }));
+  it("lets Nafaro support look and nothing else", () => tour("support", admin, OWNER.filter((p) => p !== "/app/import"), { stopped: true }));
   it("shows a receipt and an invoice", async () => {
     nav.id = paymentId; let s = await visit(staff.receptionist, `/app/payments/${paymentId}`, Receipt);
     expect(s).toMatchObject({ failed: [], errors: [] }); expect(s.said).toMatch(/Pays Today/); expect(s.said).toMatch(/5,000/); expect(s.said).not.toMatch(BROKEN);
@@ -147,7 +147,7 @@ describe("every screen, on the real app", () => {
   it("sends only the owner to Billing when an invoice is late", async () => {
     await sql()`update gymdost.subscriptions set status = 'past_due' where gym_id = ${busy.gymId}`;
     expect((await visit(busy.owner, "/app/account", Account)).notice).toMatch(/Pay it under Billing/);
-    expect((await visit(staff.receptionist, "/app/account", Account)).notice).toBe("This gym's GymDost invoice is overdue. The owner can pay it under Billing.");
+    expect((await visit(staff.receptionist, "/app/account", Account)).notice).toBe("This gym's Nafaro invoice is overdue. The owner can pay it under Billing.");
   });
   it("shows everything and changes nothing once the plan has stopped", async () => {
     await sql()`update gymdost.subscriptions set status = 'suspended' where gym_id = ${busy.gymId}`;

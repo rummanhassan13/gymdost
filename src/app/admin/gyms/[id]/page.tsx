@@ -116,7 +116,7 @@ export default function AdminGym() {
         </ReasonForm>
       </Modal>
       <Modal open={!!link} onClose={() => setLink(null)} title="Password link" width={460}>
-        {link && <div className="space-y-4"><p className="text-sm text-ink-2">Works once, for 1 hour. It isn&apos;t shown again.</p><CopyLink url={link.url} phone={link.phone} message={`Assalam o Alaikum ${link.name}, open this link within an hour to set a new GymDost password:`} /></div>}
+        {link && <div className="space-y-4"><p className="text-sm text-ink-2">Works once, for 1 hour. It isn&apos;t shown again.</p><CopyLink url={link.url} phone={link.phone} message={`Assalam o Alaikum ${link.name}, open this link within an hour to set a new Nafaro password:`} /></div>}
       </Modal>
     </>
   );

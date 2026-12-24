@@ -14,7 +14,7 @@ export const POST = userRoute(async (r) => {
   if (u.totpEnabled) throw new AppError("already_on", "2-step login is already on.");
   const secret = newTotpSecret();
   await withSystem((tx) => tx`update users set totp_secret = ${encrypt(secret, "totp")}, totp_last_step = 0 where id = ${u.id}`);
-  return { secret, uri: `otpauth://totp/GymDost:${encodeURIComponent(u.email ?? u.phone)}?secret=${secret}&issuer=GymDost` };
+  return { secret, uri: `otpauth://totp/Nafaro:${encodeURIComponent(u.email ?? u.phone)}?secret=${secret}&issuer=Nafaro` };
 });
 /** Step 2: the first code turns it on and returns one-time recovery codes. */
 export const PATCH = userRoute(async (r) => {

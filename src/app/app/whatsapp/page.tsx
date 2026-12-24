@@ -165,7 +165,7 @@ function Schedule() {
   const quiet = !gym.autoReminders;
   return (
     <Panel>
-      <PanelHead title="Schedule" sub={editable ? "When GymDost puts reminders on the list." : "Only the owner can change the schedule."} />
+      <PanelHead title="Schedule" sub={editable ? "When Nafaro puts reminders on the list." : "Only the owner can change the schedule."} />
       <div className="grid gap-4 p-5 sm:grid-cols-2">
         {tick("Prepare reminders every day", gym.autoReminders, (v) => ({ autoReminders: v }))}
         {pick("First reminder", gym.remindDaysBefore, [0, 1, 2, 3, 5, 7], (n) => (n ? `${dayWord(n)} before` : "None"), (n) => ({ remindDaysBefore: n }), quiet)}
@@ -184,9 +184,9 @@ function Schedule() {
 
 function HowItWorks() {
   const steps = [
-    ["GymDost writes the message", "Reminders are ready each day at the time you choose. A receipt is ready as soon as you record a payment."],
+    ["Nafaro writes the message", "Reminders are ready each day at the time you choose. A receipt is ready as soon as you record a payment."],
     ["You tap Open WhatsApp", "WhatsApp opens on this phone or computer with the member's chat and the text ready. Use the device where the gym's WhatsApp is signed in."],
-    ["You press send there", "It goes from your gym's own number, with no message fee. GymDost can't see whether you pressed send, so the history says \"Opened\"."],
+    ["You press send there", "It goes from your gym's own number, with no message fee. Nafaro can't see whether you pressed send, so the history says \"Opened\"."],
   ];
   return (
     <Panel>
@@ -196,7 +196,7 @@ function HowItWorks() {
           <li key={title} className="flex gap-3 text-sm"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-iron text-xs font-semibold text-white">{i + 1}</span><span><span className="font-medium">{title}</span><span className="block text-ink-2">{body}</span></span></li>
         ))}
       </ol>
-      <p className="border-t border-line px-5 py-3 text-xs text-ink-3">Sending from GymDost by itself comes later.</p>
+      <p className="border-t border-line px-5 py-3 text-xs text-ink-3">Sending from Nafaro by itself comes later.</p>
     </Panel>
   );
 }

@@ -39,7 +39,7 @@ export async function addDevice(c: GymCtx, b: { serial: string; name: string }) 
     const [other] = await tx`select id, gym_id, paired_at, active, name from devices where upper(serial) = ${serial} for update`;
     if (other?.gymId === c.gymId) throw new AppError("duplicate", `This machine is already on your list as ${other.name}.`, 409);
     // A serial somebody only typed in proves nothing. Whoever really connects the machine keeps it.
-    if (other && other.pairedAt) throw new AppError("taken", "This machine is connected to another gym's account. If you bought it used, ask them to remove it, or contact GymDost.", 409);
+    if (other && other.pairedAt) throw new AppError("taken", "This machine is connected to another gym's account. If you bought it used, ask them to remove it, or contact Nafaro.", 409);
     if (other) await tx`delete from devices where id = ${other.id}`;
     const [d] = await tx`insert into devices (gym_id, name, serial, created_at) values (${c.gymId}, ${b.name || "Door"}, ${serial}, app_now()) returning id`;
     return d.id as string;

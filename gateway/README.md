@@ -1,4 +1,4 @@
-# GymDost door gateway
+# Nafaro door gateway
 
 A small Cloudflare Worker with two jobs:
 

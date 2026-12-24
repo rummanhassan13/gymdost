@@ -30,7 +30,7 @@ const userOf = async (phone: string) => (await sql()`select * from gymdost.users
 /** Runs `fn` with email switched on and returns what would have been sent. */
 async function mailsOf(fn: () => Promise<unknown>) {
   const sent: { to: string[]; text: string }[] = [];
-  vi.stubEnv("RESEND_API_KEY", "test"); vi.stubEnv("EMAIL_FROM", "GymDost <a@example.com>");
+  vi.stubEnv("RESEND_API_KEY", "test"); vi.stubEnv("EMAIL_FROM", "Nafaro <a@example.com>");
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     if (!String(url).startsWith("https://api.resend.com")) return real(url, init);
@@ -82,7 +82,7 @@ describe("taking over somebody's account", () => {
     expect((await openLink(kept2.url, "attacker 12345")).status).toBe(410);
   });
 
-  it("nobody becomes a GymDost admin by inviting, or signing up as, the person who is about to be one", async () => {
+  it("nobody becomes a Nafaro admin by inviting, or signing up as, the person who is about to be one", async () => {
     const evil = await newGym("Evil Admin Gym");
     // 1. The admin was made and hasn't opened their link yet.
     const first = newPhone();

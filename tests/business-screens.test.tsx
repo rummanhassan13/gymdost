@@ -46,7 +46,7 @@ function show(ui: React.ReactNode, m = me()) {
   return render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><SessionProvider initial={m}>{ui}</SessionProvider></SWRConfig>);
 }
 const inv = (over: Partial<Invoice> = {}): Invoice => ({ id: "i1", number: "GD-2027-000001", plan: "standard", periodStart: "2027-01-10", periodEnd: "2027-02-10", activeMembers: 120, amount: 3000, status: "open", issuedAt: "2027-01-10T05:00:00Z", dueDate: "2027-01-17", method: null, ref: null, submittedAt: null, sentBackReason: "", paidAt: null, note: "", testMoney: false, ...over });
-const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", nextPlan: null, status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, activeMembers: 120, estimate: { plan: "standard", amount: 3000, moved: false, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "GymDost Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
+const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", nextPlan: null, status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, activeMembers: 120, estimate: { plan: "standard", amount: 3000, moved: false, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
 
 describe("Billing", () => {
   beforeEach(() => { routes = { "GET /api/billing": bill() }; });

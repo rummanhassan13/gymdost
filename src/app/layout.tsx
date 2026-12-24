@@ -8,9 +8,10 @@ import "@fontsource/noto-nastaliq-urdu/arabic-600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GymDost — fees collected, members checked in",
+  title: "Nafaro",
+  applicationName: "Nafaro",
   description:
-    "Fee reminders in Urdu ready to send on WhatsApp, payment screenshots read for you, and a fingerprint door that knows who has paid. Built for gyms in Pakistan.",
+    "Gym management software: members, staff, fees and the door in one dashboard.",
 };
 
 export const viewport: Viewport = {

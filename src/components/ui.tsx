@@ -25,7 +25,7 @@ export function Button({
         size === "sm" && "h-8 px-3 text-[13px]",
         size === "md" && "h-10 px-4 text-sm",
         size === "lg" && "h-12 px-5 text-[15px]",
-        variant === "primary" && "bg-marigold text-iron hover:bg-[#e09d00]",
+        variant === "primary" && "bg-marigold text-iron hover:bg-[#dda000]",
         variant === "dark" && "bg-iron text-white hover:bg-iron-2",
         variant === "outline" && "border border-line-strong bg-paper text-ink hover:bg-chalk",
         variant === "ghost" && "text-ink-2 hover:bg-chalk hover:text-ink",
@@ -105,7 +105,7 @@ export function PanelHead({ title, sub, action }: { title: ReactNode; sub?: Reac
   return (
     <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
       <div>
-        <h2 className="text-[17px] font-semibold">{title}</h2>
+        <h2 className="text-[17px] font-bold">{title}</h2>
         {sub && <p className="mt-0.5 text-sm text-ink-3">{sub}</p>}
       </div>
       {action}
@@ -117,7 +117,7 @@ export function PageHead({ title, sub, action }: { title: string; sub?: ReactNod
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[28px] font-semibold leading-tight md:text-[32px]">{title}</h1>
+        <h1 className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.028em] md:text-[32px]">{title}</h1>
         {sub && <p className="mt-1 max-w-[70ch] text-[15px] text-ink-2">{sub}</p>}
       </div>
       {action && <div className="flex flex-wrap gap-2">{action}</div>}
@@ -198,7 +198,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export const inputCls =
-  "h-10 w-full rounded-[10px] border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-ink-3 focus:border-iron focus:outline-none";
+  "h-10 w-full rounded-[10px] border border-edge bg-paper px-3 text-sm text-ink placeholder:text-ink-3 focus:border-iron focus:outline-none";
 
 export function Toaster() {
   const toasts = useToasts((s) => s.items);

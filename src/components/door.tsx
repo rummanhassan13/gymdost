@@ -13,7 +13,7 @@ import { Button, cx, Empty, Field, inputCls, Modal, Panel, PanelHead, Pill } fro
 const doDevice = (id: string, action: string, title: string, body?: string) => act(() => api.post(`/api/devices/${id}/action`, { action }), { title, body });
 
 function Address({ d }: { d: DoorDevice }) {
-  if (!d.address) return <p className="text-sm text-overdue">The door address isn&apos;t set up on this server yet (DOOR_URL). Ask GymDost support.</p>;
+  if (!d.address) return <p className="text-sm text-overdue">The door address isn&apos;t set up on this server yet (DOOR_URL). Ask Nafaro support.</p>;
   const u = new URL(d.address);
   return (
     <div className="space-y-3 text-sm">
@@ -44,7 +44,7 @@ export function AddDevice({ open, onClose }: { open: boolean; onClose: (id?: str
           <input className={inputCls} value={serial} onChange={(e) => setSerial(e.target.value)} autoCapitalize="characters" autoComplete="off" />
         </Field>
         <Field label="Name" hint="For example: Main door, or Ladies' entrance."><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Door" maxLength={40} /></Field>
-        <p className="text-sm text-ink-2">Works with ZKTeco machines that have a Cloud Server (ADMS) setting. A member&apos;s number in GymDost must be the same as their user ID on the machine.</p>
+        <p className="text-sm text-ink-2">Works with ZKTeco machines that have a Cloud Server (ADMS) setting. A member&apos;s number in Nafaro must be the same as their user ID on the machine.</p>
         <div className="flex justify-end gap-2"><Button type="button" onClick={() => onClose()}>Cancel</Button><Button variant="dark" type="submit" disabled={busy || serial.trim().length < 4}>Add machine</Button></div>
       </form>
     </Modal>
@@ -105,7 +105,7 @@ export function DeviceSettings({ d, onClose }: { d: DoorDevice; onClose: () => v
         </section>
         {sure && (
           <div className="rounded-[12px] bg-overdue-soft p-4 text-sm">
-            <p>{sure === "remove" ? "GymDost stops talking to this machine. Members stay on it as they are now, so clear the machine itself if you sell it. Past check-ins are kept." : "The old address stops working at once. You have to type the new one on the machine."}</p>
+            <p>{sure === "remove" ? "Nafaro stops talking to this machine. Members stay on it as they are now, so clear the machine itself if you sell it. Past check-ins are kept." : "The old address stops working at once. You have to type the new one on the machine."}</p>
             <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => setSure(null)}>Cancel</Button>
               <Button size="sm" variant="danger" onClick={async () => { await doDevice(d.id, sure, sure === "remove" ? "Machine removed" : "New key made"); if (sure === "remove") onClose(); setSure(null); }}>{sure === "remove" ? "Yes, remove it" : "Yes, make a new key"}</Button></div>
           </div>

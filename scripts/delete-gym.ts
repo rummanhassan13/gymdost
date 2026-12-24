@@ -4,7 +4,7 @@
  *   DATABASE_URL=... npm run delete-gym -- <slug>                     shows what would go
  *   DATABASE_URL=... npm run delete-gym -- <slug> --confirm <slug>    deletes it
  *
- * Prints GymDost's own invoices for this gym first, because the accounts need them. Receipt pictures live in
+ * Prints Nafaro's own invoices for this gym first, because the accounts need them. Receipt pictures live in
  * file storage under a folder named after the gym's id: delete that folder too, as the last line says.
  */
 import postgres from "postgres";
@@ -47,7 +47,7 @@ if (process.argv[1]?.endsWith("delete-gym.ts")) {
   const url = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
   if (!args[0] || !url) { console.error("Usage: DATABASE_URL=... npm run delete-gym -- <slug> [--confirm <slug>]"); process.exit(1); }
   deleteGym(url, args[0], confirm).then((r) => {
-    console.log("GymDost's invoices for this gym. Keep these for the accounts:\n" + JSON.stringify(r.invoices, null, 2));
+    console.log("Nafaro's invoices for this gym. Keep these for the accounts:\n" + JSON.stringify(r.invoices, null, 2));
     console.log(r.deleted
       ? `Deleted ${r.name}: ${r.members} members, ${r.payments} payments, ${r.accounts} accounts.${r.files ? ` Now delete the folder "${r.id}/" (${r.files} pictures) from file storage.` : ""}`
       : `${r.name} has ${r.members} members, ${r.payments} payments and ${r.files} pictures. Nothing was deleted. To delete it, add: --confirm ${args[0]}`);

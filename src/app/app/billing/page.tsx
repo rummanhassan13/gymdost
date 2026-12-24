@@ -25,7 +25,7 @@ function PayModal({ invoice, view, onClose }: { invoice: Invoice | null; view: B
   return (
     <Modal open onClose={onClose} title={`Pay ${pkr(invoice.amount)}`} width={480}>
       <div className="space-y-5">
-        {!p.configured && <p role="alert" className="rounded-[10px] bg-due-soft px-3 py-2.5 text-sm text-due">GymDost&apos;s account details aren&apos;t set up yet. Don&apos;t send money until you see them here. Contact us and we&apos;ll sort it out.</p>}
+        {!p.configured && <p role="alert" className="rounded-[10px] bg-due-soft px-3 py-2.5 text-sm text-due">Nafaro&apos;s account details aren&apos;t set up yet. Don&apos;t send money until you see them here. Contact us and we&apos;ll sort it out.</p>}
         <div>
           <p className="text-sm font-medium">1. Send {pkr(invoice.amount)} from your bank or wallet app</p>
           <dl className="mt-2 divide-y divide-line rounded-[12px] border border-line text-sm">
@@ -63,7 +63,7 @@ function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => vo
   const [busy, setBusy] = useState(false);
   const last = view.periodEnd ? fmtLongDate(addDays(view.periodEnd, -1)) : `the end of your free trial, ${fmtLongDate(view.trialEndsAt)}`;
   return (
-    <Modal open={open} onClose={onClose} title="Cancel GymDost" width={460}>
+    <Modal open={open} onClose={onClose} title="Cancel Nafaro" width={460}>
       <form className="space-y-4" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -72,10 +72,10 @@ function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => vo
         if (ok) onClose();
       }}>
         <p className="text-sm text-ink-2">Everything keeps working until {last}. After that you can still see and export your records, and you can come back any time.</p>
-        <p className="text-sm text-ink-2">If GymDost controls your fingerprint door, members who are paid up on that day stay let in. Change the machine&apos;s cloud settings when you want it to work on its own.</p>
+        <p className="text-sm text-ink-2">If Nafaro controls your fingerprint door, members who are paid up on that day stay let in. Change the machine&apos;s cloud settings when you want it to work on its own.</p>
         <Field label="Why are you leaving? (optional)"><textarea className={`${inputCls} h-20 py-2`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
         <div className="flex justify-end gap-2">
-          <Button type="button" onClick={onClose}>Keep GymDost</Button>
+          <Button type="button" onClick={onClose}>Keep Nafaro</Button>
           <Button variant="danger" type="submit" disabled={busy}>Cancel my plan</Button>
         </div>
       </form>
@@ -85,7 +85,7 @@ function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => vo
 
 function headline(v: BillingView, today: string): { title: string; body: string } {
   const open = v.invoices.filter((i) => i.status === "open");
-  if (v.pausedReason) return { title: "GymDost has paused this gym", body: `Reason: ${v.pausedReason}. You can still see and export everything. Contact us to sort it out.` };
+  if (v.pausedReason) return { title: "Nafaro has paused this gym", body: `Reason: ${v.pausedReason}. You can still see and export everything. Contact us to sort it out.` };
   if (v.status === "cancelled") return { title: "Your plan has ended", body: "Your records are kept. You can see and export them, or start again." };
   if (v.status === "suspended") return open.length
     ? { title: "Your plan has stopped", body: "Pay the invoice below and everything works again as soon as we've checked it. Until then you can see and export everything, and your door keeps letting in members who were paid up." }
@@ -117,15 +117,15 @@ export default function BillingPage() {
 
   return (
     <>
-      <PageHead title="Billing" sub="What you pay GymDost. Your members' fees go straight to you and never pass through us." />
+      <PageHead title="Billing" sub="What you pay Nafaro. Your members' fees go straight to you and never pass through us." />
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Panel className="p-5">
           <div className="flex flex-wrap items-center gap-2"><Pill tone={subTone[v.status]}>{SUB_LABEL[v.status]}</Pill>{v.nextPlan && <Pill>{PLAN_LABEL[v.nextPlan]} from the next invoice</Pill>}</div>
-          <h2 className="mt-3 text-[22px] font-semibold leading-tight">{h.title}</h2>
+          <h2 className="mt-3 text-[22px] font-bold leading-tight">{h.title}</h2>
           <p className="mt-1 text-[15px] text-ink-2">{h.body}</p>
           {owner && !v.pausedReason && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {(v.status === "cancelled" || v.cancelAtPeriodEnd) && <Button variant="primary" disabled={busy} onClick={restart}>{v.status === "cancelled" ? "Start again" : "Keep GymDost"}</Button>}
+              {(v.status === "cancelled" || v.cancelAtPeriodEnd) && <Button variant="primary" disabled={busy} onClick={restart}>{v.status === "cancelled" ? "Start again" : "Keep Nafaro"}</Button>}
               {v.status !== "cancelled" && !v.cancelAtPeriodEnd && <Button variant="ghost" disabled={busy} onClick={() => setCancel(true)}>Cancel my plan</Button>}
             </div>
           )}

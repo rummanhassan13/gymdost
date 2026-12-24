@@ -15,7 +15,7 @@ export default function LoginPage() {
   const [mfa, setMfa] = useState(false);
   if (mfa)
     return (
-      <AuthForm key="mfa" title="Enter your code" sub="Open your authenticator app and type the 6-digit code for this account." button="Continue"
+      <AuthForm key="mfa" title="Enter your code" sub="Open your authenticator app and type the 6-digit code for Nafaro." button="Continue"
         onSubmit={async (f) => go((await api.post<{ admin: boolean }>("/api/auth/totp", { code: String(f.get("code")) })).admin)}
         foot="Lost your phone? Use one of your recovery codes.">
         <Field label="Code"><input name="code" className={inputCls} autoFocus autoComplete="one-time-code" inputMode="text" required /></Field>

@@ -64,7 +64,7 @@ export async function requestReset(identifier: string) {
     if (!u?.email || u.disabled) return null;
     return { to: u.email as string, name: u.name as string, url: await issueLink(tx, { userId: u.id, kind: "reset", hours: 1 }) };
   });
-  if (mail) await sendEmail({ to: mail.to, subject: "Set a new GymDost password", text: `Hi ${mail.name},\n\nOpen this link within an hour to set a new password:\n${mail.url}\n\nIf you didn't ask for this, ignore this email.` });
+  if (mail) await sendEmail({ to: mail.to, subject: "Set a new Nafaro password", text: `Hi ${mail.name},\n\nOpen this link within an hour to set a new password:\n${mail.url}\n\nIf you didn't ask for this, ignore this email.` });
 }
 
 /** What a reset or invitation link is for. An invitation shows the name the gym typed, not the one on the account, and never sets an admin's first password. */

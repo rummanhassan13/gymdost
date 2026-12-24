@@ -213,7 +213,7 @@ async function eveningAgrees(h: House, locked: boolean) {
   const list = await owner.ok<Member[]>(GET, "/api/members"), first = Math.min(...book.people.flatMap((p) => p.visits), ...book.turned);
   expect(dash.members.quiet, say("coming less often")).toBe(gap(today, localDay(first)) >= 30 ? list.filter((m) => comingLess(m, today)).length : null);
   expect(dash.nudge.total, say("needs a nudge")).toBe(n("due_today", "overdue"));
-  expect(bill.activeMembers, say("members GymDost bills for")).toBe(n("active", "due_soon", "due_today", "overdue"));
+  expect(bill.activeMembers, say("members Nafaro bills for")).toBe(n("active", "due_soon", "due_today", "overdue"));
 
   /* door */
   const inToday = book.people.flatMap((p) => p.visits.filter((v) => localDay(v) === today)).length, stopped = book.turned.filter((v) => localDay(v) === today).length;
@@ -417,7 +417,7 @@ const other: Story = {
     for (const [m, path, body] of [[POST, "/api/payments", { memberId: p.id, amount: 1, method: "cash" }], [POST, "/api/checkins", { memberId: p.id }], [POST, "/api/messages/next", {}], [PATCH, `/api/members/${p.id}`, { notes: "x" }], [PATCH, "/api/gym", { graceDays: 9 }]] as const)
       expect((await B.owner.call(m, path, body)).status, path).toBe(402);
     expect((await new Client().call(POST, `/api/pay/${payCode(p.id)}`, form(picture("jc-2.jpg")))).error?.code).toBe("closed");
-    // GymDost's own people can still look, and nothing else.
+    // Nafaro's own people can still look, and nothing else.
     await admin.ok(POST, `/api/admin/gyms/${B.g.gymId}/visit`, { reason: "Owner asked for help" });
     for (const path of ["/api/me", "/api/dashboard", "/api/members", "/api/payments", "/api/inbox", "/api/approvals", "/api/messages", "/api/devices", "/api/checkins", "/api/billing", "/api/staff", "/api/plans", "/api/audit", "/api/checkins/qr"]) expect((await admin.get(path)).status, `support ${path}`).toBe(200);
     expect((await admin.post("/api/checkins", { memberId: p.id })).status).toBe(403);
@@ -426,7 +426,7 @@ const other: Story = {
   [PAYS]: async () => {
     const [i] = (await B.owner.ok(GET, "/api/billing")).invoices;
     await B.owner.ok(POST, `/api/billing/invoices/${i.id}/submit`, { ref: "RAAST-55120", method: "raast" });
-    expect((await B.owner.ok(GET, "/api/me")).locked).toBeTruthy(); // not before GymDost has seen the money
+    expect((await B.owner.ok(GET, "/api/me")).locked).toBeTruthy(); // not before Nafaro has seen the money
   },
   [OPENS]: async () => {
     const { invoices } = await admin.ok(GET, "/api/admin/invoices"); expect(invoices).toHaveLength(1);
@@ -545,7 +545,7 @@ describe("seven weeks in two gyms", () => {
       const log = await csv(h, "audit"), texts = log.map((r) => r.Details).join("\n");
       expect(log.filter((r) => r.What === "Reversed a payment")).toHaveLength(h === A ? 1 : 0);
       expect(texts.includes("Rida Desk") || log.some((r) => r.Who === "Rida Desk")).toBe(h === A);
-      expect(log.some((r) => r.What === "GymDost plan stopped")).toBe(h === B);
+      expect(log.some((r) => r.What === "Nafaro plan stopped")).toBe(h === B);
       expect(log.some((r) => r.What === "Started a support visit")).toBe(h === B);
     }
     const o = await admin.ok(GET, "/api/admin/overview");

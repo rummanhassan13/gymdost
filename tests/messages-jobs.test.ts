@@ -33,7 +33,7 @@ describe("reminders job", () => {
     expect(await messagesOf(g)).toHaveLength(4);
     const part = (await messagesOf(g)).find((m) => m.name === "Part paid");
     expect(part.body).toContain("PKR 3,000");
-    expect(part).toMatchObject({ channel: "click", automatic: true, about: D, created_by: "GymDost" });
+    expect(part).toMatchObject({ channel: "click", automatic: true, about: D, created_by: "Nafaro" });
     const [line] = await sql()`select detail from gymdost.audit where gym_id = ${g.gymId} and action = 'Prepared WhatsApp reminders'`;
     expect(line.detail).toBe("4 to send");
   });

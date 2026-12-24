@@ -50,7 +50,7 @@ function GymPanel() {
           <Field label="Owner's mobile"><input className={inputCls} inputMode="tel" value={f.ownerPhone ?? ""} onChange={(e) => set({ ownerPhone: e.target.value })} placeholder="0300 1234567" /></Field>
           <Field label="Area"><input className={inputCls} value={f.area} maxLength={80} onChange={(e) => set({ area: e.target.value })} /></Field>
           <Field label="City"><input className={inputCls} value={f.city} maxLength={60} onChange={(e) => set({ city: e.target.value })} /></Field>
-          <Field label="Raast ID or account for fees" hint="Members pay here directly. GymDost never holds your money."><input className={inputCls} value={f.raastId} maxLength={60} onChange={(e) => set({ raastId: e.target.value })} /></Field>
+          <Field label="Raast ID or account for fees" hint="Members pay here directly. Nafaro never holds your money."><input className={inputCls} value={f.raastId} maxLength={60} onChange={(e) => set({ raastId: e.target.value })} /></Field>
           <Field label="Account title" hint="The name members see before they send money."><input className={inputCls} value={f.accountTitle} maxLength={80} onChange={(e) => set({ accountTitle: e.target.value })} /></Field>
           <Field label="Grace days" hint="How long the door stays open after a fee is due. 0 to 30.">
             <input type="number" min={0} max={30} className={inputCls} value={f.graceDays} onChange={(e) => set({ graceDays: Math.max(0, Math.min(30, Math.trunc(Number(e.target.value)) || 0)) })} />
@@ -58,7 +58,7 @@ function GymPanel() {
           <label className="col-span-full flex flex-wrap items-center gap-3 text-sm">
             <input type="checkbox" className="size-4 accent-[#18252b]" checked={f.dailySummary} onChange={(e) => set({ dailySummary: e.target.checked })} />
             Make an evening summary of the day at
-            <input type="time" aria-label="Summary time" className="h-8 rounded-md border border-line-strong px-2" value={f.dailySummaryTime} required onChange={(e) => set({ dailySummaryTime: e.target.value })} />
+            <input type="time" aria-label="Summary time" className="h-8 rounded-md border border-edge px-2" value={f.dailySummaryTime} required onChange={(e) => set({ dailySummaryTime: e.target.value })} />
           </label>
           {write && (
             <div className="col-span-full flex items-center justify-end gap-2">
@@ -142,7 +142,7 @@ function LinkModal({ link, onClose }: { link: MadeLink | null; onClose: () => vo
     <Modal open onClose={onClose} title={invite ? `Invitation for ${link.name}` : `New password link for ${link.name}`} width={460}>
       <div className="space-y-4">
         <p className="text-sm text-ink-2">{invite ? `Send this link to ${link.name}. They choose a password and they're in. It works once, for 3 days.` : `Send this link to ${link.name} only. Whoever opens it can set the password. It works once, for 24 hours.`} We don&apos;t send it for you.</p>
-        <CopyLink url={link.url} phone={link.phone} message={invite ? `Assalam o Alaikum ${link.name}, you're invited to ${gym.name} on GymDost. Open this link to choose your password:` : `Assalam o Alaikum ${link.name}, open this link to set a new GymDost password for ${gym.name}:`} />
+        <CopyLink url={link.url} phone={link.phone} message={invite ? `Assalam o Alaikum ${link.name}, you're invited to ${gym.name} on Nafaro. Open this link to choose your password:` : `Assalam o Alaikum ${link.name}, open this link to set a new Nafaro password for ${gym.name}:`} />
         <div className="flex justify-end"><Button onClick={onClose}>Done</Button></div>
       </div>
     </Modal>
@@ -246,8 +246,8 @@ function VisitsPanel() {
   const live = (v: SupportVisit) => !v.endedAt && new Date(v.expiresAt) > new Date();
   return (
     <Panel className="mt-4">
-      <PanelHead title="Visits by GymDost support" sub="Our team can look inside your gym to help you, for an hour at a time, with a reason. They can't change anything." />
-      {!visits ? <Loading /> : visits.length === 0 ? <p className="px-5 py-4 text-sm text-ink-3">Nobody from GymDost has looked inside your gym.</p> : (
+      <PanelHead title="Visits by Nafaro support" sub="Our team can look inside your gym to help you, for an hour at a time, with a reason. They can't change anything." />
+      {!visits ? <Loading /> : visits.length === 0 ? <p className="px-5 py-4 text-sm text-ink-3">Nobody from Nafaro has looked inside your gym.</p> : (
         <ul className="divide-y divide-line text-sm">
           {visits.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
@@ -269,7 +269,7 @@ function DataPanel() {
       <div className="grid gap-6 p-5 md:grid-cols-[1fr_auto]">
         <ul className="space-y-2 text-sm text-ink-2">
           <li>Your gym&apos;s records are kept separate from every other gym inside the database, not only in the app.</li>
-          <li>Fingerprints stay on your machine. GymDost only receives a member number and the time of each scan.</li>
+          <li>Fingerprints stay on your machine. Nafaro only receives a member number and the time of each scan.</li>
           <li>You own your data. Download it any time, or ask us to delete it.</li>
         </ul>
         {mayExport && <div className="grid grid-cols-2 gap-2 md:grid-cols-1">

@@ -1,4 +1,4 @@
-import { LETTER_O, LETTERS } from "./glyphs";
+import { LETTER_O, LETTERS } from "../logo-shapes";
 import { introLogo, playIntro } from "./intro";
 
 /**

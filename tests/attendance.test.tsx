@@ -42,7 +42,7 @@ describe("the door page", () => {
   it("shows today's people, what happened to those turned away, and lets the owner act", async () => {
     page(me("owner")); const user = userEvent.setup();
     await screen.findByText("Late Person");
-    expect(screen.getByText("Number 77 isn't in GymDost")).toBeTruthy();
+    expect(screen.getByText("Number 77 isn't in Nafaro")).toBeTruthy();
     expect(screen.getByText(/door may have opened/)).toBeTruthy();
     expect(screen.getByText("6 PM")).toBeTruthy(); expect(screen.getByText("6:20 PM")).toBeTruthy(); // the gym's time, not the computer's
     expect(screen.queryByText(/Simulate|Try the door/i)).toBeNull();

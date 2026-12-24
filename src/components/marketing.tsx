@@ -1,14 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { COMPANY } from "@/lib/company";
-import { Arms, NafaroLogo } from "./landing/NafaroLogo";
-
-/* The website, in the Nafaro brand. The app behind the sign-in has its own name and logo in Logo.tsx until it is renamed. */
+import { Arms, Logo } from "./Logo";
 
 /** Every page of the website: header, the page, footer. `before` comes first, for the opening animation. */
 export function SitePage({ before, children }: { before?: ReactNode; children: ReactNode }) {
   return (
-    <div className="nafaro">
+    <div>
       {before}
       <SiteHeader />
       <main>{children}</main>
@@ -35,7 +33,7 @@ function SiteHeader() {
     <header className="sticky top-0 z-30 bg-iron text-white">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:gap-6">
         <Link href="/" aria-label="Nafaro home">
-          <NafaroLogo onDark home width={118} />
+          <Logo onDark home width={118} />
         </Link>
         <nav className="ml-auto hidden items-center gap-6 text-[15px] text-[#c9d3d4] md:flex" aria-label="Site">
           <Link href="/#features" className="hover:text-white">What it does</Link>
@@ -59,7 +57,7 @@ function SiteFooter() {
     <footer className="bg-[#0f181c] text-[#c9d3d4]">
       <div className="mx-auto grid max-w-[1160px] gap-8 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <NafaroLogo onDark width={132} />
+          <Logo onDark width={132} />
           <p className="mt-4 max-w-[36ch] text-[15px]">AI-powered gym management software. Made in Lahore by {COMPANY.brand}.</p>
         </div>
         <div className="text-[15px]">

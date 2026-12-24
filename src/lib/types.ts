@@ -142,4 +142,4 @@ export const can = (role: Role | "support" | null | undefined, what: keyof typeo
 
 export const METHOD_LABEL: Record<PayMethod, string> = { cash: "Cash", raast: "Raast", wallet: "Mobile wallet", bank: "Bank transfer", card: "Card" };
 export const STATUS_LABEL: Record<MemberStatus, string> = { active: "Active", due_soon: "Due soon", due_today: "Due today", overdue: "Overdue", frozen: "Frozen", lapsed: "Lapsed", archived: "Left" };
-export const ROLE_LABEL: Record<Role | "support", string> = { owner: "Owner", manager: "Manager", receptionist: "Receptionist", trainer: "Trainer", support: "GymDost support" };
+export const ROLE_LABEL: Record<Role | "support", string> = { owner: "Owner", manager: "Manager", receptionist: "Receptionist", trainer: "Trainer", support: "Nafaro support" };
