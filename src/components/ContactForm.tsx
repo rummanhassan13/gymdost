@@ -44,8 +44,8 @@ export function ContactForm() {
       <div aria-hidden className="absolute left-[-9999px] h-0 overflow-hidden"><label>Leave this empty<input tabIndex={-1} autoComplete="off" name="website" value={f.website} onChange={set("website")} /></label></div>
       <div className="sm:col-span-2">
         {error && <p role="alert" className="mb-3 rounded-[10px] bg-overdue-soft px-3 py-2.5 text-sm text-overdue">{error}</p>}
-        <Button variant="primary" size="lg" type="submit" disabled={!valid || state === "busy"}>{state === "busy" ? "Sending…" : "Book a setup visit"}</Button>
-        <p className="mt-2 text-xs text-ink-3">We come to your gym, import your register and connect the fingerprint machine. About two hours. We use your number only to answer you.</p>
+        <Button variant="dark" size="lg" type="submit" disabled={!valid || state === "busy"}>{state === "busy" ? "Sending…" : "Book a setup visit"}</Button>
+        <p className="mt-2 text-[13px] text-ink-3">We come to your gym, import your register and connect the fingerprint machine. About two hours. We use your number only to answer you.</p>
       </div>
     </form>
   );
