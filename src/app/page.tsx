@@ -89,14 +89,14 @@ export default function Home() {
               </div>
               <p className="mt-4 text-[15px] text-[#9dabaf]">{PRICING.trialDays} days free, no card needed.</p>
             </div>
-            <div className="relative mt-10 h-[400px] sm:h-[520px] lg:mt-0 lg:h-auto lg:min-h-[600px]">
+            <div className="relative mt-10 h-[460px] sm:h-[520px] lg:mt-0 lg:h-auto lg:min-h-[600px]">
               <picture>
                 <source media="(min-width: 640px)" srcSet={dashboard.src} width={dashboard.width} height={dashboard.height} />
-                <img src={dashboardPhone.src} width={dashboardPhone.width} height={dashboardPhone.height} alt="The Nafaro dashboard of a demo gym: fees collected, renewals, overdue fees and check-ins today" fetchPriority="high" className="absolute left-0 top-0 h-auto w-[210px] rounded-[18px] shadow-[0_30px_70px_-30px_rgba(0,0,0,.8)] sm:w-full sm:rounded-card lg:top-16 lg:w-[760px] lg:max-w-none" />
+                <img src={dashboardPhone.src} width={dashboardPhone.width} height={dashboardPhone.height} alt="The Nafaro dashboard of a demo gym: fees collected, renewals, overdue fees and check-ins today" fetchPriority="high" className="absolute left-0 top-0 h-auto w-[210px] rounded-[18px] shadow-[0_30px_70px_-30px_rgba(0,0,0,.8)] sm:w-full sm:rounded-card lg:top-16 lg:w-[840px] lg:max-w-none" />
               </picture>
               <div aria-hidden className="absolute -bottom-16 -right-10 size-[270px] rounded-full bg-marigold sm:-right-4 sm:size-[380px]" />
-              <img src={owner.src} width={owner.width} height={owner.height} alt="" className="absolute -right-8 bottom-0 h-auto w-[300px] max-w-none sm:right-0 sm:w-[430px]" />
-              <div className="absolute bottom-5 left-3 w-[176px] sm:bottom-8 sm:left-auto sm:right-[330px] sm:w-[196px]"><ReceiptPiece compact /></div>
+              <img src={owner.src} width={owner.width} height={owner.height} alt="" className="absolute -bottom-6 -right-8 h-auto w-[300px] max-w-none sm:-bottom-9 sm:right-0 sm:w-[430px]" />
+              <div className="absolute bottom-4 left-3 w-[176px] sm:bottom-6 sm:left-auto sm:right-[330px] sm:w-[196px]"><ReceiptPiece compact /></div>
             </div>
           </div>
         </section>

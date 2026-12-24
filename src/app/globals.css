@@ -96,7 +96,9 @@
 /* The landing page in the Nafaro brand. The app keeps the shared colours above until it takes the new name. */
 .nafaro {
   --color-ink-3: #5c6b70;
-  --color-line-strong: #c3cdca;
+}
+.nafaro form {
+  --color-line-strong: #7b8a8f;
 }
 /* The header logo waits until the opening animation puts its own logo down in the same place. */
 #nafaro-intro:not([hidden]) ~ header [data-intro-home] {

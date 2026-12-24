@@ -30,7 +30,7 @@ export function LeakCalculator() {
         <Slider label="Active members" value={members} min={40} max={600} step={10} onChange={setMembers} fmt={(n) => num(n)} />
         <Slider label="Monthly fee" value={fee} min={2000} max={12000} step={500} onChange={setFee} fmt={(n) => `PKR ${num(n)}`} />
         <Slider label="Renewals paid late or not at all" value={late} min={2} max={30} step={1} onChange={setLate} fmt={(n) => `${n}%`} />
-        <p className="text-xs text-ink-3">Set the last slider to what you see at your gym. The 10% it starts at is only an example, not a measured figure.</p>
+        <p className="text-[13px] text-ink-3">Set the last slider to what you see at your gym. The 10% it starts at is only an example, not a measured figure.</p>
       </div>
       <div className="flex flex-col justify-center rounded-[16px] bg-iron p-6 text-white">
         <p className="text-sm text-white/70">Fees slipping through each month</p>
