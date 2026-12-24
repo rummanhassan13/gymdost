@@ -208,7 +208,7 @@ describe("the WhatsApp page", () => {
     show(<WhatsAppPage />);
     await screen.findByText("Opened by Sana");
     expect(screen.getByText("Not sent: paid, or the due date changed")).toBeTruthy();
-    expect(screen.getByText("Opened")).toBeTruthy();
+    expect(screen.getAllByText("Opened")).toHaveLength(2); // the filter, and the row where nobody knows who
     expect(document.body.textContent).not.toMatch(/null|undefined/);
     expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);
     fireEvent.click(screen.getByText("Old One"));
