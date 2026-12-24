@@ -82,7 +82,7 @@ export default function Home() {
               <h1 className="mt-3 text-[40px] font-extrabold leading-[1] tracking-[-0.028em] md:text-[60px]">
                 Your whole gym, <span className="block text-marigold">one dashboard.</span>
               </h1>
-              <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-[#c9d3d4]">Members, staff, fees and the door in one place. Nafaro keeps the records, and shows you each morning what needs you.</p>
+              <p className="mt-5 max-w-[46ch] text-pretty text-[17px] leading-relaxed text-[#c9d3d4]">Members, staff, fees and the door in one place. Nafaro keeps the records, and shows you each morning what needs you.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/signup" className="inline-flex h-12 items-center rounded-[10px] bg-marigold px-6 text-[16px] font-semibold text-iron hover:bg-[#dda000]">Start a free trial</Link>
                 <a href="#visit" className="inline-flex h-12 items-center rounded-[10px] border border-[#7b8a8f] px-6 text-[16px] font-semibold hover:bg-iron-2">Book a setup visit</a>
