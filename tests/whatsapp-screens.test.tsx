@@ -204,12 +204,12 @@ describe("the WhatsApp page", () => {
   });
   it("lists the history with who did it, and undoes a recent one", async () => {
     const h = (x: object) => ({ id: "h1", memberId: "m", memberName: "Old One", template: "overdue", lang: "en", phone: "+923000000002", body: "Body text", status: "opened", error: null, automatic: true, createdBy: "Nafaro", createdAt: new Date().toISOString(), sentAt: null, actedName: "Sana", actedAt: new Date().toISOString(), ...x });
-    answer = (c) => (c.path.includes("view=history") ? { body: { items: [h({}), h({ id: "h2", memberName: "Dropped", status: "skipped", actedName: null, actedAt: null, error: "Paid, or the due date changed" }), h({ id: "h3", memberName: "Nobody Known", actedName: null, actedAt: null })], next: null } } : undefined);
+    answer = (c) => (c.path.includes("view=history") ? { body: { items: [h({}), h({ id: "h2", memberName: "Dropped", status: "skipped", actedName: null, actedAt: null, error: "Paid, or the due date changed" }), h({ id: "h3", memberName: "Nobody Known", lang: "ur", actedName: null, actedAt: null })], next: null } } : undefined);
     show(<WhatsAppPage />);
     await screen.findByText("Opened by Sana");
     expect(screen.getByText("Not sent: paid, or the due date changed")).toBeTruthy();
     expect(screen.getAllByText("Opened")).toHaveLength(2); // the filter, and the row where nobody knows who
-    expect(document.body.textContent).not.toMatch(/null|undefined/);
+    expect(document.body.textContent).not.toMatch(/null|undefined|<\/?bdi>/);
     expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);
     fireEvent.click(screen.getByText("Old One"));
     expect(screen.getByText("Body text")).toBeTruthy();
