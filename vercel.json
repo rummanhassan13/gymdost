@@ -1,15 +1,1 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": false
-  },
-  "regions": [
-    "bom1"
-  ],
-  "crons": [
-    {
-      "path": "/api/jobs/tick",
-      "schedule": "0 4 * * *"
-    }
-  ]
-}
+{"git":{"deploymentEnabled":false}}

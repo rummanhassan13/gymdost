@@ -22,12 +22,12 @@ function random(seed: number) {
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-export async function makeDemoGym(o: { email: string; password?: string; fresh?: boolean }) {
+export async function makeDemoGym(o: { email: string; deskEmail?: string; password?: string; fresh?: boolean }) {
   process.env.ALLOW_TEST_CLOCK = "1"; // moves the clock inside this script only, never in the app
   const { addDays, todayIn, zonedInstant } = await import("../src/lib/dates");
   const { setTestNow } = await import("../src/server/clock");
   const { hashPassword } = await import("../src/server/crypto");
-  const { pool, withSystem } = await import("../src/server/db");
+  const { withSystem } = await import("../src/server/db");
   const { createGym } = await import("../src/server/services/gyms");
   const { createMember, extend, freeze } = await import("../src/server/services/members");
   const { putReminders } = await import("../src/server/services/messages");
@@ -60,7 +60,7 @@ export async function makeDemoGym(o: { email: string; password?: string; fresh?:
     await tx`update subscriptions set trial_ends_at = now() + interval '365 days' where gym_id = ${g.id}`;
     const staff: Record<string, { userId: string; name: string }> = { owner: { userId: u.id, name: "Kashif Demo" } };
     for (const [role, name] of [["manager", "Nadia Demo"], ["receptionist", "Usman Demo"], ["trainer", "Faisal Demo"]] as const) {
-      const [s] = await tx`insert into users (name, email, password_hash) values (${name}, ${`${role}.${randomBytes(4).toString("hex")}@example.com`}, null) returning id`;
+      const [s] = await tx`insert into users (name, email, password_hash) values (${name}, ${(role === "receptionist" && o.deskEmail) || `${role}.${randomBytes(4).toString("hex")}@example.com`}, null) returning id`;
       const [p] = await tx`insert into staff (gym_id, user_id, role, name, joined_at) values (${g.id}, ${s.id}, ${role}, ${name}, now()) returning id`;
       staff[role] = { userId: s.id, name }; if (role === "trainer") staff.trainerId = { userId: p.id, name };
     }
@@ -135,7 +135,6 @@ export async function makeDemoGym(o: { email: string; password?: string; fresh?:
     }
   });
   const [n] = await withSystem((tx) => tx`select (select count(*)::int from members where gym_id = ${gym.id}) as members, (select count(*)::int from payments where gym_id = ${gym.id}) as payments, (select count(*)::int from checkins where gym_id = ${gym.id}) as checkins`);
-  await pool().end();
   return { ...n, email: o.email, password } as { members: number; payments: number; checkins: number; email: string; password: string };
 }
 

@@ -40,7 +40,7 @@ export function LeakCalculator() {
         <p className="mt-3 text-sm text-white/70">out of PKR {num(billed)} you bill.</p>
         <div className="mt-6 border-t border-white/15 pt-4 text-sm">
           <p>
-            GymDost for {num(members)} members: <span className="font-semibold">PKR {num(price)} a month</span>
+            Nafaro for {num(members)} members: <span className="font-semibold">PKR {num(price)} a month</span>
           </p>
           <p className="mt-1 text-white/70">It pays for itself if it recovers {Math.max(1, Math.ceil(price / fee))} late {Math.ceil(price / fee) === 1 ? "fee" : "fees"} a month.</p>
         </div>
