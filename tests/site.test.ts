@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { deleteGym } from "../scripts/delete-gym";
 import { FAQ } from "../src/lib/faq";
 import { FILM } from "../src/lib/film";
-import { PRICE_TEXT, PRICING } from "../src/lib/pricing";
+import { PLANS, PRICE_TEXT, PRICING } from "../src/lib/pricing";
 import { SOCIAL } from "../src/lib/social";
 import { BASE, newGym, sql } from "./helpers/client";
 
@@ -40,8 +40,8 @@ describe("the website", () => {
   });
   it("shows the same prices on the pricing page and in the terms", async () => {
     const terms = (await page("/terms")).text, pricing = (await page("/pricing")).text;
-    expect(terms).toContain(PRICE_TEXT.starter); expect(terms).toContain(PRICE_TEXT.standard);
-    expect(pricing).toContain(`PKR ${PRICING.starter.monthly.toLocaleString("en-PK")}`);
+    for (const p of PLANS) { expect(terms).toContain(PRICE_TEXT[p]); expect(pricing).toContain(`PKR ${PRICING[p].monthly.toLocaleString("en-PK")}`); }
+    expect(pricing).toContain(PRICE_TEXT.machine); expect(pricing).toContain("no setup fee"); expect(pricing).not.toMatch(/install (?:and set up )?a fingerprint/);
   });
   it("marks the privacy policy and terms as drafts", async () => {
     for (const p of ["/privacy", "/terms"]) expect((await page(p)).text).toContain("Draft, to be reviewed by a lawyer.");

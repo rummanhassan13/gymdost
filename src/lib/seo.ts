@@ -13,14 +13,14 @@ import { PRODUCT } from "./product";
  */
 export const PAGES = {
   home: {
-    path: "/", name: "Home", changed: "2026-12-28", share: shareHome, shareAlt: "Nafaro. Your whole gym, one dashboard.",
+    path: "/", name: "Home", changed: "2026-12-29", share: shareHome, shareAlt: "Nafaro. Your whole gym, one dashboard.",
     title: "Gym management software in Pakistan, with AI | Nafaro",
     description: `Nafaro is a gym management system for Pakistan: members, fees, attendance and the door on one dashboard. AI reads the receipts. ${PRICING.trialDays} days free.`,
   },
   pricing: {
-    path: "/pricing", name: "Pricing", changed: "2026-12-28", share: sharePricing, shareAlt: "Nafaro. Priced to grow with your gym.",
+    path: "/pricing", name: "Pricing", changed: "2026-12-29", share: sharePricing, shareAlt: "Nafaro. Priced to grow with your gym.",
     title: "Gym software prices in Pakistan | Nafaro",
-    description: `What Nafaro costs: one flat price for a small gym, or a price per active member. ${PRICING.trialDays} days free with every feature, no card, and you can stop any month.`,
+    description: `What Nafaro costs: one flat monthly price for your gym's size, nothing per member and no setup fee. ${PRICING.trialDays} days free with every feature, no card needed.`,
   },
   security: {
     path: "/security", name: "How we protect your data", changed: "2026-12-24", share: shareSecurity, shareAlt: "Nafaro. Your members' data stays yours.",
@@ -33,9 +33,9 @@ export const PAGES = {
     description: "What Nafaro keeps about gyms, their staff, their members and visitors to this website, why we keep it, and what you can ask us to do with it.",
   },
   terms: {
-    path: "/terms", name: "Terms of service", changed: "2026-12-24", share: shareTerms, shareAlt: "Nafaro. The terms, in plain words.",
+    path: "/terms", name: "Terms of service", changed: "2026-12-29", share: shareTerms, shareAlt: "Nafaro. The terms, in plain words.",
     title: "Terms of service | Nafaro",
-    description: "The terms between Nafaro and your gym in plain words: the free trial, invoices, stopping any month, and what happens to your records when you leave.",
+    description: "The terms between Nafaro and your gym in plain words: the free trial, invoices, how to cancel, and what happens to your records when you leave.",
   },
 } as const;
 export type PublicPage = keyof typeof PAGES;

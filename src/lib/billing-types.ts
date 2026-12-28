@@ -14,12 +14,14 @@ export interface Invoice {
   paidAt: string | null; note: string; testMoney: boolean;
 }
 export interface BillingView {
-  plan: BillingPlan; nextPlan: BillingPlan | null; status: SubscriptionStatus; pausedReason: string | null;
+  plan: BillingPlan; status: SubscriptionStatus; pausedReason: string | null;
   trialEndsAt: string; trialDaysLeft: number | null;
   periodStart: string | null; periodEnd: string | null; cancelAtPeriodEnd: boolean;
+  /** The day the plan ends if the owner cancels, or has cancelled: that day itself isn't included. */
+  endsOn: string;
   activeMembers: number;
-  /** `door`: on Standard because a door machine is switched on. */
-  estimate: { plan: BillingPlan; amount: number; moved: boolean; door?: boolean; on: string } | null;
+  /** `doorFee` is part of `amount`. */
+  estimate: { plan: BillingPlan; amount: number; doorFee: number; on: string } | null;
   invoices: Invoice[];
   payTo: { configured: boolean; bank: string; title: string; account: string; iban: string; raast: string };
   online: { label: string; test: boolean } | null;

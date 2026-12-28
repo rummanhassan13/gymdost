@@ -1,7 +1,7 @@
 import "server-only";
 import type { ChatTurn } from "@/lib/chat";
 import { COMPANY } from "@/lib/company";
-import { monthlyBill, PRICING, priceFor } from "@/lib/pricing";
+import { PLANS, PRICING, priceFor } from "@/lib/pricing";
 import { RULES } from "./facts";
 import { membersIn, plainDigits } from "./ready";
 
@@ -50,6 +50,8 @@ const FREE = "(?:free|trial|muft|مفت|فری|ٹرائل)", UNIT = String.raw`(
 const FREE_FOR = [new RegExp(String.raw`(\d+)[\s-]*${UNIT}\s*(?:(?:are|is|of|ka|ki|ke liye|کا|کی|کے لیے)\s+)?(?:completely\s+)?${FREE}`, "g"), new RegExp(String.raw`${FREE}\s*(?:(?:for|of|is|lasts|the|first|trial|period|ke liye|کے لیے)\s+)*(\d+)[\s-]*${UNIT}`, "g")];
 const FREE_SPELLED = new RegExp(String.raw`(?:${WORDS}|first|extra|pehla|پہلا)\s+(?:weeks?|haft[ae]|months?|mahin[ae]y?|years?|saal|مہین\S*|سال|ہفت\S*)\s*(?:(?:is|are|of|ka|ke liye|کا|کے لیے)\s+)?(?:${FREE})|free (?:month|year|week)`);
 
+const DOOR = /door|darwaz|finger ?print|machine|install|دروازہ|دروازے|فنگر|مشین/;
+
 const amountOf = (n: string, times?: string) => Number(n.replace(/,/g, "")) * (times ? TIMES.find(([re]) => re.test(times))?.[1] ?? NaN : 1);
 
 /** True when the text names a price, offer or free period that isn't ours, or the wrong one for this visitor's gym. */
@@ -62,19 +64,23 @@ export function wrongPrice(text: string, turns: ChatTurn[]): boolean {
   // Sizes the visitor told us, and the price each of them really has
   const told = turns.map((t, i) => (t.role === "visitor" ? membersIn(t.text, turns[i - 1]) : null)).filter((n) => n !== null);
   const now = membersIn(turns.at(-1)!.text, turns.at(-2));
-  const worked = new Set(told.flatMap((n) => [priceFor(n), monthlyBill("standard", n).amount]));
-  const { starter, standard, setupVisit } = PRICING;
-  const visit = /visit|set ?up|وزٹ|سیٹ ?اپ/.test(`${s} ${turns.at(-1)!.text.toLowerCase()}`);
+  const worked = new Set(told.flatMap((n) => [priceFor(n), priceFor(n, true)]));
+  const ours = new Set<number>(PLANS.flatMap((p) => [PRICING[p].monthly, PRICING[p].monthly + (p === "starter" ? PRICING.starterDoor : 0)]));
   let monthly = false, right = false;
   for (const [i, re] of MONEY.entries()) for (const m of s.matchAll(re)) {
     const x = s.slice(Math.max(0, m.index - 80), m.index + 80);
     if (i === 2 && !/(?:month|mo|member|gym|year|mahin|mahana|monthly|ماہ|مہین|ممبر)/.test(m[0])) continue; // "300 a", not a price
     const n = amountOf(m[1]!, m[2]);
     if (i === MONEY.length - 1 && (n < 1000 || told.includes(n))) continue;
-    if (n === standard.perMember) { if (!/member|ممبر|bande|banda/.test(x)) return true; continue; }
-    if (n === setupVisit && visit && !/^\D{0,12}(?:month|mahin|mahana|ماہ|مہین)/.test(s.slice(m.index + m[0].length))) continue;
-    if (n !== starter.monthly && n !== standard.minimum && !worked.has(n)) return true;
-    monthly = true; right ||= now !== null && worked.has(n) && (n === priceFor(now) || n === monthlyBill("standard", now).amount);
+    // Two prices are only for the door: each month on Starter, and once when we connect a machine
+    if (n === PRICING.starterDoor || n === PRICING.machineSetup) {
+      const eachMonth = /^\D{0,12}(?:month|mahin|mahana|ماہ|مہین)/.test(s.slice(m.index + m[0].length)) || /month|mahin|mahana|ماہ|مہین/.test(m[0]);
+      if (DOOR.test(x) && (n === PRICING.starterDoor || !eachMonth)) continue;
+      return true;
+    }
+    if (i === MONEY.length - 1 && n === PRICING.large.maxMembers && /member|ممبر|bande|banda/.test(x)) continue;
+    if (!ours.has(n) && !worked.has(n)) return true;
+    monthly = true; right ||= now !== null && (n === priceFor(now) || n === priceFor(now, true));
   }
   return monthly && now !== null && !right;
 }

@@ -3,7 +3,7 @@ import type { ChatLink, ChatTurn } from "@/lib/chat";
 import { COMPANY } from "@/lib/company";
 import { FAQ } from "@/lib/faq";
 import { num, pkr } from "@/lib/format";
-import { monthlyBill, PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { monthlyBill, PLAN_LABEL, PRICE_TEXT, PRICING } from "@/lib/pricing";
 import { PRODUCT } from "@/lib/product";
 import { PROBLEMS } from "./problems";
 import { type Lang, LINKS, NEVER, type Text, type TopicDef, w } from "./topic";
@@ -25,7 +25,7 @@ const faq = (q: RegExp) => FAQ.find((f) => q.test(f.q))?.a ?? "";
 const fact = (q: RegExp) => faq(q).replace(/^(?:No|Yes)\. /, "");
 /** Company details still in [square brackets] haven't been filled in, so nobody is told them. */
 export const filled = (v: string) => (v.startsWith("[") ? "" : v);
-const { starter, standard, setupVisit, trialDays, payWithinDays, suspendAfterDays } = PRICING;
+const { starter, standard, large, starterDoor, machineSetup, minMonths, trialDays, payWithinDays, suspendAfterDays } = PRICING;
 const auto = PRODUCT.autoMessages;
 
 /* ---------- prices ---------- */
@@ -33,20 +33,25 @@ const DRAFT: Text = PRICES_ARE_DRAFT ? { en: " These prices are a draft until la
 /** The price in general, or worked out for a gym with this many active members. */
 export function priceText(lang: Lang, members: number | null): string {
   if (!members) return {
-    en: `Starter is ${PRICE_TEXT.starter}. Standard is ${PRICE_TEXT.standard}, and adds the fingerprint door.${DRAFT.en} Tell me how many active members you have and I'll work it out.`,
-    roman: `Starter plan ${pkr(starter.monthly)} mahana hai, ${starter.maxMembers} active members tak. Standard plan har active member ka ${pkr(standard.perMember)} mahana hai, kam se kam ${pkr(standard.minimum)}, aur is mein fingerprint door bhi hai.${DRAFT.roman} Apne active members ki tadaad bata dein, hisaab yahin mil jayega.`,
-    ur: `اسٹارٹر پلان ${pkr(starter.monthly)} ماہانہ ہے، ${starter.maxMembers} ایکٹو ممبرز تک۔ اسٹینڈرڈ پلان ہر ایکٹو ممبر کے ${pkr(standard.perMember)} ماہانہ ہے، کم از کم ${pkr(standard.minimum)}، اور اس میں فنگر پرنٹ والا دروازہ بھی شامل ہے۔${DRAFT.ur} اپنے ایکٹو ممبرز کی تعداد بتا دیں، حساب یہیں مل جائے گا۔`,
+    en: `One flat price a month for your gym's size, nothing per member: ${pkr(starter.monthly)} for up to ${num(starter.maxMembers)} active members, ${pkr(standard.monthly)} up to ${num(standard.maxMembers)}, and ${pkr(large.monthly)} up to ${num(large.maxMembers)}. There is no setup fee.${DRAFT.en} Tell me how many active members you have and I'll pick yours.`,
+    roman: `Gym ke size ke hisaab se ek hi mahana fee hai, har member ka alag kuch nahi: ${num(starter.maxMembers)} active members tak ${pkr(starter.monthly)}, phir ${num(standard.maxMembers)} tak ${pkr(standard.monthly)}, aur ${num(large.maxMembers)} tak ${pkr(large.monthly)}. Setup fee koi nahi.${DRAFT.roman} Apne active members ki tadaad bata dein, aap ka plan yahin bata denge.`,
+    ur: `جم کے سائز کے حساب سے ایک ہی ماہانہ فیس ہے، ہر ممبر کا الگ کچھ نہیں: ${num(starter.maxMembers)} ایکٹو ممبرز تک ${pkr(starter.monthly)}، ${num(standard.maxMembers)} تک ${pkr(standard.monthly)}، اور ${num(large.maxMembers)} تک ${pkr(large.monthly)}۔ سیٹ اپ فیس کوئی نہیں۔${DRAFT.ur} اپنے ایکٹو ممبرز کی تعداد بتا دیں، آپ کا پلان یہیں بتا دیں گے۔`,
   }[lang];
-  const n = num(members), std = pkr(monthlyBill("standard", members).amount);
-  if (members <= starter.maxMembers) return {
-    en: `With ${n} active members, Starter is ${pkr(starter.monthly)} a month. If you want the fingerprint door, that's Standard: ${std} a month at your size.${DRAFT.en} The first ${trialDays} days are free.`,
-    roman: `${n} active members ke liye Starter plan ${pkr(starter.monthly)} mahana hai. Fingerprint door chahiye to Standard plan lein: aap ke size par ${std} mahana.${DRAFT.roman} Pehle ${trialDays} din free hain.`,
-    ur: `${n} ایکٹو ممبرز کے لیے اسٹارٹر پلان ${pkr(starter.monthly)} ماہانہ ہے۔ فنگر پرنٹ والا دروازہ چاہیے تو اسٹینڈرڈ پلان لیں: آپ کے لیے ${std} ماہانہ۔${DRAFT.ur} پہلے ${trialDays} دن مفت ہیں۔`,
+  const n = num(members), { plan, amount } = monthlyBill(members), label = PLAN_LABEL[plan], price = pkr(amount);
+  if (members > large.maxMembers) return {
+    en: `For ${n} active members our team gives you a price in a demo. Up to ${num(large.maxMembers)} it's ${price} a month on ${label}, with the fingerprint door.${DRAFT.en}`,
+    roman: `${n} active members ke liye hamari team demo mein price batati hai. ${num(large.maxMembers)} tak ${label} plan ${price} mahana hai, fingerprint door ke saath.${DRAFT.roman}`,
+    ur: `${n} ایکٹو ممبرز کے لیے ہماری ٹیم ڈیمو میں قیمت بتاتی ہے۔ ${num(large.maxMembers)} تک ${label} پلان ${price} ماہانہ ہے، فنگر پرنٹ والے دروازے کے ساتھ۔${DRAFT.ur}`,
+  }[lang];
+  if (plan === "starter") return {
+    en: `With ${n} active members, Nafaro is ${price} a month on Starter, one flat price. If you want the fingerprint door too, it's ${pkr(amount + starterDoor)} a month.${DRAFT.en} The first ${trialDays} days are free.`,
+    roman: `${n} active members ke liye Starter plan ${price} mahana hai, bas yehi ek fee. Fingerprint door bhi chahiye to ${pkr(amount + starterDoor)} mahana.${DRAFT.roman} Pehle ${trialDays} din free hain.`,
+    ur: `${n} ایکٹو ممبرز کے لیے اسٹارٹر پلان ${price} ماہانہ ہے، بس یہی ایک فیس۔ فنگر پرنٹ والا دروازہ بھی چاہیے تو ${pkr(amount + starterDoor)} ماہانہ۔${DRAFT.ur} پہلے ${trialDays} دن مفت ہیں۔`,
   }[lang];
   return {
-    en: `With ${n} active members, Nafaro is ${std} a month on Standard, at ${pkr(standard.perMember)} per active member. Frozen members, and those more than 30 days late, don't count.${DRAFT.en} The first ${trialDays} days are free.`,
-    roman: `${n} active members ke liye Standard plan ${std} mahana banta hai, yani har active member ka ${pkr(standard.perMember)}. Jo members freeze hain ya 30 din se zyada late hain, wo count nahi hote.${DRAFT.roman} Pehle ${trialDays} din free hain.`,
-    ur: `${n} ایکٹو ممبرز کے لیے اسٹینڈرڈ پلان ${std} ماہانہ بنتا ہے، یعنی ہر ایکٹو ممبر کے ${pkr(standard.perMember)}۔ جو ممبرز فریز ہیں یا 30 دن سے زیادہ لیٹ ہیں، وہ شمار نہیں ہوتے۔${DRAFT.ur} پہلے ${trialDays} دن مفت ہیں۔`,
+    en: `With ${n} active members, Nafaro is ${price} a month on ${label}, one flat price that also covers working with your gym's fingerprint door. Frozen members, and those more than 30 days late, don't count.${DRAFT.en} The first ${trialDays} days are free.`,
+    roman: `${n} active members ke liye ${label} plan ${price} mahana hai, bas yehi ek fee. Aap ke gym ke fingerprint door ke saath kaam karna bhi is mein shamil hai. Jo members freeze hain ya 30 din se zyada late hain, wo count nahi hote.${DRAFT.roman} Pehle ${trialDays} din free hain.`,
+    ur: `${n} ایکٹو ممبرز کے لیے ${label} پلان ${price} ماہانہ ہے، بس یہی ایک فیس۔ آپ کے جم کے فنگر پرنٹ والے دروازے کے ساتھ کام کرنا بھی اس میں شامل ہے۔ جو ممبرز فریز ہیں یا 30 دن سے زیادہ لیٹ ہیں، وہ شمار نہیں ہوتے۔${DRAFT.ur} پہلے ${trialDays} دن مفت ہیں۔`,
   }[lang];
 }
 
@@ -66,9 +71,9 @@ const TOPICS = {
   ...PROBLEMS,
   discount: {
     say: {
-      en: `I can't give a discount in this chat. Two things are free: the first ${trialDays} days, with every feature, and the setup visit for our first 10 gyms. For anything else, ask our team in a demo.`,
-      roman: `Is chat mein discount nahi mil sakta. Do cheezein free hain: pehle ${trialDays} din, saare features ke saath, aur pehle 10 gyms ke liye setup visit. Baqi ke liye demo mein hamari team se poochein.`,
-      ur: `اس چیٹ میں رعایت نہیں مل سکتی۔ دو چیزیں مفت ہیں: پہلے ${trialDays} دن، تمام فیچرز کے ساتھ، اور پہلے 10 جمز کے لیے سیٹ اپ وزٹ۔ باقی کے لیے ڈیمو میں ہماری ٹیم سے پوچھیں۔`,
+      en: `I can't give a discount in this chat. Two things are free: the first ${trialDays} days, with every feature, and our setup visit. For anything else, ask our team in a demo.`,
+      roman: `Is chat mein discount nahi mil sakta. Do cheezein free hain: pehle ${trialDays} din, saare features ke saath, aur hamari setup visit. Baqi ke liye demo mein hamari team se poochein.`,
+      ur: `اس چیٹ میں رعایت نہیں مل سکتی۔ دو چیزیں مفت ہیں: پہلے ${trialDays} دن، تمام فیچرز کے ساتھ، اور ہماری سیٹ اپ وزٹ۔ باقی کے لیے ڈیمو میں ہماری ٹیم سے پوچھیں۔`,
     },
     links: ["demo", "pricing"], next: ["price", "trial", "demo"],
     strong: [w("discounts?|coupons?|promo(?: code)?|special offer|offers|kam (?:kar|karein|karo|ho sakt[aei])|bargain"), /ڈسکاؤنٹ|رعایت|کم کر/g],
@@ -76,9 +81,9 @@ const TOPICS = {
   },
   refund: {
     say: {
-      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you can stop any month, and Nafaro works until the end of the month you've been invoiced for. For a question about money you already paid, ask our team under Book a demo.`,
-      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad bhi kisi mahine band kar sakte hain, aur jis mahine ka invoice ban chuka hai uske end tak Nafaro chalta hai. Di hui payment ka sawal ho to Book a demo mein hamari team se poochein.`,
-      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد بھی کسی مہینے بند کر سکتے ہیں، اور جس مہینے کا انوائس بن چکا ہے اس کے آخر تک نفارو چلتا ہے۔ دی ہوئی رقم کا سوال ہو تو Book a demo میں ہماری ٹیم سے پوچھیں۔`,
+      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you stay for at least ${minMonths} months, then you can stop any month. For a question about money you already paid, ask our team under Book a demo.`,
+      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad plan kam se kam ${minMonths} mahine ka hota hai, phir kisi bhi mahine band kar sakte hain. Di hui payment ka sawal ho to Book a demo mein hamari team se poochein.`,
+      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد پلان کم از کم ${minMonths} مہینے کا ہوتا ہے، پھر کسی بھی مہینے بند کر سکتے ہیں۔ دی ہوئی رقم کا سوال ہو تو Book a demo میں ہماری ٹیم سے پوچھیں۔`,
     },
     links: ["pricing", "demo"], next: ["leave", "pay", "trial"],
     strong: [w("refunds?|money back|paise wapis|paise wapas|paisay wapis|paisay wapas"), /ریفنڈ|پیسے واپس/g],
@@ -185,9 +190,9 @@ const TOPICS = {
   door: {
     ask: { en: "Will my fingerprint machine work?", roman: "Kya meri fingerprint machine chalegi?", ur: "کیا میری فنگر پرنٹ مشین چلے گی؟" },
     say: {
-      en: `${faq(/fingerprint machine/).replace(/^It needs/, "A fingerprint machine needs")} The fingerprint door is on the Standard plan.`,
-      roman: "Machine mein cloud setting honi chahiye, jise ADMS ya cloud server kehte hain. Bohat si ZKTeco machines mein yeh hoti hai. Hamein model bata dein, aap ke bharosa karne se pehle hum aap ke saath check karenge. Warna QR check-in use kar sakte hain. Fingerprint door Standard plan mein hai.",
-      ur: "مشین میں کلاؤڈ سیٹنگ ہونی چاہیے، جسے ADMS یا cloud server کہتے ہیں۔ بہت سی ZKTeco مشینوں میں یہ ہوتی ہے۔ ہمیں ماڈل بتا دیں، ہم پہلے آپ کے ساتھ چیک کریں گے۔ ورنہ QR چیک اِن استعمال کر سکتے ہیں۔ فنگر پرنٹ والا دروازہ اسٹینڈرڈ پلان میں ہے۔",
+      en: `${faq(/fingerprint machine/).replace(/^It needs/, "A fingerprint machine needs")} Working with your door is included in Standard and Large, and an extra on Starter.`,
+      roman: "Machine mein cloud setting honi chahiye, jise ADMS ya cloud server kehte hain. Bohat si ZKTeco machines mein yeh hoti hai. Hamein model bata dein, aap ke bharosa karne se pehle hum aap ke saath check karenge. Warna QR check-in use kar sakte hain. Aap ke door ke saath kaam karna Standard aur Large mein shamil hai, Starter mein extra hai.",
+      ur: "مشین میں کلاؤڈ سیٹنگ ہونی چاہیے، جسے ADMS یا cloud server کہتے ہیں۔ بہت سی ZKTeco مشینوں میں یہ ہوتی ہے۔ ہمیں ماڈل بتا دیں، ہم پہلے آپ کے ساتھ چیک کریں گے۔ ورنہ QR چیک اِن استعمال کر سکتے ہیں۔ آپ کے دروازے کے ساتھ کام کرنا اسٹینڈرڈ اور لارج میں شامل ہے، اسٹارٹر میں الگ سے ہے۔",
     },
     links: ["demo", "pricing"], next: ["offline", "qr", "security"],
     strong: [w("finger ?prints?|thumb|biometric|zk ?t(?:eco)?|zk|adms|doors?|darwaz[ae]|access control|turnstile|face (?:machine|scan\\w*|recognition)"), /فنگر|انگوٹھ|درواز|بائیومیٹرک|زیڈ کے/g],
@@ -227,11 +232,11 @@ const TOPICS = {
     weak: [w("how|kaise"), /کیسے/g],
   },
   leave: {
-    ask: { en: "Can I stop any month and take my data?", roman: "Kya kabhi bhi cancel kar ke data le ja sakte hain?", ur: "کیا کبھی بھی منسوخ کر کے ڈیٹا لے جا سکتے ہیں؟" },
+    ask: { en: "Can I cancel and take my data?", roman: "Kya kabhi bhi cancel kar ke data le ja sakte hain?", ur: "کیا کبھی بھی منسوخ کر کے ڈیٹا لے جا سکتے ہیں؟" },
     say: {
-      en: "You can cancel any month, and it keeps working until the end of the month you've been invoiced for. You can download members, payments and check-ins in files Excel opens, even after your plan ends. We delete your data when you ask.",
-      roman: "Kisi bhi mahine cancel karein, jis mahine ka invoice ban chuka hai uske end tak sab chalta rahega. Members, payments aur check-ins ki files download kar sakte hain jo Excel mein khulti hain, plan khatam hone ke baad bhi. Aap kahein to hum data delete kar dete hain.",
-      ur: "کسی بھی مہینے منسوخ کریں، جس مہینے کا انوائس بن چکا ہے اس کے آخر تک سب چلتا رہے گا۔ ممبرز، ادائیگیوں اور حاضری کی فائلیں ڈاؤن لوڈ کر سکتے ہیں جو ایکسل میں کھلتی ہیں، پلان ختم ہونے کے بعد بھی۔ آپ کہیں تو ہم ڈیٹا ڈیلیٹ کر دیتے ہیں۔",
+      en: `Nafaro runs for at least ${minMonths} months after the free trial. Then you can cancel any month, and it keeps working until the end of the month you've been invoiced for. You can download members, payments and check-ins in files Excel opens, even after your plan ends. We delete your data when you ask.`,
+      roman: `Free trial ke baad Nafaro kam se kam ${minMonths} mahine ke liye hota hai. Phir kisi bhi mahine cancel karein, jis mahine ka invoice ban chuka hai uske end tak sab chalta rahega. Members, payments aur check-ins ki files download kar sakte hain jo Excel mein khulti hain, plan khatam hone ke baad bhi. Aap kahein to hum data delete kar dete hain.`,
+      ur: `فری ٹرائل کے بعد نفارو کم از کم ${minMonths} مہینے کے لیے ہوتا ہے۔ پھر کسی بھی مہینے منسوخ کریں، جس مہینے کا انوائس بن چکا ہے اس کے آخر تک سب چلتا رہے گا۔ ممبرز، ادائیگیوں اور حاضری کی فائلیں ڈاؤن لوڈ کر سکتے ہیں جو ایکسل میں کھلتی ہیں، پلان ختم ہونے کے بعد بھی۔ آپ کہیں تو ہم ڈیٹا ڈیلیٹ کر دیتے ہیں۔`,
     },
     links: ["pricing", "security"], next: ["security", "pay", "trial"],
     strong: [w("cancel\\w*|contract|export|leave nafaro|le ja\\w*|chhor\\w* (?:doon|dun|dein)|delete|stop any"), /منسوخ|لے جا|ڈیلیٹ/g],
@@ -251,9 +256,9 @@ const TOPICS = {
   import: {
     ask: { en: "Can I bring my register or Excel sheet?", roman: "Kya mera register ya Excel sheet import ho sakti hai?", ur: "کیا میرا رجسٹر یا ایکسل شیٹ منتقل ہو سکتی ہے؟" },
     say: {
-      en: "Save your Excel or Google sheet as a CSV file and upload it. Nafaro tidies the phone numbers and catches duplicates before anything is saved. If your records are in a paper register, we can bring them across on a setup visit.",
-      roman: "Apni Excel ya Google sheet ko CSV file bana kar upload karein. Nafaro phone numbers theek karta hai aur duplicate members pakar leta hai. Record kaghaz ke register mein hai to setup visit par hum usay andar daal dete hain.",
-      ur: "اپنی ایکسل یا گوگل شیٹ کو CSV فائل بنا کر اپ لوڈ کریں۔ نفارو فون نمبر درست کرتا ہے اور دہرے ممبر پکڑ لیتا ہے۔ ریکارڈ کاغذ کے رجسٹر میں ہے تو سیٹ اپ وزٹ پر ہم اسے منتقل کر دیتے ہیں۔",
+      en: "Save your Excel or Google sheet as a CSV file and upload it. Nafaro tidies the phone numbers and catches duplicates before anything is saved. If your records are in a paper register, we can bring them across on our free setup visit.",
+      roman: "Apni Excel ya Google sheet ko CSV file bana kar upload karein. Nafaro phone numbers theek karta hai aur duplicate members pakar leta hai. Record kaghaz ke register mein hai to free setup visit par hum usay andar daal dete hain.",
+      ur: "اپنی ایکسل یا گوگل شیٹ کو CSV فائل بنا کر اپ لوڈ کریں۔ نفارو فون نمبر درست کرتا ہے اور دہرے ممبر پکڑ لیتا ہے۔ ریکارڈ کاغذ کے رجسٹر میں ہے تو مفت سیٹ اپ وزٹ پر ہم اسے منتقل کر دیتے ہیں۔",
     },
     links: ["demo"], next: ["visit", "trial", "staff"],
     strong: [w("import\\w*|registers?|excel|sheets?|csv|spread ?sheets?|purana record|old (?:members?|records?)|add (?:a |my |new )?members?|migrat\\w*"), /رجسٹر|ایکسل|شیٹ|پرانا ریکارڈ/g],
@@ -303,7 +308,7 @@ const TOPICS = {
   freeze: {
     ask: { en: "Can a membership be frozen or extended?", roman: "Kya membership freeze ya extend ho sakti hai?", ur: "کیا ممبرشپ فریز یا بڑھائی جا سکتی ہے؟" },
     say: {
-      en: "Staff can ask to freeze or extend a membership, the owner decides, and the due date follows. Frozen members don't count towards your Nafaro price.",
+      en: "Staff can ask to freeze or extend a membership, the owner decides, and the due date follows. Frozen members don't count towards your Nafaro plan.",
       roman: "Staff freeze ya extend ki request karta hai, faisla owner karta hai, aur due date khud aage ho jati hai. Freeze members Nafaro ki price mein count nahi hote.",
       ur: "عملہ فریز کرنے یا بڑھانے کی درخواست کرتا ہے، فیصلہ مالک کرتا ہے، اور اگلی تاریخ خود آگے ہو جاتی ہے۔ فریز ممبرز نفارو کی قیمت میں شمار نہیں ہوتے۔",
     },
@@ -313,9 +318,9 @@ const TOPICS = {
   visit: {
     ask: { en: "What happens on a setup visit?", roman: "Setup visit mein kya hota hai?", ur: "سیٹ اپ وزٹ میں کیا ہوتا ہے؟" },
     say: {
-      en: `On a setup visit we come to your gym, bring your register across, connect the fingerprint machine and train your front desk. It's optional: ${pkr(setupVisit)} once, and free for our first 10 gyms.${DRAFT.en} Ask for it under Book a demo and we'll get back to you by phone or email.`,
-      roman: `Setup visit par hum aap ke gym aate hain, register ka record andar daalte hain, fingerprint machine connect karte hain aur front desk ko sikhate hain. Yeh zaroori nahi: ${pkr(setupVisit)} ek dafa, aur pehle 10 gyms ke liye free.${DRAFT.roman} Book a demo mein is ka likh dein, hum phone ya email par time tay kar lenge.`,
-      ur: `سیٹ اپ وزٹ پر ہم آپ کے جم آتے ہیں، رجسٹر کا ریکارڈ منتقل کرتے ہیں، فنگر پرنٹ مشین جوڑتے ہیں اور فرنٹ ڈیسک کو سکھاتے ہیں۔ یہ ضروری نہیں: ${pkr(setupVisit)} ایک بار، اور پہلے 10 جمز کے لیے مفت۔${DRAFT.ur} Book a demo میں اس کا لکھ دیں، ہم فون یا ای میل پر وقت طے کر لیں گے۔`,
+      en: `We come to your gym, set up Nafaro, bring your register across and show your staff how to use it. That visit is free on every plan. If you already have a fingerprint machine and door lock installed and want us to connect them to Nafaro, that is ${pkr(machineSetup)} once. We check your machine's model with you first.${DRAFT.en} Ask for it under Book a demo and we'll get back to you by phone or email.`,
+      roman: `Hum aap ke gym aate hain, Nafaro set up karte hain, register ka record andar daalte hain aur staff ko chalana sikhate hain. Yeh visit har plan mein free hai. Agar aap ke gym mein fingerprint machine aur door lock pehle se lage hue hain aur unhein Nafaro se connect karwana hai, to ${pkr(machineSetup)} ek dafa hai. Machine ka model hum pehle aap ke saath check karte hain.${DRAFT.roman} Book a demo mein is ka likh dein, hum phone ya email par time tay kar lenge.`,
+      ur: `ہم آپ کے جم آتے ہیں، نفارو سیٹ اپ کرتے ہیں، رجسٹر کا ریکارڈ منتقل کرتے ہیں اور عملے کو چلانا سکھاتے ہیں۔ یہ وزٹ ہر پلان میں مفت ہے۔ اگر آپ کے جم میں فنگر پرنٹ مشین اور دروازے کا لاک پہلے سے لگے ہوئے ہیں اور انہیں نفارو سے جوڑنا ہے تو ${pkr(machineSetup)} ایک بار ہے۔ مشین کا ماڈل ہم پہلے آپ کے ساتھ چیک کرتے ہیں۔${DRAFT.ur} Book a demo میں اس کا لکھ دیں، ہم فون یا ای میل پر وقت طے کر لیں گے۔`,
     },
     links: ["demo", "film"], next: ["trial", "import", "door"],
     strong: [w("visits?|set ?up|install karwa\\w*|training|onboard\\w*|come to (?:my|our) gym|gym (?:aa|aayen|aayein|visit)"), /وزٹ|سیٹ ?اپ|ٹریننگ/g],

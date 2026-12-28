@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { num, pkr } from "@/lib/format";
-import { priceFor, PRICING } from "@/lib/pricing";
+import { monthlyBill, PLAN_LABEL, priceFor, PRICING } from "@/lib/pricing";
 
 function Slider({ label, value, min, max, step, onChange, fmt }: { label: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void; fmt: (n: number) => string }) {
   return (
@@ -51,16 +51,20 @@ export function LeakCalculator() {
 
 export function PriceCalculator() {
   const [members, setMembers] = useState(220);
-  const price = priceFor(members);
+  const [door, setDoor] = useState(false);
+  const { plan, amount, doorFee } = monthlyBill(members, door);
   return (
     <div className="rounded-panel border border-line bg-paper p-6">
-      <Slider label="Active members" value={members} min={20} max={800} step={10} onChange={setMembers} fmt={(n) => num(n)} />
+      <Slider label="Active members" value={members} min={20} max={PRICING.large.maxMembers} step={10} onChange={setMembers} fmt={(n) => num(n)} />
+      <label className="mt-5 flex items-center gap-2.5 text-sm text-ink-2">
+        <input type="checkbox" checked={door} onChange={(e) => setDoor(e.target.checked)} className="size-4 accent-[#18252b]" /> With a fingerprint door
+      </label>
       <p className="mt-6 text-sm text-ink-2">Your monthly price</p>
       <p className="font-display text-[40px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
-        PKR {num(price)}
+        PKR {num(amount)}
       </p>
       <p className="mt-2 text-sm text-ink-3">
-        {members <= PRICING.starter.maxMembers ? `Starter: flat price up to ${PRICING.starter.maxMembers} active members. Standard costs the same at this size and adds the fingerprint door.` : `Standard: ${pkr(PRICING.standard.perMember)} × ${num(members)} active members. Frozen and lapsed members are free.`}
+        {PLAN_LABEL[plan]}: one flat price up to {num(PRICING[plan].maxMembers)} active members{doorFee ? `, with ${pkr(doorFee)} for the fingerprint door` : door ? ", with the fingerprint door" : ""}. Frozen and lapsed members don&apos;t count.
       </p>
     </div>
   );

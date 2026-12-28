@@ -157,7 +157,7 @@ export default function Home() {
             <p lang="ur" className="urdu mo-line text-[24px] font-semibold text-marigold md:text-[28px]" style={{ textAlign: "left" }}>فیس جمع، دروازہ کھلا۔</p>
             <Title className="mt-2 max-w-[13ch]">The door knows who has paid</Title>
             <p data-in="-120 20" className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-[#c9d3d4]">Connect your fingerprint machine once. Members past the grace period are switched off on it, and switched back on when you confirm the payment. You can still let someone in for 24 hours, and that gets recorded.</p>
-            <p data-in="-120 20" className="mt-5 max-w-[52ch] text-[15px] text-[#9dabaf]">On the Standard plan, for ZKTeco machines that support cloud push (ADMS). We check your model with you first.</p>
+            <p data-in="-120 20" className="mt-5 max-w-[52ch] text-[15px] text-[#9dabaf]">For ZKTeco machines that support cloud push (ADMS). We check your model with you first.</p>
           </div>
           <div className="relative h-[400px] md:h-[520px] lg:h-auto lg:min-h-[600px]">
             <img data-in="240 0" data-out="160 0" src={member.src} width={member.width} height={member.height} alt="" loading="lazy" className="absolute -bottom-24 right-0 h-auto w-[300px] max-w-none md:w-[370px] lg:-bottom-20 lg:w-[420px]" />
@@ -236,8 +236,8 @@ export default function Home() {
           </div>
           <div className="mt-3 grid gap-3 md:mt-4 md:grid-cols-2 md:gap-4">
             <Link data-in="-200 70 -5" href="/pricing" className="rounded-panel bg-iron p-7 text-white hover:bg-iron-2 md:p-9">
-              <h3 className="text-[24px] font-semibold leading-tight md:text-[30px]">{pkr(PRICING.standard.perMember)} per active member a month</h3>
-              <p className="mt-3 text-[16px] leading-relaxed text-[#c9d3d4]">{PRICE_TEXT.starter}. Frozen and lapsed members are free.</p>
+              <h3 className="text-[24px] font-semibold leading-tight md:text-[30px]">One flat price, from {pkr(PRICING.starter.monthly)} a month</h3>
+              <p className="mt-3 text-[16px] leading-relaxed text-[#c9d3d4]">{PRICE_TEXT.starter}. Nothing per member, and no setup fee.</p>
               <p className="mt-5 text-[16px] font-semibold underline underline-offset-4">See pricing</p>
             </Link>
             <Link data-in="200 70 5" href="/security" className="rounded-panel bg-[#f6efe2] p-7 md:p-9">

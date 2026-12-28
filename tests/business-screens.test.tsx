@@ -45,8 +45,8 @@ function show(ui: React.ReactNode, m = me()) {
   routes["GET /api/me"] = m;
   return render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><SessionProvider initial={m}>{ui}</SessionProvider></SWRConfig>);
 }
-const inv = (over: Partial<Invoice> = {}): Invoice => ({ id: "i1", number: "GD-2027-000001", plan: "standard", periodStart: "2027-01-10", periodEnd: "2027-02-10", activeMembers: 120, amount: 3000, status: "open", issuedAt: "2027-01-10T05:00:00Z", dueDate: "2027-01-17", method: null, ref: null, submittedAt: null, sentBackReason: "", paidAt: null, note: "", testMoney: false, ...over });
-const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", nextPlan: null, status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, activeMembers: 120, estimate: { plan: "standard", amount: 3000, moved: false, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
+const inv = (over: Partial<Invoice> = {}): Invoice => ({ id: "i1", number: "GD-2027-000001", plan: "standard", periodStart: "2027-01-10", periodEnd: "2027-02-10", activeMembers: 180, amount: 8500, status: "open", issuedAt: "2027-01-10T05:00:00Z", dueDate: "2027-01-17", method: null, ref: null, submittedAt: null, sentBackReason: "", paidAt: null, note: "", testMoney: false, ...over });
+const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, endsOn: "2027-07-10", activeMembers: 180, estimate: { plan: "standard", amount: 8500, doorFee: 0, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
 
 describe("Billing", () => {
   beforeEach(() => { routes = { "GET /api/billing": bill() }; });
@@ -77,16 +77,16 @@ describe("Billing", () => {
     routes["GET /api/billing"] = bill({ status: "cancelled", estimate: null }); routes["POST /api/billing/restart"] = { payFirst: true };
     const c = show(<BillingPage />);
     await userEvent.click(await c.findByRole("button", { name: "Start again" }));
-    expect(await c.findByRole("dialog", { name: "Pay PKR 3,000" })).toBeTruthy(); // the old invoice first
+    expect(await c.findByRole("dialog", { name: "Pay PKR 8,500" })).toBeTruthy(); // the old invoice first
   });
-  it("cancels only after a second look, and won't offer Starter to a big gym", async () => {
+  it("cancels only after a second look that names the last day", async () => {
     routes["POST /api/billing/cancel"] = {};
     show(<BillingPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Cancel my plan" }));
     expect(sent).toHaveLength(0);
+    expect(screen.getByRole("dialog").textContent).toMatch(/at least 6 months.*until 9 July 2027/);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel my plan" }));
     await waitFor(() => expect(sent[0].path).toBe("/api/billing/cancel"));
-    expect((screen.getByRole("button", { name: "Change to Starter" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("gives support visits nothing to press", async () => {
     show(<BillingPage />, me({ role: "support" }));
@@ -181,7 +181,7 @@ describe("Admin", () => {
   const health = { lastTick: null, clockStopped: true, jobs: [{ job: "billing", startedAt: "2027-01-01T00:00:00Z", finishedAt: null, ok: false, lastOk: null, failures24: 2, error: "boom" }] };
   const over = { gyms: 1, trials: 1, trialsEnding: 0, paying: 0, pastDue: 0, stopped: 0, paused: 0, mrr: 0, waitingInvoices: 1, newLeads: 1, paymentProblems: 0, health };
   const g = { id: "g1", name: "Iron Gym", area: "", city: "Lahore", createdAt: "2027-01-01T00:00:00Z", paused: false, plan: "standard", status: "trialing", trialEndsAt: "2027-01-15T00:00:00Z", currentPeriodEnd: null, cancelAtPeriodEnd: false, members: 5, activeMembers: 4, ownerName: "Olive", ownerPhone: "+923001234567", ownerEmail: null, lastActivity: null, owed: 0, lastAmount: null, paidEver: false };
-  const detail = { ...g, slug: "g", timezone: "Asia/Karachi", suspendedReason: "", nextPlan: null, cancelReason: "", currentPeriodStart: null, activeNow: 4, emailReady: false, staff: [{ id: "s1", name: "Olive", role: "owner", active: true, joined: true, phone: "+923001234567", email: null, twoStep: false, lastActive: null }], invoices: [], visits: [], log: [], devices: [] };
+  const detail = { ...g, slug: "g", timezone: "Asia/Karachi", suspendedReason: "", cancelReason: "", currentPeriodStart: null, activeNow: 4, emailReady: false, staff: [{ id: "s1", name: "Olive", role: "owner", active: true, joined: true, phone: "+923001234567", email: null, twoStep: false, lastActive: null }], invoices: [], visits: [], log: [], devices: [] };
   const admin = me({ gym: null, role: null, user: { ...me().user, isPlatformAdmin: true } });
   beforeEach(() => { nav.path = "/admin"; nav.params = { id: "g1" }; routes = { "GET /api/admin/overview": over, "GET /api/admin/gyms?status=all&q=": [g] }; });
   it("lists gyms and warns when the clock has stopped", async () => {

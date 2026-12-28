@@ -1,6 +1,6 @@
 # How Nafaro bills the gyms
 
-Prices are in one file, `src/lib/pricing.ts`. Change them there and the website, the calculators, the terms, new invoices and the tests follow. Invoices already made keep their amount. The rules are in `src/server/services/billing.ts`.
+Prices are in one file, `src/lib/pricing.ts`. Change them there and the website, the calculators, the terms, new invoices and the tests follow. Invoices already made keep their amount. The rules are in `src/server/services/billing.ts`. The numbers below are today's; the file has the last word.
 
 ## From trial to paid
 
@@ -14,10 +14,10 @@ Prices are in one file, `src/lib/pricing.ts`. Change them there and the website,
 | Every month | A new invoice on the same day of the month. A gym that started on the 31st gets the last day of shorter months |
 
 - **Active members** are counted at the moment the invoice is made: not left, not frozen, not lapsed (more than 30 days late). Members who are late by 30 days or less count.
-- **Starter** is a flat price for up to 100 active members. With more, that invoice and later ones are on Standard. Billing says so before it happens, and the invoice says why.
-- **Standard** is per active member, with a minimum equal to the Starter price, so a small gym can't pay less for more. Set `standard.minimum` to 0 to remove it.
-- Both plans have everything except the fingerprint door, which is on Standard. During the trial it is open to everyone. A gym that has a machine switched on when an invoice is made is billed on Standard, also if it had chosen Starter; Billing and the invoice say so.
-- Moving up works at once and changes the price from the next invoice. Moving down waits for the next invoice, and needs 100 or fewer active members and no door machine switched on.
+- **Three flat plans, by size:** Starter up to 150 active members, Standard up to 300, Large up to 1,000. Nothing is charged per member. The plan of each invoice is the smallest one the gym fits in that day, up or down, so nobody picks a plan. The invoice says when it changed.
+- **More than 1,000 members:** the team agrees a price by hand. Until then the Large price is billed.
+- **The door** is included in Standard and Large. On Starter it adds `starterDoor` to the invoice while a machine is switched on, and the invoice says so. During the trial it is free.
+- **Setting up** isn't billed by the app. The visit, the software and the training are free on every plan. When our team visits to connect Nafaro to a fingerprint machine and door lock the gym already has installed, it charges `machineSetup` once, by hand. That price doesn't cover supplying or fitting a new machine or lock.
 - Dates are the gym's own calendar dates (`gyms.timezone`).
 
 The billing job runs every hour. Running it twice changes nothing. After missed runs it makes one invoice for each month that began since, each due 7 days after it is really made. One gym's error doesn't stop the others; the job then shows as failed under Admin, Jobs and record.
@@ -48,7 +48,7 @@ We chose no end date for the first rule. An owner who never pays loses control o
 
 ## Cancelling and coming back
 
-Cancelling takes effect at the end of the month already invoiced (or of the trial). Nothing is deleted. Coming back starts a new month that day, with 7 days to pay. An unpaid older invoice has to be paid first.
+Cancelling takes effect at the end of the month already invoiced, but not before `minMonths` (6) months from the gym's first invoice; until then the monthly invoices go on, and Billing says so before the owner confirms. In the trial it takes effect when the trial ends and nothing is owed. A stopped gym that cancels ends with its month and isn't invoiced for the rest. Nothing is deleted. Coming back starts a new month that day, with 7 days to pay. An unpaid older invoice has to be paid first.
 
 ## What an admin can do
 

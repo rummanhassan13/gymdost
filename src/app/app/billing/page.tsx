@@ -9,7 +9,7 @@ import { act, api, useApi } from "@/lib/api";
 import { INVOICE_LABEL, SUB_LABEL, type BillingView, type Invoice } from "@/lib/billing-types";
 import { addDays } from "@/lib/dates";
 import { fmtDate, fmtLongDate, num, pkr } from "@/lib/format";
-import { PLAN_LABEL, PRICE_TEXT, PRICING, type BillingPlan } from "@/lib/pricing";
+import { PLAN_LABEL, PLANS, PRICE_TEXT, PRICING } from "@/lib/pricing";
 
 const subTone = { trialing: "info", active: "ok", past_due: "warn", suspended: "bad", cancelled: "neutral" } as const;
 const invTone = { open: "warn", submitted: "info", paid: "ok", void: "neutral" } as const;
@@ -61,7 +61,8 @@ function PayModal({ invoice, view, onClose }: { invoice: Invoice | null; view: B
 function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => void; view: BillingView }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const last = view.periodEnd ? fmtLongDate(addDays(view.periodEnd, -1)) : `the end of your free trial, ${fmtLongDate(view.trialEndsAt)}`;
+  const last = view.periodEnd ? fmtLongDate(addDays(view.endsOn, -1)) : `the end of your free trial, ${fmtLongDate(view.trialEndsAt)}`;
+  const early = !!view.periodEnd && view.endsOn > view.periodEnd;
   return (
     <Modal open={open} onClose={onClose} title="Cancel Nafaro" width={460}>
       <form className="space-y-4" onSubmit={async (e) => {
@@ -71,6 +72,7 @@ function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => vo
         setBusy(false);
         if (ok) onClose();
       }}>
+        {early && <p className="text-sm text-ink-2">Nafaro runs for at least {PRICING.minMonths} months from your first invoice, so your monthly invoices go on until then.</p>}
         <p className="text-sm text-ink-2">Everything keeps working until {last}. After that you can still see and export your records, and you can come back any time.</p>
         <p className="text-sm text-ink-2">If Nafaro controls your fingerprint door, members who are paid up on that day stay let in. Change the machine&apos;s cloud settings when you want it to work on its own.</p>
         <Field label="Why are you leaving? (optional)"><textarea className={`${inputCls} h-20 py-2`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
@@ -90,7 +92,7 @@ function headline(v: BillingView, today: string): { title: string; body: string 
   if (v.status === "suspended") return open.length
     ? { title: "Your plan has stopped", body: "Pay the invoice below and everything works again as soon as we've checked it. Until then you can see and export everything, and your door keeps letting in members who were paid up." }
     : { title: "We're checking your payment", body: "Everything works again as soon as we've seen the money in our account." };
-  if (v.cancelAtPeriodEnd) return { title: "Your plan is cancelled", body: `Everything works until ${fmtLongDate(v.periodEnd ? addDays(v.periodEnd, -1) : v.trialEndsAt)}.` };
+  if (v.cancelAtPeriodEnd) return { title: "Your plan is cancelled", body: `Everything works until ${fmtLongDate(v.periodEnd ? addDays(v.endsOn, -1) : v.trialEndsAt)}.${v.periodEnd && v.endsOn > v.periodEnd ? " Your monthly invoices go on until then." : ""}` };
   if (v.status === "past_due") return { title: "An invoice is overdue", body: `Pay it by ${fmtLongDate(addDays(open.map((i) => i.dueDate).sort()[0] ?? today, PRICING.suspendAfterDays))}, or adding members and payments stops until it's paid.` };
   if (v.status === "trialing") return { title: v.trialDaysLeft ? `${v.trialDaysLeft} ${v.trialDaysLeft === 1 ? "day" : "days"} left in your free trial` : "Your free trial ends today", body: `Every feature is open. Your first invoice comes on ${fmtLongDate(v.trialEndsAt)}, and you have ${PRICING.payWithinDays} days to pay it.` };
   return { title: `${PLAN_LABEL[v.plan]} plan`, body: v.periodEnd ? `This month runs until ${fmtLongDate(addDays(v.periodEnd, -1))}.` : "" };
@@ -109,7 +111,6 @@ export default function BillingPage() {
   if (error) return <><PageHead title="Billing" /><Panel><Empty title={error.message} /></Panel></>;
   if (!v) return <><PageHead title="Billing" /><Panel><p className="p-8 text-center text-sm text-ink-3" role="status">Loading…</p></Panel></>;
   const h = headline(v, today);
-  const choose = (plan: BillingPlan) => run(() => api.post("/api/billing/plan", { plan }), { title: plan === "starter" && v.status !== "trialing" && v.plan !== "starter" ? "You'll move to Starter with your next invoice" : `You're on ${PLAN_LABEL[plan]}` });
   const restart = async () => {
     const r = await run(() => api.post<{ payFirst: boolean }>("/api/billing/restart"));
     if (r?.payFirst) setPaying(v.invoices.find((i) => i.status === "open") ?? null);
@@ -120,7 +121,7 @@ export default function BillingPage() {
       <PageHead title="Billing" sub="What you pay Nafaro. Your members' fees go straight to you and never pass through us." />
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Panel className="p-5">
-          <div className="flex flex-wrap items-center gap-2"><Pill tone={subTone[v.status]}>{SUB_LABEL[v.status]}</Pill>{v.nextPlan && <Pill>{PLAN_LABEL[v.nextPlan]} from the next invoice</Pill>}</div>
+          <div className="flex flex-wrap items-center gap-2"><Pill tone={subTone[v.status]}>{SUB_LABEL[v.status]}</Pill></div>
           <h2 className="mt-3 text-[22px] font-bold leading-tight">{h.title}</h2>
           <p className="mt-1 text-[15px] text-ink-2">{h.body}</p>
           {owner && !v.pausedReason && (
@@ -136,7 +137,8 @@ export default function BillingPage() {
             <>
               <p className="mt-1 font-display text-[34px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>{pkr(v.estimate.amount)}</p>
               <p className="mt-2 text-sm text-ink-2">If you still have {num(v.activeMembers)} active {v.activeMembers === 1 ? "member" : "members"} that day. Members who left, are frozen or are over 30 days late don&apos;t count.</p>
-              {v.estimate.moved && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">{v.estimate.door ? "The fingerprint door is part of Standard and you have a machine switched on" : `Starter covers up to ${PRICING.starter.maxMembers} active members`}, so the next invoice will be on Standard.</p>}
+              {v.estimate.doorFee > 0 && <p className="mt-2 text-sm text-ink-2">{pkr(v.estimate.doorFee)} of it is for the fingerprint door, because you have a machine switched on.</p>}
+              {v.periodEnd && v.estimate.plan !== v.plan && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">At this size your next invoice will be on {PLAN_LABEL[v.estimate.plan]}.</p>}
             </>
           ) : <p className="mt-1 text-[15px] text-ink-2">None. Your plan {v.status === "cancelled" ? "has ended" : "is cancelled"}.</p>}
         </Panel>
@@ -171,16 +173,14 @@ export default function BillingPage() {
 
       {v.status !== "cancelled" && (
         <Panel className="mt-4">
-          <PanelHead title="Plan" sub="Both plans have everything except the fingerprint door, which is on Standard." />
-          <div className="grid gap-3 p-5 md:grid-cols-2">
-            {(["starter", "standard"] as const).map((p) => {
-              const chosen = (v.nextPlan ?? v.plan) === p;
+          <PanelHead title="Plans" sub={`Your plan follows your active members on the day of each invoice. ${PRICE_TEXT.door}.`} />
+          <div className="grid gap-3 p-5 md:grid-cols-3">
+            {PLANS.map((p) => {
+              const yours = (v.periodEnd ? v.plan : v.estimate?.plan) === p;
               return (
-                <div key={p} className={`rounded-[14px] border p-4 ${chosen ? "border-iron" : "border-line"}`}>
-                  <p className="flex items-center gap-2 font-semibold">{PLAN_LABEL[p]} {chosen && <Pill tone="ok"><Check size={12} /> Yours</Pill>}</p>
+                <div key={p} className={`rounded-[14px] border p-4 ${yours ? "border-iron" : "border-line"}`}>
+                  <p className="flex items-center gap-2 font-semibold">{PLAN_LABEL[p]} {yours && <Pill tone="ok"><Check size={12} /> Yours</Pill>}</p>
                   <p className="mt-1 text-sm text-ink-2">{PRICE_TEXT[p]}</p>
-                  {owner && !chosen && !v.pausedReason && <Button size="sm" className="mt-3" disabled={busy || (p === "starter" && v.activeMembers > PRICING.starter.maxMembers)} onClick={() => choose(p)}>Change to {PLAN_LABEL[p]}</Button>}
-                  {!chosen && p === "starter" && v.activeMembers > PRICING.starter.maxMembers && <p className="mt-2 text-xs text-ink-3">You have {num(v.activeMembers)} active members.</p>}
                 </div>
               );
             })}

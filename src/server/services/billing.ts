@@ -1,7 +1,7 @@
 import "server-only";
 import { addDays, addMonths, dayOf, diffDays, todayIn } from "@/lib/dates";
 import { fmtLongDate, pkr } from "@/lib/format";
-import { DOOR_PLANS, monthlyBill, PLAN_LABEL, PRICING, type BillingPlan } from "@/lib/pricing";
+import { monthlyBill, PLAN_LABEL, PRICING, type BillingPlan } from "@/lib/pricing";
 import { normaliseRef } from "@/lib/renewal";
 import type { BillingView, Invoice, SubscriptionStatus } from "@/lib/billing-types";
 import { audit } from "../audit";
@@ -23,7 +23,7 @@ type Mail = { to: string; subject: string; text: string };
 
 interface Sub {
   gymId: string; gymName: string; timezone: string; paused: boolean; today: string;
-  plan: BillingPlan; nextPlan: BillingPlan | null; status: SubscriptionStatus; trialEndsAt: string;
+  plan: BillingPlan; status: SubscriptionStatus; trialEndsAt: string;
   currentPeriodStart: string | null; currentPeriodEnd: string | null; anchorDay: number | null; cancelAtPeriodEnd: boolean;
 }
 
@@ -40,12 +40,24 @@ export async function countActive(tx: Tx, gymId: string): Promise<number> {
   return r.n;
 }
 
-/** The next bill. The door is on Standard only, so a gym with a machine switched on is billed on Standard, also when it chose Starter before it added the machine. */
-async function nextBill(tx: Tx, gymId: string, wanted: BillingPlan, members: number) {
-  const bill = monthlyBill(wanted, members);
-  if (bill.plan !== "starter") return bill;
+/** The next bill: the plan follows the gym's size, and a machine that is switched on adds the door on Starter. */
+async function nextBill(tx: Tx, gymId: string, members: number) {
   const [door] = await tx`select 1 from devices where gym_id = ${gymId} and active limit 1`;
-  return door ? { ...monthlyBill("standard", members), moved: true, door: true } : bill;
+  return monthlyBill(members, !!door);
+}
+
+/**
+ * The day a gym's plan ends if it cancels: the end of the month already invoiced, but not before its first PRICING.minMonths months are over.
+ * In the trial nothing is owed, and a stopped gym isn't held to the rest: it gets no new invoices anyway.
+ */
+async function endsOn(tx: Tx, s: Pick<Sub, "gymId" | "timezone" | "status" | "trialEndsAt" | "currentPeriodEnd" | "anchorDay">): Promise<string> {
+  let end = s.currentPeriodEnd;
+  if (!end) return todayIn(s.timezone, new Date(s.trialEndsAt));
+  if (s.status === "suspended" || s.status === "cancelled") return end;
+  const [{ first }] = await tx`select min(period_start) as first from invoices where gym_id = ${s.gymId} and status <> 'void'`;
+  const least = first ? addMonths(first, PRICING.minMonths) : end;
+  while (end < least) end = addMonths(end, 1, s.anchorDay ?? undefined);
+  return end;
 }
 
 const trialRunning = (s: Pick<Sub, "currentPeriodEnd" | "trialEndsAt">) => !s.currentPeriodEnd && now() < new Date(s.trialEndsAt);
@@ -79,21 +91,20 @@ async function issueInvoice(tx: Tx, s: Sub, start: string): Promise<Mail[]> {
   const anchor = s.anchorDay ?? dayOf(start);
   const end = addMonths(start, 1, anchor);
   const members = await countActive(tx, s.gymId);
-  const wanted = s.nextPlan ?? s.plan;
-  const bill = await nextBill(tx, s.gymId, wanted, members);
-  const note = bill.door
-    ? "A door machine is switched on, and the fingerprint door is part of Standard, so this month is on Standard."
-    : bill.moved
-    ? `You had ${members} active members on this day. Starter covers ${PRICING.starter.maxMembers}, so this month is on Standard.`
-    : bill.plan !== s.plan ? `Plan changed from ${PLAN_LABEL[s.plan]} to ${PLAN_LABEL[bill.plan]}.` : "";
+  const bill = await nextBill(tx, s.gymId, members);
+  const changed = !!s.currentPeriodStart && bill.plan !== s.plan;
+  const note = [
+    changed && `You had ${members} active members on this day, so this month is on ${PLAN_LABEL[bill.plan]}.`,
+    bill.doorFee && `Includes ${pkr(bill.doorFee)} for the fingerprint door.`,
+  ].filter(Boolean).join(" ");
   const due = addDays(s.today, PRICING.payWithinDays);
   const [inv] = await tx`
     insert into invoices (gym_id, number, plan, period_start, period_end, active_members, amount, issued_at, due_date, note)
     values (${s.gymId}, 'GD-' || ${s.today.slice(0, 4)} || '-' || lpad(nextval('invoice_number')::text, 6, '0'), ${bill.plan}, ${start}, ${end}, ${members}, ${bill.amount}, app_now(), ${due}, ${note})
     returning number`;
-  await tx`update subscriptions set plan = ${bill.plan}, next_plan = null, anchor_day = ${anchor}, current_period_start = ${start}, current_period_end = ${end}, updated_at = app_now() where gym_id = ${s.gymId}`;
-  Object.assign(s, { plan: bill.plan, nextPlan: null, anchorDay: anchor, currentPeriodStart: start, currentPeriodEnd: end });
-  await audit({ tx, gymId: s.gymId, actor: SYSTEM }, "Nafaro invoice made", `${inv.number} · ${pkr(bill.amount)} for ${members} active members · due ${due}${bill.moved ? " · moved from Starter to Standard" : ""}`, "invoice", inv.number);
+  await tx`update subscriptions set plan = ${bill.plan}, anchor_day = ${anchor}, current_period_start = ${start}, current_period_end = ${end}, updated_at = app_now() where gym_id = ${s.gymId}`;
+  Object.assign(s, { plan: bill.plan, anchorDay: anchor, currentPeriodStart: start, currentPeriodEnd: end });
+  await audit({ tx, gymId: s.gymId, actor: SYSTEM }, "Nafaro invoice made", `${inv.number} · ${pkr(bill.amount)} for ${members} active members · due ${due}${changed ? ` · now on ${PLAN_LABEL[bill.plan]}` : ""}`, "invoice", inv.number);
   return ownerMail(tx, s, `Nafaro invoice ${inv.number}: ${pkr(bill.amount)}`, `Your Nafaro invoice for ${fmtLongDate(start)} to ${fmtLongDate(addDays(end, -1))} is ready: ${pkr(bill.amount)} for ${members} active members.${note ? ` ${note}` : ""} Please pay by ${fmtLongDate(due)}.`);
 }
 
@@ -112,7 +123,7 @@ export async function advance(tx: Tx, gymId: string): Promise<{ issued: number; 
   for (let i = 0; i < 36; i++) {
     const start = s.currentPeriodEnd ?? (trialRunning(s) ? null : todayIn(s.timezone, new Date(s.trialEndsAt)));
     if (!start || start > s.today) break;
-    if (s.cancelAtPeriodEnd) {
+    if (s.cancelAtPeriodEnd && start >= (await endsOn(tx, s))) {
       await setStatus(tx, s, "cancelled");
       await tx`update subscriptions set cancel_at_period_end = false where gym_id = ${gymId}`;
       await audit({ tx, gymId, actor: SYSTEM }, "Nafaro plan ended", "Cancelled by the owner. The gym's records are kept.");
@@ -253,31 +264,13 @@ export async function startOnlinePayment(gymId: string, invoiceId: string) {
 }
 
 /* ---------- what the owner can change ---------- */
-export async function requestPlan(gymId: string, who: Who, plan: BillingPlan) {
-  return withSystem(async (tx) => {
-    const s = await lockSub(tx, gymId);
-    if (s.status === "cancelled") throw new AppError("cancelled", "Start your plan again first.");
-    if (plan === (s.nextPlan ?? s.plan)) return;
-    if (plan === "starter") {
-      const n = await countActive(tx, gymId);
-      if (n > PRICING.starter.maxMembers) throw new AppError("too_many", `Starter is for up to ${PRICING.starter.maxMembers} active members. You have ${n}.`);
-      const [d] = await tx`select name from devices where gym_id = ${gymId} and active limit 1`;
-      if (d) throw new AppError("door_in_use", `Starter doesn't include the fingerprint door. Switch off "${d.name}" under Door & check-ins first.`);
-    }
-    // More features open at once; the price changes with the next invoice. Moving down waits for the next invoice.
-    if (plan === "standard" || trialRunning(s)) await tx`update subscriptions set plan = ${plan}, next_plan = null, updated_at = app_now() where gym_id = ${gymId}`;
-    else await tx`update subscriptions set next_plan = ${plan === s.plan ? null : plan}, updated_at = app_now() where gym_id = ${gymId}`;
-    await audit({ ...who, tx, gymId }, "Changed Nafaro plan", `To ${PLAN_LABEL[plan]}${plan === "starter" && !trialRunning(s) && plan !== s.plan ? " from the next invoice" : ""}`);
-  });
-}
-
 export async function cancelPlan(gymId: string, who: Who, reason: string) {
   await withSystem(async (tx) => {
     const s = await lockSub(tx, gymId);
     if (s.status === "cancelled") throw new AppError("cancelled", "This plan has already ended.");
     if (s.cancelAtPeriodEnd) return;
     await tx`update subscriptions set cancel_at_period_end = true, cancel_reason = ${reason}, updated_at = app_now() where gym_id = ${gymId}`;
-    await audit({ ...who, tx, gymId }, "Cancelled Nafaro", `Ends ${s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt))}${reason ? ` · ${reason}` : ""}`);
+    await audit({ ...who, tx, gymId }, "Cancelled Nafaro", `Ends ${await endsOn(tx, s)}${reason ? ` · ${reason}` : ""}`);
   });
   await deliver((await withSystem((tx) => advance(tx, gymId))).mails); // a stopped gym past its month ends straight away
 }
@@ -356,23 +349,15 @@ export async function billingView(tx: Tx, gymId: string): Promise<BillingView> {
   const today = todayIn(s.timezone, now());
   const activeMembers = await countActive(tx, gymId);
   const nextOn: string = s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt));
-  const bill = await nextBill(tx, gymId, s.nextPlan ?? s.plan, activeMembers);
+  const bill = await nextBill(tx, gymId, activeMembers);
+  const ends = await endsOn(tx, { ...s, gymId } as unknown as Sub);
   const provider = onlineProvider();
   return {
-    plan: s.plan, nextPlan: s.nextPlan, status: s.status, pausedReason: s.paused ? s.suspendedReason || "No reason given" : null,
+    plan: s.plan, status: s.status, pausedReason: s.paused ? s.suspendedReason || "No reason given" : null,
     trialEndsAt: s.trialEndsAt, trialDaysLeft: s.status === "trialing" ? Math.max(0, diffDays(todayIn(s.timezone, new Date(s.trialEndsAt)), today)) : null,
-    periodStart: s.currentPeriodStart, periodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd, activeMembers,
-    estimate: s.status === "cancelled" || s.cancelAtPeriodEnd ? null : { ...bill, on: nextOn < today ? today : nextOn },
+    periodStart: s.currentPeriodStart, periodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd, endsOn: ends, activeMembers,
+    estimate: s.status === "cancelled" || (s.cancelAtPeriodEnd && ends <= nextOn) ? null : { ...bill, on: nextOn < today ? today : nextOn },
     invoices: (await tx`select ${INVOICE_COLS(tx)} from invoices where gym_id = ${gymId} order by issued_at desc, number desc`) as unknown as Invoice[],
     payTo: payTo(), online: provider ? { label: provider.label, test: provider.test } : null,
   };
-}
-
-/**
- * For the parts that only some plans include. The door part calls this before a device is added or switched on.
- * During the trial everything is open.
- */
-export async function requirePlanFeature(tx: Tx, gymId: string, feature: "door") {
-  const [s] = await tx`select plan, status from subscriptions where gym_id = ${gymId}`;
-  if (feature === "door" && s && s.status !== "trialing" && !DOOR_PLANS.includes(s.plan)) throw new AppError("plan", "The fingerprint door is part of the Standard plan. The owner can change the plan under Billing.", 402);
 }

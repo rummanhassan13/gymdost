@@ -91,7 +91,7 @@ describe("gyms", () => {
     expect((await admin.post(`/api/admin/gyms/${a.gymId}/action`, { action: "extend_trial", days: 7 })).error?.code).toBe("paying");
     const o = await admin.ok(GET, "/api/admin/overview");
     expect(o.paying).toBe(1);
-    expect(o.mrr).toBe(2500);
+    expect(o.mrr).toBe(4500);
   });
   it("pauses and reopens a gym with a reason, without charging for the pause", async () => {
     expect((await admin.post(`/api/admin/gyms/${b.gymId}/action`, { action: "pause", reason: "" })).status).toBe(422);
@@ -116,7 +116,7 @@ describe("invoices waiting", () => {
     const [i] = (await b.owner.ok(GET, "/api/billing")).invoices;
     await b.owner.ok(POST, `/api/billing/invoices/${i.id}/submit`, { ref: "TYPO-55501", method: "raast" });
     const w = await admin.ok(GET, "/api/admin/invoices?status=submitted");
-    expect(w.invoices).toMatchObject([{ gym: "Beta Fitness", ref: "TYPO-55501", amount: 2500 }]);
+    expect(w.invoices).toMatchObject([{ gym: "Beta Fitness", ref: "TYPO-55501", amount: 4500 }]);
     await admin.ok(POST, `/api/admin/invoices/${i.id}`, { action: "send_back", reason: "No transfer with this ID" });
     let [j] = (await b.owner.ok(GET, "/api/billing")).invoices;
     expect(j).toMatchObject({ status: "open", sentBackReason: "No transfer with this ID", ref: null });
@@ -141,7 +141,7 @@ describe("support visits", () => {
     await admin.ok(POST, `/api/admin/gyms/${a.gymId}/visit`, { reason: "Owner asked why a member is blocked" });
     expect((await admin.ok(GET, "/api/me")).role).toBe("support");
     expect((await admin.get("/api/staff")).status).toBe(200);
-    for (const [m, p] of [["PATCH", "/api/gym"], ["POST", "/api/staff"], ["POST", "/api/billing/cancel"], ["POST", "/api/billing/plan"]] as const) expect((await admin.call(m, p, { name: "x" })).status, p).toBe(403);
+    for (const [m, p] of [["PATCH", "/api/gym"], ["POST", "/api/staff"], ["POST", "/api/billing/cancel"]] as const) expect((await admin.call(m, p, { name: "x" })).status, p).toBe(403);
     const [v] = await a.owner.ok(GET, "/api/support-visits");
     expect(v).toMatchObject({ adminName: "Platform Person", reason: "Owner asked why a member is blocked", endedAt: null });
     expect(Date.parse(v.expiresAt) - Date.parse(v.startedAt)).toBe(3_600_000);
