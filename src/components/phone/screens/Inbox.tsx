@@ -127,6 +127,7 @@ function Checking({ item, said, reload, onDone }: { item: InboxItem; said: Said 
   const [now, setNow] = useState<"look" | "pick" | "reject" | null>(null);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { const s = top.current?.closest("[data-sheet]"); if (s) s.scrollTop = 0; }, []); // the next one starts at its picture
+  useEffect(() => { if (c.late) top.current?.querySelector("[aria-label=Warnings]")?.scrollIntoView?.({ behavior: "smooth", block: "center" }); }, [c.late]); // something new to read before trying again
   const { m, n, flags, stop, pending, plan, short, missing } = c;
   const values = [n ? pkr(n) : null, c.method && METHOD_LABEL[c.method], c.txnId && `ID ${c.txnId}`].filter(Boolean).join(" · ");
   const end = endLine(item);

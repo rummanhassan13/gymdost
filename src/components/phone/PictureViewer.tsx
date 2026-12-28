@@ -44,7 +44,7 @@ export function PictureViewer({ src, alt, caption, onClose }: { src: string; alt
 
   const down = (e: PointerEvent) => {
     if (e.button > 0 || fingers.current.size > 1) return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* already lifted: it only matters for fingers that leave the picture */ }
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     begin(fingers.current.size > 1);
     setMoving(true);

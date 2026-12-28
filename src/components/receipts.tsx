@@ -183,6 +183,8 @@ export function useReceipt(item: InboxItem, { reload, onDone }: { reload: () => 
     setBusy(false);
   };
   return {
+    /** How many warnings only came up on confirming. */
+    late: extra.length,
     today, canDesk, canAccept, busy, m, n, amount, txnId, paid, method, flags, stop, pending, plan, short, missing, until, effect, accept, setAccept, why, setWhy,
     type, leave, pickMethod, pickMember: (id: string) => save({ memberId: id }), confirm, reject, reopen, canReopen: canDesk && (item.status === "rejected" || !!item.payment?.reversed),
   };
@@ -196,7 +198,7 @@ export function RejectModal({ check, onClose }: { check: Pick<ReceiptCheck, "bus
     <Modal open onClose={onClose} title="Reject this screenshot" width={460}>
       <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); if (reason.trim().length >= 3 && !check.busy && await check.reject(reason.trim())) onClose(); }}>
         <div className="flex flex-wrap gap-2">
-          {REJECT_REASONS.map((r) => <Button key={r} type="button" size="sm" aria-pressed={reason === r} className="h-auto min-h-8 whitespace-normal py-1.5 text-left app:min-h-12 app:w-full app:justify-start app:px-4 app:text-[16px]" variant={reason === r ? "dark" : "outline"} onClick={() => setReason(r)}>{r}</Button>)}
+          {REJECT_REASONS.map((r) => <Button key={r} type="button" size="sm" aria-pressed={reason === r} className="h-auto min-h-8 whitespace-normal py-1.5 text-left app:!h-auto app:min-h-12 app:w-full app:justify-start app:!whitespace-normal app:px-4 app:text-[16px]" variant={reason === r ? "dark" : "outline"} onClick={() => setReason(r)}>{r}</Button>)}
         </div>
         <Field label="Reason" hint="The member sees this on their fee page."><input className={inputCls} value={reason} maxLength={200} enterKeyHint="done" onChange={(e) => setReason(e.target.value)} /></Field>
         <Actions>

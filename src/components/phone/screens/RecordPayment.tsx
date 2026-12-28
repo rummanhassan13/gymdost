@@ -66,7 +66,7 @@ export function PaymentFormPhone({ member, payments, onChange, onDone }: { membe
       <p className="text-[14px] leading-snug text-ink-3">Payments can&apos;t be deleted. If there&apos;s a mistake, the owner can reverse it with a reason.</p>
 
       <Foot note={<Outcome f={f} />}>
-        <Button type="submit" variant="primary" size="lg" className="w-full whitespace-normal text-center leading-tight" disabled={f.busy || f.missing}>{f.button}</Button>
+        <Button type="submit" variant="primary" size="lg" className="w-full !whitespace-normal text-center leading-tight" disabled={f.busy || f.missing}>{f.button}</Button>
       </Foot>
     </form>
   );
@@ -106,7 +106,7 @@ export function RecordedPhone({ done, onClose, onAgain }: { done: Recorded; onCl
           <Button variant="primary" size="lg" className="w-full" onClick={leave}>Done</Button>
           <div className="flex gap-2.5 [&>*]:flex-1">
             {done.paymentId && <Link href={`/app/payments/${done.paymentId}`} onClick={onClose} className="inline-flex h-12 items-center justify-center rounded-[12px] border border-line-strong text-[16px] font-medium active:bg-chalk">Receipt</Link>}
-            <Button onClick={onAgain} className="app:px-2">Record another</Button>
+            <Button onClick={onAgain} className="app:!px-2">Record another</Button>
           </div>
         </div>
       </Foot>
