@@ -1,0 +1,52 @@
+ok   door machine
+ok   owner-today-computer
+ok   owner-members-computer
+ok   owner-renewals-computer
+ok   owner-inbox-computer
+ok   owner-inbox-open-computer
+ok   owner-door-computer
+ok   owner-payments-computer
+ok   owner-whatsapp-computer
+ok   owner-whatsapp-send-computer
+ok   owner-member-computer
+ok   owner-today-phone
+ok   owner-members-phone
+ok   owner-renewals-phone
+ok   owner-inbox-phone
+ok   owner-inbox-open-phone
+ok   owner-door-phone
+ok   owner-payments-phone
+ok   owner-whatsapp-phone
+ok   owner-whatsapp-send-phone
+ok   owner-member-phone
+ok   owner-requests-computer
+ok   owner-settings-computer
+ok   owner-billing-computer
+ok   owner-import-computer
+ok   owner-import-sample
+ok   owner-account-computer
+ok   owner-add-member
+ok   receipt
+ok   landing pictures
+ok   check-in page
+ok   invoice
+ok   audit trail and history
+ok   inbox done
+ok   dead link
+ok   desk-today-computer
+ok   desk-take-payment-computer
+ok   desk-today-phone
+ok   desk-take-payment-phone
+ok   member phone
+ok   admin
+errors on home computer: none
+ok   chat computer
+errors on home phone: none
+ok   chat phone
+ok   website and chat
+ok   website
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:4300
+- Network:       http://127.0.0.1:4300
+✓ Ready in 111ms
+✓ Running next.config.ts took 32ms
