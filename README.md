@@ -1,48 +1,78 @@
-# GymDost — clickable demo
+# Nafaro
 
-Fee collection and door access for gyms in Pakistan. This is the **clickable demo** for sales visits and team review: every screen works, but WhatsApp, payments and the fingerprint device are simulated and the data lives in the browser (`localStorage`).
+Gym management for gyms in Pakistan: members, fees and renewals, WhatsApp reminders sent with one tap, payment screenshots read and matched, fingerprint door and QR check-in, staff roles, a phone app, and billing for selling it to many gyms. Each gym's data is kept apart inside the database.
 
-## What's in it
+**Put it online:** [docs/HOSTINGER.md](docs/HOSTINGER.md), step by step and without a terminal.
 
-| Route | What it shows |
-| --- | --- |
-| `/` | Marketing landing page: fee-loop animation, leak calculator, how it works, FAQ, setup-visit form (simulated) |
-| `/pricing` | Starter (PKR 2,500 up to 100 members) and Standard (PKR 25 per active member), price calculator |
-| `/security` | Plain-language data protection page (English + Urdu lines) |
-| `/app` | Owner dashboard: fees collected vs expected, screenshots waiting, renewals needing a nudge, check-ins by hour, evening WhatsApp summary, audit trail |
-| `/app/inbox` | Payment inbox: receipt screenshots read, matched to members, flagged (duplicate, short amount, unknown number, old receipt); one-tap confirm renews the member, reopens the door and sends a receipt |
-| `/app/renewals` | Overdue / due today / next 7 days, last reminder status, bulk remind |
-| `/app/members` | Filters, search, bulk remind, add member, member drawer (pay, remind, freeze, extend, 24 h door override, reverse payment) |
-| `/app/payments` | Ledger, cash by staff, reversals (no deletes), audit trail, CSV export |
-| `/app/attendance` | Device status, simulate a fingerprint/QR scan, live feed, turned-away list, printable QR |
-| `/app/whatsapp` | Three sending modes (click-to-send, shared number, own number via simulated Embedded Signup), templates in English / Roman Urdu / Urdu, schedule, usage and Meta fees, message log |
-| `/app/import` | CSV import with column mapping, phone clean-up, duplicate detection and a messy sample sheet |
-| `/app/settings` | Gym profile, plans, staff roles and 2-step login, export everything, reset demo |
+## What is in it
 
-Use the **Owner / Receptionist** switch in the sidebar to show role differences. **Reset demo data** restores the sample gym. Sample data regenerates each day so dates stay realistic.
+| Who | Where | What |
+| --- | --- | --- |
+| Visitors | `/`, `/pricing`, `/security`, `/privacy`, `/terms` | The website, with a chat and a "Book a demo" form |
+| Gym owner and staff | `/app` | Today, inbox, renewals, members, payments, requests, door, WhatsApp, import, billing, settings. On a phone it installs as an app: `/get-app` |
+| Gym members | `/p/…`, `/c/…` | See the fee and send a receipt; check in with the QR code at the entrance |
+| You | `/admin` | Gyms, invoices, demo requests, support visits, health |
 
-## Run it
+Built with Next.js 16, React 19, TypeScript, Tailwind 4 and Postgres.
 
-```bash
-npm install
-npm run dev     # http://localhost:3000
-npm run build   # production build
+## Where things are
+
+```
+src/app          pages and the API (one folder per address)
+src/components   what the pages are made of; phone/ is the phone app, landing/ the website
+src/server       the business rules: services/, jobs/ (the clock), receipts/, billing/, chat/
+src/lib          rules shared by server and screens: dates, prices, wording, company details
+db/migrations    the database, as numbered SQL files. Applied ones never change
+gateway          a small Cloudflare Worker for fingerprint machines
+scripts          setting up, deploying, backups, the demo gym
+tests, e2e       tests against a real database, and clicks through a real browser
+docs             the guides below
 ```
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Zustand (persisted to localStorage) · lucide-react · papaparse · qrcode.
+## Run it on your computer
 
-## Code map
+You need Node 22 and Postgres 15 or newer.
 
-- `src/lib/seed.ts` — sample gym generator (members, payments, inbox receipts, check-ins, messages, audit)
-- `src/lib/store.ts` — all actions (confirm screenshot, record/reverse payment, reminders, freeze/extend, scans, import) and the monthly numbers
-- `src/lib/status.ts` — member status and the door-access rule (grace period)
-- `src/lib/templates.ts` — WhatsApp templates in three languages and Meta billing category
-- `src/components/gym.tsx` — shared product pieces (receipt, reminder and payment modals, member drawer)
+```
+npm ci
+cp .env.example .env.local        # set DATABASE_URL, APP_SECRET and GATEWAY_SECRET
+export $(grep -v '^#' .env.local | xargs)
+npm run db:migrate
+npm run dev                       # http://localhost:3000, then /signup for a gym of your own
+```
 
-## Moving to the real MVP
+`npm run demo-gym -- --email demo@example.com` makes a made-up gym with about 140 members and 75 days of fees, visits and reminders, and prints its password. Add `--fresh` to make it again with today's dates. Its phone numbers belong to nobody.
 
-The demo maps one-to-one onto the approved spec (Next.js + Supabase + an always-on Node service for WhatsApp webhooks and ZKTeco ADMS). Replace `src/lib/store.ts` actions with Supabase queries/RPCs behind Row Level Security, and the simulated parts with:
+## Check a change
 
-- WhatsApp: Gupshup Partner API + Meta Embedded Signup (Coexistence) — `sendReminders`, `connectOwnNumber`
-- Receipt reading: a vision model with structured output feeding `inbox`
-- Door: ADMS endpoints (`/iclock/cdata`, `/iclock/getrequest`) — `simulateCheckin`, `syncDevice`
+```
+npm run typecheck
+npm test                          # needs a local Postgres, see tests/helpers/global.ts
+npx next build && npx playwright test
+```
+
+## From a change to the live site
+
+1. Work on a branch and open a pull request. **Checks** runs all tests.
+2. Merge it into `main`. **Checks** runs again.
+3. When it is green, **Hostinger** updates the database, uploads what changed and waits until the new version answers.
+
+Never commit real settings, people or phone numbers: this repository is public. Settings live in Hostinger and in GitHub's secrets.
+
+## Guides
+
+| Guide | About |
+| --- | --- |
+| [HOSTINGER](docs/HOSTINGER.md) | Going online, updates, and what to do when something is wrong |
+| [DEPLOY](docs/DEPLOY.md) | Other hosting, the chat, emails, backups, and the list before the first real gym |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | How it is built, and the rules for changing it |
+| [PHONE-APP](docs/PHONE-APP.md) | Installing the phone app, and how it works |
+| [DOOR](docs/DOOR.md) | Fingerprint machines: what is proven and what still needs a real one |
+| [BILLING](docs/BILLING.md) | How gyms are billed |
+| [NAMES](docs/NAMES.md) | Where the old name, GymDost, is still used and why |
+
+## Not finished on purpose
+
+- **Automatic WhatsApp.** Staff send each message with one tap. The place for a provider is `delivery()` in `src/server/services/messages.ts`.
+- **Online card payments from gyms.** Owners pay by transfer. The place for a payment company is `src/server/billing/provider.ts`.
+- **Company details.** `src/lib/company.ts` still has blanks. The build for nafaro.app stops until they are filled in.

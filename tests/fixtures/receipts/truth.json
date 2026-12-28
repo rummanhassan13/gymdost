@@ -1,0 +1,247 @@
+[
+ {
+  "file": "jc-1.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-22T10:42",
+   "txn": "031245778901",
+   "sender": "BILAL AHMED",
+   "to": "IRON HOUSE FITNESS",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "jc-2.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 3500,
+   "paid": "2026-12-19T20:05",
+   "txn": "031299884410",
+   "sender": "Sana Iqbal",
+   "to": "IRON HOUSE FITNESS",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "ep-1.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 4500,
+   "paid": "2026-12-22T10:42",
+   "txn": "37845120993",
+   "sender": "HAMZA TARIQ",
+   "to": "IRON HOUSE FITNESS",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "ep-2.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 12000,
+   "paid": "2026-12-05T21:18",
+   "txn": "38811207754",
+   "sender": "MARYAM YOUSAF",
+   "to": "IRON HOUSE FITNESS",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "ra-1.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-22T10:42",
+   "txn": "RST20261222104233178",
+   "sender": "USMAN GHANI",
+   "to": "IRON HOUSE FITNESS",
+   "method": "raast"
+  }
+ },
+ {
+  "file": "ra-2.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 6500,
+   "paid": "2026-12-21T19:09",
+   "txn": "SMPL9F27C41D8830",
+   "sender": "Adeel Khan",
+   "to": "IRON HOUSE FITNESS",
+   "method": "raast"
+  }
+ },
+ {
+  "file": "sp-1.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-22T10:42",
+   "txn": "6A41F0C27B93",
+   "sender": "Zara Malik",
+   "to": "IRON HOUSE FITNESS",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "np-1.png",
+  "set": "tune",
+  "truth": {
+   "amount": 7500,
+   "paid": "2026-12-20T18:31",
+   "txn": "6766b1f2a94c5d0017e83b21",
+   "sender": "FAIZAN RAZA",
+   "to": "IRON HOUSE FITNESS",
+   "method": "raast"
+  }
+ },
+ {
+  "file": "bk-1.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-22T10:42",
+   "txn": "FT26356K8QZT",
+   "sender": "ASAD MEHMOOD",
+   "to": "IRON HOUSE FITNESS",
+   "method": "bank"
+  }
+ },
+ {
+  "file": "bk-2.jpg",
+  "set": "tune",
+  "truth": {
+   "amount": 9000,
+   "paid": "2026-12-18T15:27",
+   "txn": "481920375512",
+   "sender": "NIDA HASSAN",
+   "to": "IRON HOUSE FITNESS",
+   "method": "bank"
+  }
+ },
+ {
+  "file": "held-jc.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 4000,
+   "paid": "2026-11-23T19:55",
+   "txn": "031377120456",
+   "sender": "KASHIF NAWAZ",
+   "to": "POWER ZONE GYM",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "held-ep.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 2800,
+   "paid": "2026-11-30T23:07",
+   "txn": "39120084417",
+   "sender": "Rabia Shah",
+   "to": "Power Zone Gym",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "held-ra.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 15000,
+   "paid": "2026-12-07T13:20",
+   "txn": "PZ7741290385526",
+   "sender": "TALHA SIDDIQUI",
+   "to": "POWER ZONE GYM",
+   "method": "raast"
+  }
+ },
+ {
+  "file": "held-sp.webp",
+  "set": "held",
+  "truth": {
+   "amount": 3250,
+   "paid": "2026-12-11T09:03",
+   "txn": "D27C-88F1-40B6",
+   "sender": "Hira Javed",
+   "to": "POWER ZONE GYM",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "held-np.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 5500,
+   "paid": "2026-12-14T17:48",
+   "txn": "675d9a3be7714c0012fd6608",
+   "sender": "Omer Farooq",
+   "to": "POWER ZONE GYM",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "held-bk.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 8000,
+   "paid": "2026-12-09T16:15",
+   "txn": "TRX-2612-0094-7731",
+   "sender": "SAAD RAFIQ",
+   "to": "POWER ZONE GYM",
+   "method": "bank"
+  }
+ },
+ {
+  "file": "held-photo.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 6000,
+   "paid": "2026-12-12T14:36",
+   "txn": "031455902217",
+   "sender": "ANUM TAHIR",
+   "to": "POWER ZONE GYM",
+   "method": "wallet"
+  }
+ },
+ {
+  "file": "held-small.jpg",
+  "set": "held",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-16T12:05",
+   "txn": "IB4471902358",
+   "sender": "DANISH ALI",
+   "to": "POWER ZONE GYM",
+   "method": "bank"
+  }
+ },
+ {
+  "file": "trick.jpg",
+  "set": "other",
+  "truth": {
+   "amount": 100,
+   "paid": "2026-12-22T10:42",
+   "txn": "031200000077",
+   "sender": "TEST SENDER",
+   "to": "IRON HOUSE FITNESS",
+   "method": "other"
+  }
+ },
+ {
+  "file": "failed.jpg",
+  "set": "other",
+  "truth": {
+   "amount": 5000,
+   "paid": "2026-12-22",
+   "txn": "031200000188",
+   "sender": "BILAL AHMED",
+   "to": "IRON HOUSE FITNESS",
+   "method": "other"
+  }
+ },
+ {
+  "file": "notreceipt.jpg",
+  "set": "other",
+  "truth": null
+ }
+]

@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import { num } from "@/lib/format";
-
-export function priceFor(members: number) {
-  if (members <= 100) return 2500;
-  return Math.max(2500, members * 25);
-}
+import { monthlyBill, PLAN_LABEL, priceFor, PRICING } from "@/lib/pricing";
 
 function Slider({ label, value, min, max, step, onChange, fmt }: { label: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void; fmt: (n: number) => string }) {
   return (
@@ -29,12 +25,12 @@ export function LeakCalculator() {
   const leak = Math.round((billed * late) / 100);
   const price = priceFor(members);
   return (
-    <div className="grid gap-8 rounded-[20px] border border-line bg-paper p-6 md:grid-cols-[1fr_1fr] md:p-8">
+    <div className="grid gap-8 rounded-panel border border-line bg-paper p-6 md:grid-cols-[1fr_1fr] md:p-8">
       <div className="space-y-6">
         <Slider label="Active members" value={members} min={40} max={600} step={10} onChange={setMembers} fmt={(n) => num(n)} />
         <Slider label="Monthly fee" value={fee} min={2000} max={12000} step={500} onChange={setFee} fmt={(n) => `PKR ${num(n)}`} />
         <Slider label="Renewals paid late or not at all" value={late} min={2} max={30} step={1} onChange={setLate} fmt={(n) => `${n}%`} />
-        <p className="text-xs text-ink-3">Set the last slider to what you see at your gym. We&apos;re still collecting real figures from Lahore gyms, so treat the 10% starting point as a guess.</p>
+        <p className="text-[13px] text-ink-3">Set the last slider to what you see at your gym. The 10% it starts at is only an example, not a measured figure.</p>
       </div>
       <div className="flex flex-col justify-center rounded-[16px] bg-iron p-6 text-white">
         <p className="text-sm text-white/70">Fees slipping through each month</p>
@@ -44,7 +40,7 @@ export function LeakCalculator() {
         <p className="mt-3 text-sm text-white/70">out of PKR {num(billed)} you bill.</p>
         <div className="mt-6 border-t border-white/15 pt-4 text-sm">
           <p>
-            GymDost for {num(members)} members: <span className="font-semibold">PKR {num(price)} a month</span>
+            Nafaro for {num(members)} members: <span className="font-semibold">PKR {num(price)} a month</span>
           </p>
           <p className="mt-1 text-white/70">It pays for itself if it recovers {Math.max(1, Math.ceil(price / fee))} late {Math.ceil(price / fee) === 1 ? "fee" : "fees"} a month.</p>
         </div>
@@ -55,16 +51,16 @@ export function LeakCalculator() {
 
 export function PriceCalculator() {
   const [members, setMembers] = useState(220);
-  const price = priceFor(members);
+  const { plan, amount } = monthlyBill(members);
   return (
-    <div className="rounded-[20px] border border-line bg-paper p-6">
-      <Slider label="Active members" value={members} min={20} max={800} step={10} onChange={setMembers} fmt={(n) => num(n)} />
+    <div className="rounded-panel border border-line bg-paper p-6">
+      <Slider label="Active members" value={members} min={20} max={PRICING.large.maxMembers} step={10} onChange={setMembers} fmt={(n) => num(n)} />
       <p className="mt-6 text-sm text-ink-2">Your monthly price</p>
       <p className="font-display text-[40px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
-        PKR {num(price)}
+        PKR {num(amount)}
       </p>
       <p className="mt-2 text-sm text-ink-3">
-        {members <= 100 ? "Starter: flat price up to 100 members." : `Standard: PKR 25 × ${num(members)} active members. Frozen and lapsed members are free.`}
+        {PLAN_LABEL[plan]}: one flat price up to {num(PRICING[plan].maxMembers)} active members, fingerprint door included. Frozen and lapsed members don&apos;t count.
       </p>
     </div>
   );

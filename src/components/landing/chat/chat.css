@@ -1,0 +1,75 @@
+/* The website's chat: where the button and the panel sit, and how they move. Colors and spacing are Tailwind classes. */
+.chat-launcher,
+.chat-panel,
+.chat-shade {
+  position: fixed;
+  z-index: 40;
+}
+.chat-launcher {
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transition: opacity 220ms cubic-bezier(.16, 1, .3, 1), transform 420ms cubic-bezier(.16, 1, .3, 1), background-color 220ms;
+}
+.chat-launcher[inert] { opacity: 0; transform: scale(.9); }
+
+/* Phones, also lying on their side: a sheet over the page. --vv-* is the part of the screen the keyboard leaves free. */
+.chat-panel {
+  left: 0;
+  right: 0;
+  top: calc(var(--vv-top, 0px) + 12px);
+  height: calc(var(--vv-height, 100dvh) - 12px);
+  border-radius: 16px 20px 0 0;
+  transition: opacity 220ms cubic-bezier(.16, 1, .3, 1), transform 420ms cubic-bezier(.16, 1, .3, 1);
+}
+.chat-panel[inert] { opacity: 0; transform: translateY(100%); }
+.chat-shade { inset: 0; transition: opacity 320ms cubic-bezier(.16, 1, .3, 1); }
+.chat-shade[inert] { opacity: 0; }
+.chat-composer { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+
+@media (min-width: 640px) and (min-height: 480px) {
+  .chat-launcher { right: 24px; bottom: 24px; }
+  .chat-panel {
+    left: auto;
+    right: 24px;
+    top: auto;
+    bottom: calc(24px + var(--vv-below, 0px));
+    width: 384px;
+    height: min(620px, var(--vv-height, 100dvh) - 48px);
+    border-radius: 16px;
+    transform-origin: 100% 100%;
+    transition-duration: 220ms, 320ms;
+  }
+  .chat-panel[inert] { transform: translateY(16px) scale(.97); }
+  .chat-shade { display: none; }
+}
+@starting-style {
+  .chat-launcher, .chat-panel, .chat-shade { opacity: 0; }
+  .chat-launcher { transform: translateY(12px); }
+  .chat-panel { transform: translateY(40px); }
+}
+
+/* On the light part of the panel a yellow outline is too weak to see. */
+.chat-light :focus-visible { outline-color: var(--color-iron); }
+
+.chat-in { animation: chat-in 320ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Distances are in the mark's own units: the arms stand 332 either side of the dot. */
+.chat-dot { transition: transform 320ms cubic-bezier(.16, 1, .3, 1); }
+.chat-dot-moving { animation: chat-dot 900ms ease-in-out infinite alternate; }
+@keyframes chat-dot {
+  from { transform: translate(-128px, -10px); }
+  50% { transform: translate(0, 58px); }
+  to { transform: translate(128px, -10px); }
+}
+@media (hover: hover) {
+  .chat-launcher:hover .chat-dot:not(.chat-dot-moving) { transform: translateY(-64px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-launcher, .chat-panel, .chat-shade, .chat-dot { transition: none; }
+  .chat-in, .chat-dot-moving { animation: none; }
+  .chat-launcher:hover .chat-dot { transform: none; }
+}

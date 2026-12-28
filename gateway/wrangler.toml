@@ -1,0 +1,15 @@
+name = "gymdost-door"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# Machines call plain http://. The workers.dev address answers http too, but its name is long to type on a keypad.
+workers_dev = true
+
+# Your own short address. Needs a domain on Cloudflare, with "Always Use HTTPS" OFF for it (see README).
+# routes = [{ pattern = "door.example.com", custom_domain = true }]
+
+[vars]
+APP_URL = "https://your-app.example.com"
+# GATEWAY_SECRET is a secret, never written here:  npx wrangler secret put GATEWAY_SECRET
+
+[triggers]
+crons = ["*/5 * * * *"]

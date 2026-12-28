@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  },
+  "buildCommand": "npm run vercel-build",
+  "regions": [
+    "bom1"
+  ],
+  "crons": [
+    {
+      "path": "/api/jobs/tick",
+      "schedule": "15 5 * * *"
+    }
+  ]
+}
