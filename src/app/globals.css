@@ -149,6 +149,9 @@
 .push-leave { animation: push-leave 200ms cubic-bezier(.4,0,1,.8) forwards; }
 .wait { background: var(--color-line); animation: wait 1.3s ease-in-out infinite; }
 .dot-bounce { animation: dot-bounce 620ms infinite; }
+/* Once: the logo's dot falls into its bowl when money is recorded. */
+@keyframes dot-drop { from { opacity: 0; transform: translateY(-330px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 25% { opacity: 1; } 62% { transform: translateY(46px); animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 82% { transform: translateY(-20px); } }
+.dot-drop { animation: dot-drop 340ms 140ms backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .screen-in, .fade-come, .sheet-come, .push-come, .wait, .dot-bounce { animation: none; }
+  .screen-in, .fade-come, .sheet-come, .push-come, .wait, .dot-bounce, .dot-drop { animation: none; }
 }

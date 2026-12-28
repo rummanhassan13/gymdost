@@ -1,7 +1,7 @@
 "use client";
 import { ChevronLeft, X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { useCloseOnBack, useKeyboard } from "./use-phone";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCloseOnBack, useKeyboard, usePhone } from "./use-phone";
 
 const LEAVE = 190;
 /** Closes with a movement: plays it, then tells the owner. */
@@ -19,6 +19,13 @@ function useLeave(onClose: () => void) {
   return { leaving, leave };
 }
 
+const Leave = createContext<(() => void) | null>(null);
+/** Closes the sheet this is in with its own movement. Null outside one. */
+export const useLeaveSheet = () => useContext(Leave);
+
+/** Moves the focus into what just opened, unless a field in it already asked for it (autoFocus). */
+const focusOn = (el: HTMLElement | null) => { if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); };
+
 /** A panel that comes up from the bottom. Drag it down, tap beside it, or press Back to close. */
 export function Sheet({ onClose, title, children, foot }: { onClose: () => void; title: string; children: ReactNode; /** Stays in view under the scrolling part */ foot?: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
@@ -27,7 +34,7 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
   const [drag, setDrag] = useState<number | null>(null);
   const from = useRef<{ y: number; at: number } | null>(null);
   useCloseOnBack(leave);
-  useEffect(() => { panel.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { focusOn(panel.current); }, []);
 
   const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button")) return; from.current = { y: e.clientY, at: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => { if (from.current) setDrag(Math.max(0, e.clientY - from.current.y)); };
@@ -49,7 +56,7 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
             <button type="button" onClick={leave} aria-label="Close" className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-chalk text-ink-2 active:bg-line"><X size={19} /></button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1" style={{ paddingBottom: foot ? 16 : "calc(20px + env(safe-area-inset-bottom))" }}>{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 [&:has([data-foot])]:scroll-pb-32" style={{ ["--side" as string]: "20px", ["--end" as string]: foot ? "16px" : "calc(20px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}><Leave value={leave}>{children}</Leave></div>
         {foot && <div className="shrink-0 border-t border-line px-5 pt-3" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>{foot}</div>}
       </div>
     </div>
@@ -60,11 +67,13 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
 export function PushedScreen({ onClose, title, action, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; children: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
   const id = useId(), ref = useRef<HTMLDivElement>(null);
+  const keyboard = useKeyboard();
   useCloseOnBack(leave);
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { focusOn(ref.current); }, []);
   return (
     <div data-sheet="" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
-      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none ${leaving ? "push-leave" : "push-come"}`}>
+      style={{ bottom: keyboard }}
+      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none [&:has([data-foot])]:scroll-pb-32 ${leaving ? "push-leave" : "push-come"}`}>
       <div className="sticky top-0 z-10 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex min-h-14 max-w-[720px] items-center gap-1 px-2">
           <button type="button" onClick={leave} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"><ChevronLeft size={26} /></button>
@@ -72,7 +81,26 @@ export function PushedScreen({ onClose, title, action, children }: { onClose: ()
           {action}
         </div>
       </div>
-      <div className="mx-auto max-w-[720px]" style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}>{children}</div>
+      <div className="mx-auto max-w-[720px]" style={{ ["--end" as string]: "calc(24px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}>{children}</div>
     </div>
   );
+}
+
+/**
+ * The buttons of a form or a long screen, as the last thing inside a `Sheet` or `PushedScreen`: they stay in view while the
+ * rest scrolls, and above the keyboard. For content that knows its own buttons; otherwise use the sheet's `foot`.
+ */
+export function Foot({ note, children }: { /** One line over the buttons */ note?: ReactNode; children: ReactNode }) {
+  return (
+    <div data-foot="" className="sticky bottom-0 z-[5] border-t border-line bg-paper pt-3"
+      style={{ marginInline: "calc(-1 * var(--side, 0px))", marginBottom: "calc(-1 * var(--end, 0px))", paddingInline: "var(--side, 16px)", paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>
+      {note && <div className="mb-2.5 text-[15px] leading-snug">{note}</div>}
+      <div className="flex gap-2.5 [&>*]:flex-auto">{children}</div>
+    </div>
+  );
+}
+
+/** The buttons under a form: at the right on a computer, always in view at the bottom of the sheet on a phone. */
+export function Actions({ children }: { children: ReactNode }) {
+  return usePhone() ? <Foot>{children}</Foot> : <div className="flex flex-wrap justify-end gap-2">{children}</div>;
 }

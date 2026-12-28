@@ -8,6 +8,8 @@ export interface LedgerTotals {
   byMethod: { method: PayMethod; amount: number; count: number }[];
   /** Cash taken, per day and staff member, newest day first. */
   cash: CashDay[];
+  /** Confirmed money for each day that has a payment on this page: the whole day, whatever is being searched for. */
+  days: { date: string; amount: number; count: number }[];
 }
 export interface Ledger {
   rows: LedgerRow[]; total: number; page: number; pages: number; month: string;
