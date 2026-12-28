@@ -1,5 +1,5 @@
 import "server-only";
-import { addMonths } from "@/lib/dates";
+import { addDays, addMonths, todayIn } from "@/lib/dates";
 import { looksClean } from "@/lib/inbox";
 import type { CashDay, Dashboard, Ledger, LedgerRow, LedgerTotals, SetupStep } from "@/lib/money";
 import type { AuditEntry } from "@/lib/types";
@@ -156,11 +156,11 @@ export async function ledger(s: Scope, q: LedgerQuery, totals: boolean): Promise
   const pages = Math.max(1, Math.ceil(Number(n) / size)), page = Math.min(q.page, pages);
   const rows = await tx`select ${ledgerCols(s)} from payments p join members m on m.id = p.member_id where ${filters} order by p.paid_at desc, p.receipt_no desc limit ${size} offset ${(page - 1) * size}`;
   const staff = await tx`select p.recorded_by as id, max(p.recorded_name) as name from payments p where p.gym_id = ${s.gymId} and p.recorded_by is not null and ${period} group by 1 order by 2`;
-  return { rows: rows as unknown as LedgerRow[], total: Number(n), page, pages, month, staff: staff as unknown as Ledger["staff"], totals: totals ? await ledgerTotals(s, period) : null };
+  return { rows: rows as unknown as LedgerRow[], total: Number(n), page, pages, month, staff: staff as unknown as Ledger["staff"], totals: totals ? { ...(await ledgerTotals(s, period)), days: await dayTotals(s, period, rows.map((r) => todayIn(s.timezone, new Date(r.paidAt)))) } : null };
 }
 
 /** Totals are for the whole month or day, whatever is being searched for, so a filter can't be mistaken for a total. */
-async function ledgerTotals(s: Scope, period: any): Promise<LedgerTotals> {
+async function ledgerTotals(s: Scope, period: any): Promise<Omit<LedgerTotals, "days">> {
   const byMethod = await s.tx`select p.method, coalesce(sum(p.amount) filter (where p.status = 'confirmed'), 0) as amount, count(*) filter (where p.status = 'confirmed') as count,
       coalesce(sum(p.amount) filter (where p.status = 'reversed'), 0) as reversed_amount, count(*) filter (where p.status = 'reversed') as reversed_count
     from payments p where p.gym_id = ${s.gymId} and ${period} group by 1 order by 2 desc`;
@@ -174,6 +174,14 @@ async function ledgerTotals(s: Scope, period: any): Promise<LedgerTotals> {
     byMethod: byMethod.filter((r) => Number(r.count) > 0).map((r) => ({ method: r.method, amount: Number(r.amount), count: Number(r.count) })),
     cash: cash.map((r) => ({ ...r, amount: Number(r.amount), count: Number(r.count), reversedAmount: Number(r.reversedAmount), reversedCount: Number(r.reversedCount) })) as CashDay[],
   };
+}
+
+/** What came in on each of these days (newest first), so a list grouped by day can say so even when a day runs over two pages. */
+async function dayTotals(s: Scope, period: any, dates: string[]): Promise<LedgerTotals["days"]> {
+  if (!dates.length) return [];
+  const r = await s.tx`select (p.paid_at at time zone ${s.timezone})::date as date, sum(p.amount) as amount, count(*) as count from payments p
+    where p.gym_id = ${s.gymId} and p.status = 'confirmed' and ${period} and ${between(s, "p.paid_at", dates.at(-1)!, addDays(dates[0], 1))} group by 1 order by 1 desc`;
+  return r.map((d) => ({ date: d.date, amount: Number(d.amount), count: Number(d.count) }));
 }
 
 const like = (v: string) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;

@@ -5,12 +5,20 @@ const SEND_AS_IS = 1_500_000;
 const MOST = 4_000_000;
 const SENDABLE = ["image/jpeg", "image/png", "image/webp"];
 
+/** Some iPhones can show a HEIC photo in the page but not open it the fast way. */
+async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch {
+    const url = URL.createObjectURL(file);
+    try { const img = new Image(); img.src = url; await img.decode(); return img; } finally { URL.revokeObjectURL(url); }
+  }
+}
+
 export async function shrinkImage(file: File): Promise<File> {
   if (SENDABLE.includes(file.type) && file.size <= SEND_AS_IS) return file;
   try {
-    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const bmp = await decode(file);
     for (const [side, quality] of [[2400, 0.85], [1800, 0.75], [1400, 0.6]] as const) {
-      const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+      const k = Math.min(1, side / Math.max(bmp.width, bmp.height)); // an opened picture that isn't on the page has its own size as width and height
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(bmp.width * k);
       canvas.height = Math.round(bmp.height * k);
