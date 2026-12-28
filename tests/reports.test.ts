@@ -88,7 +88,7 @@ describe("Today", () => {
   });
   it("says how many screenshots look clean by the same rule as the inbox", async () => {
     const b = await newGym("Clean Gym"), m = await member(b, "2026-12-22");
-    const item = (o: object) => sql()`insert into gymdost.inbox_items ${sql()({ gym_id: b.gymId, via: "link", read_status: "done", amount: 5000, member_id: m, ...o } as any)}`;
+    const item = (o: object) => sql()`insert into gymdost.inbox_items ${sql()({ gym_id: b.gymId, via: "link", read_status: "done", amount: 5000, member_id: m, received_at: "2026-12-22T09:00:00Z", ...o } as any)}`;
     await item({ txn_id: "AAA111", txn_norm: "AAA111", paid_on: "2026-12-22T05:00:00Z" });
     await item({ txn_id: "AAA222", txn_norm: "AAA222", paid_on: "2026-12-22T05:00:00Z", amount: 100 }); // short
     await item({ txn_id: "AAA333", txn_norm: "AAA333", paid_on: "2026-12-22T05:00:00Z", member_id: null }); // nobody picked

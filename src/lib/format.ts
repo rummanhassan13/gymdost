@@ -1,4 +1,5 @@
 import { diffDays, isIsoDate } from "./dates";
+import { latinDigits } from "./renewal";
 
 /** Display helpers. Calendar dates never shift; times show in the gym's time zone (set by the app shell). */
 let zone = "Asia/Karachi";
@@ -43,9 +44,12 @@ export function displayPhone(p: string | null) {
   return `${local.slice(0, 4)} ${local.slice(4)}`;
 }
 
+/** What is left of an amount as it is typed, also on an Urdu keyboard. */
+export const digitsOnly = (s: string) => latinDigits(s).replace(/\D/g, "");
+
 /** Normalise Pakistani mobile numbers. Returns +92XXXXXXXXXX or null. */
 export function normalisePhone(raw: string): string | null {
-  const digits = String(raw ?? "").replace(/[^\d+]/g, "");
+  const digits = latinDigits(String(raw ?? "")).replace(/[^\d+]/g, "");
   let d = digits.replace(/^\+/, "");
   if (d.startsWith("0092")) d = d.slice(2);
   if (d.startsWith("92") && d.length === 12) d = d.slice(2);

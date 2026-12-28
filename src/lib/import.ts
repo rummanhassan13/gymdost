@@ -83,7 +83,7 @@ const letter = (i: number): string => (i >= 26 ? letter(Math.floor(i / 26) - 1) 
 const HEADER: Record<FieldKey, RegExp> = {
   phone: /phone|mobile|whats|contact|\bcell|\bmob\b|فون|موبائل|واٹس/i,
   owes: /balance|\bowe|baqaya|baqi|arrear|remaining|outstanding|\bdues\b|بقایا/i,
-  due: /\bdue\b|renew|expir|next|valid|\btill\b|until|end date|تاریخ واجب/i,
+  due: /\bdue\b|renew|expir|\bexp\b|next|valid|\btill\b|until|end date|تاریخ واجب/i,
   joined: /join|start|admission|since|enrol|registration|reg\.? ?date|داخلہ|شمولیت/i,
   fee: /\bfees?\b|amount|price|charges|\brs\b|pkr|فیس/i,
   plan: /plan|package|\bpkg|membership|category|\btype\b|پیکج/i,

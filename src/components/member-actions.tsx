@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { act, api, ApiError } from "@/lib/api";
 import { addDays } from "@/lib/dates";
-import { fmtDate, fmtLongDate, pkr } from "@/lib/format";
+import { digitsOnly, fmtDate, fmtLongDate, pkr } from "@/lib/format";
 import { nDays } from "@/lib/members";
 import { toast } from "@/lib/toast";
 import type { Member } from "@/lib/types";
@@ -67,7 +67,7 @@ export function MemberActionModal({ member: m, kind, onClose }: { member: Member
             <div className="flex flex-wrap gap-2">
               {(kind === "freeze" ? [7, 14, 30] : [3, 7, 15]).map((d) => <Button key={d} type="button" variant={days === d ? "dark" : "outline"} onClick={() => setDays(d)}>{d} days</Button>)}
             </div>
-            <Field label="Days" hint={`1 to ${MAX[kind]}`}><input className={inputCls} inputMode="numeric" value={days || ""} onChange={(e) => setDays(Number(e.target.value.replace(/\D/g, "").slice(0, 3)))} /></Field>
+            <Field label="Days" hint={`1 to ${MAX[kind]}`}><input className={inputCls} inputMode="numeric" value={days || ""} onChange={(e) => setDays(Number(digitsOnly(e.target.value).slice(0, 3)))} /></Field>
             {days >= 1 && days <= MAX[kind]! && (
               <p className="rounded-[10px] bg-chalk px-3 py-2 text-sm text-ink-2">
                 {kind === "freeze" && <>Frozen until {fmtDate(addDays(today, days - 1))}. </>}

@@ -5,7 +5,7 @@ import { FLAG_TEXT, type FeePage, type InboxFlag, type InboxItem, type InboxList
 import { normaliseRef } from "@/lib/renewal";
 import { audit } from "../audit";
 import { now } from "../clock";
-import { readIdCode } from "../crypto";
+import { readIdCode, sha256 } from "../crypto";
 import { withSystem, type Tx } from "../db";
 import { AppError, logError, notFound } from "../errors";
 import { readReceipt } from "../receipts";
@@ -315,8 +315,12 @@ export async function uploadFromLink(code: string, bytes: Uint8Array): Promise<{
     if (!m.open) throw new AppError("closed", "The gym can't take screenshots here right now. Please show it at the desk.", 403);
     await tx`select pg_advisory_xact_lock(hashtext(${"inbox-link:" + m.id}))`; // so ten uploads at once can't slip past the limit
     const [{ n }] = await tx`select count(*)::int as n from inbox_items where gym_id = ${m.gymId} and member_id = ${m.id} and via = 'link' and status = 'pending'`;
-    const r = await addInboxItem(tx, { gymId: m.gymId, via: "link", bytes, memberId: m.id, fromName: m.name, fromPhone: m.phone });
-    if (!r.repeat && n >= MAX_WAITING_PER_MEMBER) throw new AppError("too_many_waiting", "The gym is still checking the pictures you sent. Please wait for them.", 429);
-    return r;
+    if (n >= MAX_WAITING_PER_MEMBER) {
+      // Said before anything is stored, or refused pictures would fill the storage. The same picture sent again is still fine.
+      const [same] = await tx`select 1 from inbox_items i join files f on f.id = i.file_id
+        where i.gym_id = ${m.gymId} and i.member_id = ${m.id} and i.via = 'link' and i.status = 'pending' and f.sha256 = ${sha256(bytes)} limit 1`;
+      if (!same) throw new AppError("too_many_waiting", "The gym is still checking the pictures you sent. Please wait for them.", 429);
+    }
+    return addInboxItem(tx, { gymId: m.gymId, via: "link", bytes, memberId: m.id, fromName: m.name, fromPhone: m.phone });
   });
 }

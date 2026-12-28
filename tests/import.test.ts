@@ -51,6 +51,9 @@ describe("reading cells", () => {
 });
 
 describe("reading files", () => {
+  it("knows the short way to write expiry", () => {
+    expect(load("Name,Mobile,Exp Date\nAli,03001234567,25/12/2026\nSana,03001234568,26/12/2026").map.due).toBe(2);
+  });
   it("finds the columns by name and by what is in them", () => {
     expect(load("S.No,Father Name,Member Name,Mobile No,Package,Fees,Joining Date,Expiry\n1,Akram,Bilal,03000000001,Gym,5000,14/03/2025,14/04/2026").map).toEqual({ name: 2, phone: 3, plan: 4, fee: 5, joined: 6, due: 7 });
     expect(load("Naam;WhatsApp;Dues;Due Date;Device ID;Remarks\nBilal;03000000001;500;14/04/2026;12;ok").map).toEqual({ name: 0, phone: 1, owes: 2, due: 3, code: 4, notes: 5 });

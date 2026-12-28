@@ -28,12 +28,15 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium & npx next build & wait
+      - run: |
+          psql postgres://postgres:postgres@127.0.0.1:5432/postgres -c "create database e2e"
+          mkdir -p shots; (E2E_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/e2e npx playwright test || true) 2>&1 | tail -60 > shots/e2e.txt; cat shots/e2e.txt
       - run: npm run -s db:migrate && npm run -s demo-gym -- --email demo@example.com | tee /tmp/demo.txt
       - run: npm run -s make-admin -- admin@example.com --name "Admin Demo" | tee /tmp/admin.txt
       - run: |
           npx next start -H 127.0.0.1 -p 4300 > /tmp/app.log 2>&1 &
           for i in $(seq 60); do curl -fs $APP_URL/api/health && break; sleep 1; done
-          npx tsx pictures.ts; tail -20 /tmp/app.log
+          npx tsx pictures.ts 2>&1 | tee shots/log.txt; tail -20 /tmp/app.log | tee -a shots/log.txt
       - run: |
           mkdir -p /tmp/out && cp -r shots /tmp/out/ && cd /tmp/out
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json

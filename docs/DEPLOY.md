@@ -2,6 +2,8 @@
 
 Nothing here has been deployed yet. Do a first run with made-up data before any real gym uses it.
 
+**If the repository is already connected to Vercel projects** (this one is, to two): decide which one stays and disconnect the other first. An older deployment that is live there gets new settings too when somebody presses Redeploy, and it would then run old code on the real database. So save the settings, but don't redeploy anything until the finished version is on the project's production branch.
+
 ## What you need
 
 | What | Free plan is enough for | Limits to know (read on 22 December 2026) |
@@ -24,7 +26,7 @@ Before gyms pay you: move off Vercel's free plan (or use your own hosting), and 
    ```
    Run this again after every update, before the new version starts.
 
-Nafaro keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas".
+Nafaro keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas". Nafaro doesn't use Supabase's Data API at all, so switching it off is safer still.
 
 ## 2. Files
 
@@ -42,9 +44,9 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 **Docker:** `docker build -t gymdost .`, then run it with the settings and a volume on `/data`.
 
-**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run, which needs `CRON_SECRET`. The gateway below has to run the clock, because once a day is too seldom for reminders.
+**Vercel:** import the repository and add the settings, **for Production only**: a preview build with the live `DATABASE_URL` would work on the real data. `vercel.json` picks Mumbai and one run a day a little after 10 in the morning in Pakistan, which needs `CRON_SECRET`. That run is only a safety net: gyms that chose a later time get no reminders from it, there is no evening summary, and receipts that failed to read wait a day. So also switch on a clock that runs every 5 minutes: `CLOCK_IN_DATABASE=1` with Supabase, or the gateway below.
 
-**What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. If you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
+**What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. On Vercel leave a Cloudflare address on "DNS only", without the proxy. On your own server, if you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
 
 Check it: `https://your-address/api/health` answers `{"ok":true}`.
 

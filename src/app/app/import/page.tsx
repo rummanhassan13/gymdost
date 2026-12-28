@@ -8,7 +8,7 @@ import { Button, cx, Empty, Field, inputCls, Modal, PageHead, Panel, PanelHead, 
 import { api, ApiError, refresh, useApi } from "@/lib/api";
 import { csvLine, download } from "@/lib/csv";
 import { addDays } from "@/lib/dates";
-import { displayPhone, fmtDateTime, fmtLongDate, num, pkr } from "@/lib/format";
+import { displayPhone, fmtDateTime, fmtLongDate, digitsOnly, num, pkr } from "@/lib/format";
 import { decodeSheet, FIELDS, guessColumns, MAX_ROWS, pickRows, readTable, UNDO_WORDS, type DateOrder, type FieldKey, type ImportPreview, type LastImport, type PlanChoice, type Sheet, type SheetRow } from "@/lib/import";
 import { toast } from "@/lib/toast";
 import type { Plan } from "@/lib/types";
@@ -180,6 +180,8 @@ function Check({ file, onCancel, onSaved }: { file: { name: string; sheet: Sheet
   const list = show === "bad" ? bad : preview?.rows ?? [];
   const pages = Math.max(1, Math.ceil(list.length / PAGE)), at = Math.min(page, pages - 1);
   const ask = preview?.dates.ask;
+  const unused = file.sheet.headers.filter((_, i) => !Object.values(map).includes(i) && file.sheet.rows.some((r) => r.cells[i]));
+  const noDate = map.due === undefined;
   const planError = preview?.plans.some((p) => p.error);
   const blocked = !preview || checking || saving || bad.length > 0 || !!ask || preview.ready === 0 || optIn === null;
 
@@ -197,8 +199,16 @@ function Check({ file, onCancel, onSaved }: { file: { name: string; sheet: Sheet
             </Field>
           ))}
         </div>
+        {ready && unused.length > 0 && <p className="px-5 pb-5 text-sm text-ink-2">Not used: {unused.join(", ")}. If one of them says who has left, leave those rows out below.</p>}
         {!ready && <p className="px-5 pb-5 text-sm text-overdue" role="alert">Choose the column with the members&apos; names.</p>}
       </Panel>
+
+      {ready && noDate && (
+        <Panel className="border-marigold bg-marigold-soft p-5">
+          <p className="font-medium">There&apos;s no due date for these members</p>
+          <p className="mt-1 text-sm text-ink-2">{map.joined === undefined ? "Everyone will be added as due today, also people who have already paid." : "We'll use the day of the month they joined, so people who are late won't show as late."} If a column says when the fee is due or runs out, choose it under Next due date.</p>
+        </Panel>
+      )}
 
       {ready && ask && (
         <Panel className="border-marigold bg-marigold-soft p-5">
@@ -228,7 +238,7 @@ function Check({ file, onCancel, onSaved }: { file: { name: string; sheet: Sheet
                   {isNew && (
                     <span className="grid grid-cols-[1fr_110px_90px] gap-2">
                       <input className={inputCls} aria-label={`Name of the new plan for ${name}`} value={c.name} maxLength={80} onChange={(e) => set({ ...c, name: e.target.value })} />
-                      <input className={inputCls} aria-label={`Price for ${name}`} inputMode="numeric" placeholder="Price" value={c.price ?? ""} onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 8); set({ ...c, price: v ? Math.min(10_000_000, Number(v)) : null }); }} />
+                      <input className={inputCls} aria-label={`Price for ${name}`} inputMode="numeric" placeholder="Price" value={c.price ?? ""} onChange={(e) => { const v = digitsOnly(e.target.value).slice(0, 8); set({ ...c, price: v ? Math.min(10_000_000, Number(v)) : null }); }} />
                       <select className={inputCls} aria-label={`Length of ${name}`} value={c.months} onChange={(e) => set({ ...c, months: Number(e.target.value) })}>{[...new Set([1, 2, 3, 6, 12, c.months])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m} mo</option>)}</select>
                     </span>
                   )}

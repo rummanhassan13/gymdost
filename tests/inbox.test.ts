@@ -87,6 +87,10 @@ describe("the member's fee page", () => {
     expect(all.map((r) => r.status).sort()).toEqual([200, 200, 200, 200, 429, 429]);
     expect(await mine(g, id)).toHaveLength(5);
     expect(all.find((r) => r.status === 429)!.error!.code).toBe("too_many_waiting");
+    // A refused picture isn't kept: one member with a link could fill the storage of every gym.
+    const [{ files }] = await sql()`select count(distinct f.id)::int as files from gymdost.files f where f.gym_id = ${g.gymId} and f.created_at > now() - interval '1 minute'
+      and not exists (select 1 from gymdost.inbox_items i where i.file_id = f.id)`;
+    expect(files).toBe(0);
     const more = [];
     for (let i = 0; i < 4; i++) more.push((await upload(payCode(id), same)).error?.code);
     expect(more).toContain("rate_limited");
