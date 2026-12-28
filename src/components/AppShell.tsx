@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -49,7 +49,7 @@ function Sidebar() {
   const me = useMe();
   return (
     <div className="flex h-full flex-col gap-6 overflow-y-auto bg-iron px-4 py-5 text-white">
-      <Link href="/app" className="px-2"><Logo onDark /></Link>
+      <Link href="/app" className="px-2"><Logo onDark home /></Link>
       <div className="rounded-[12px] border border-white/10 px-3 py-3">
         {me.gyms.length > 1 && me.role !== "support" ? (
           <select aria-label="Gym" className="w-full bg-iron text-[14px] font-semibold text-white" value={me.gym!.id}
@@ -63,6 +63,8 @@ function Sidebar() {
       <div className="mt-auto space-y-2 border-t border-white/10 pt-4">
         <p className="px-3 text-[13px] text-white/80">{me.user.name}<span className="block text-xs text-white/50">{ROLE_LABEL[me.role!]}</span></p>
         {me.user.isPlatformAdmin && <Link href="/admin" className="block px-3 text-[13px] text-white/60 hover:text-white">Nafaro admin</Link>}
+        {/* Not a Link: the page has to load in full to catch the browser's offer to install */}
+        <a href="/get-app" className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-white/60 hover:bg-white/5 hover:text-white"><Smartphone size={15} /> Get the phone app</a>
         <button onClick={signOut} className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-white/60 hover:bg-white/5 hover:text-white"><LogOut size={15} /> Sign out</button>
       </div>
     </div>

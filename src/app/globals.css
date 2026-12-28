@@ -119,6 +119,10 @@
 #nafaro-intro:not([hidden]) ~ header [data-intro-home] {
   visibility: hidden;
 }
+/* The same in the phone app (components/phone/AppStart.tsx). */
+#nafaro-opening:not([hidden]) ~ * [data-intro-home] {
+  visibility: hidden;
+}
 
 /* ---------- the phone app ---------- */
 .no-bar { scrollbar-width: none; }
