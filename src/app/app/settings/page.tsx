@@ -1,50 +1,25 @@
 "use client";
 
 import { Download, KeyRound, Pencil, Plus, ShieldCheck, UserPlus } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-import { CopyLink } from "@/components/CopyLink";
-import { useCan, useCanDo, useGym, useMe } from "@/components/session";
-import { Button, cx, Empty, Field, inputCls, Modal, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
+import { useState } from "react";
+import { SettingsPhone } from "@/components/phone/screens/Settings";
+import { usePhone } from "@/components/phone/use-phone";
+import { useCan, useCanDo, useMe } from "@/components/session";
+import { EXPORTS, InviteModal, LinkModal, PlanModal, ROLE_RIGHTS, StaffModal, useBusy, useGymForm, visitOpen, type MadeLink } from "@/components/settings";
+import { Button, cx, Empty, Field, inputCls, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
 import type { SupportVisit } from "@/lib/admin-types";
 import { act, api, useApi } from "@/lib/api";
-import { digitsOnly, displayPhone, fmtDateTime, pkr, timeAgo } from "@/lib/format";
-import { ROLE_LABEL, ROLES, type Gym, type Plan, type Role, type Staff } from "@/lib/types";
+import { displayPhone, fmtDateTime, pkr, timeAgo } from "@/lib/format";
+import { ROLE_LABEL, type Plan, type Staff } from "@/lib/types";
 
-const ROLE_RIGHTS: Record<Role, string> = {
-  owner: "Everything, including totals, reversals, staff and billing",
-  manager: "Members, plans, payments and totals. Can't manage staff or reverse payments",
-  receptionist: "Check-ins, recording payments, screenshots. No totals, no reversals",
-  trainer: "Their own clients' attendance only",
-};
 const Loading = () => <p className="p-8 text-center text-sm text-ink-3" role="status">Loading…</p>;
-function useBusy() {
-  const [busy, setBusy] = useState(false);
-  return [busy, async <T,>(fn: () => Promise<T | undefined>) => { setBusy(true); try { return await fn(); } finally { setBusy(false); } }] as const;
-}
-
 /* ---------- gym profile ---------- */
-type Profile = Pick<Gym, "name" | "area" | "city" | "ownerPhone" | "raastId" | "accountTitle" | "graceDays" | "dailySummary" | "dailySummaryTime">;
-const profileOf = (g: Gym): Profile => ({
-  name: g.name, area: g.area, city: g.city, ownerPhone: g.ownerPhone ? displayPhone(g.ownerPhone) : "", raastId: g.raastId, accountTitle: g.accountTitle,
-  graceDays: g.graceDays, dailySummary: g.dailySummary, dailySummaryTime: g.dailySummaryTime,
-});
 function GymPanel() {
-  const gym = useGym();
-  const write = useCanDo("admin");
-  const saved = profileOf(gym);
-  const [f, setF] = useState(saved);
-  const [busy, run] = useBusy();
-  const changed = Object.fromEntries((Object.keys(f) as (keyof Profile)[]).filter((k) => f[k] !== saved[k]).map((k) => [k, f[k]]));
-  const dirty = Object.keys(changed).length > 0;
-  const set = (p: Partial<Profile>) => setF((x) => ({ ...x, ...p }));
-  // Another person's change shows up here, but never over what is being typed
-  const key = JSON.stringify(saved);
-  useEffect(() => { setF(JSON.parse(key)); }, [key]);
-  const save = (e: FormEvent) => { e.preventDefault(); void run(() => act(() => api.patch("/api/gym", changed), { title: "Settings saved" })); };
+  const { f, set, write, busy, save, undo, dirty } = useGymForm();
   return (
     <Panel>
       <PanelHead title="Gym" sub="Shown in messages to members and on receipts" />
-      <form onSubmit={save}>
+      <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <fieldset disabled={!write || busy} className="grid gap-4 p-5 sm:grid-cols-2">
           <Field label="Gym name"><input className={inputCls} value={f.name} required minLength={2} maxLength={80} onChange={(e) => set({ name: e.target.value })} /></Field>
           <Field label="Owner's mobile"><input className={inputCls} inputMode="tel" value={f.ownerPhone ?? ""} onChange={(e) => set({ ownerPhone: e.target.value })} placeholder="0300 1234567" /></Field>
@@ -62,8 +37,8 @@ function GymPanel() {
           </label>
           {write && (
             <div className="col-span-full flex items-center justify-end gap-2">
-              {dirty && <Button type="button" variant="ghost" onClick={() => setF(saved)}>Undo</Button>}
-              <Button variant="dark" type="submit" disabled={!dirty}>{busy ? "Saving…" : "Save"}</Button>
+              {dirty() && <Button type="button" variant="ghost" onClick={() => undo()}>Undo</Button>}
+              <Button variant="dark" type="submit" disabled={!dirty()}>{busy ? "Saving…" : "Save"}</Button>
             </div>
           )}
         </fieldset>
@@ -73,40 +48,6 @@ function GymPanel() {
 }
 
 /* ---------- plans ---------- */
-const MONTHS = [1, 2, 3, 6, 12];
-function PlanModal({ plan, onClose }: { plan: Plan | "new" | null; onClose: () => void }) {
-  const old = plan && plan !== "new" ? plan : null;
-  const [name, setName] = useState(old?.name ?? "");
-  const [price, setPrice] = useState(old ? String(old.price) : "");
-  const [months, setMonths] = useState(old?.months ?? 1);
-  const [active, setActive] = useState(old?.active ?? true);
-  const [busy, run] = useBusy();
-  if (!plan) return null;
-  const amount = Number(price);
-  const valid = name.trim() && /^\d+$/.test(price) && amount <= 10_000_000;
-  return (
-    <Modal open onClose={onClose} title={old ? `Change ${old.name}` : "Add a plan"} width={440}>
-      <form className="space-y-4" onSubmit={async (e) => {
-        e.preventDefault();
-        const body = { name: name.trim(), price: amount, months, active };
-        if (await run(() => act(() => (old ? api.patch(`/api/plans/${old.id}`, body) : api.post("/api/plans", body)), { title: old ? "Plan saved" : "Plan added" }))) onClose();
-      }}>
-        <Field label="Name"><input className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="Monthly" /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Fee (PKR)"><input className={inputCls} inputMode="numeric" value={price} onChange={(e) => setPrice(digitsOnly(e.target.value))} /></Field>
-          <Field label="Covers">
-            <select className={inputCls} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
-              {[...new Set([...MONTHS, months])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m === 1 ? "1 month" : `${m} months`}</option>)}
-            </select>
-          </Field>
-        </div>
-        {old && old.price !== amount && valid && <p className="rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">Members on this plan pay {pkr(amount)} from their next fee, unless they have their own price. Payments already recorded don&apos;t change.</p>}
-        {old && <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-[#18252b]" checked={active} onChange={(e) => setActive(e.target.checked)} /> New members can join on this plan</label>}
-        <div className="flex justify-end gap-2"><Button type="button" onClick={onClose}>Cancel</Button><Button variant="dark" type="submit" disabled={!valid || busy}>{busy ? "Saving…" : "Save"}</Button></div>
-      </form>
-    </Modal>
-  );
-}
 function PlansPanel() {
   const { data: plans, error } = useApi<Plan[]>("/api/plans");
   const write = useCanDo("plans");
@@ -133,80 +74,6 @@ function PlansPanel() {
 }
 
 /* ---------- staff ---------- */
-interface MadeLink { url: string; name: string; phone: string | null; kind: "invite" | "password" }
-function LinkModal({ link, onClose }: { link: MadeLink | null; onClose: () => void }) {
-  const gym = useGym();
-  if (!link) return null;
-  const invite = link.kind === "invite";
-  return (
-    <Modal open onClose={onClose} title={invite ? `Invitation for ${link.name}` : `New password link for ${link.name}`} width={460}>
-      <div className="space-y-4">
-        <p className="text-sm text-ink-2">{invite ? `Send this link to ${link.name}. They choose a password and they're in. It works once, for 3 days.` : `Send this link to ${link.name} only. Whoever opens it can set the password. It works once, for 24 hours.`} We don&apos;t send it for you.</p>
-        <CopyLink url={link.url} phone={link.phone} message={invite ? `Assalam o Alaikum ${link.name}, you're invited to ${gym.name} on Nafaro. Open this link to choose your password:` : `Assalam o Alaikum ${link.name}, open this link to set a new Nafaro password for ${gym.name}:`} />
-        <div className="flex justify-end"><Button onClick={onClose}>Done</Button></div>
-      </div>
-    </Modal>
-  );
-}
-function InviteModal({ open, onClose, onLink }: { open: boolean; onClose: () => void; onLink: (l: MadeLink) => void }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("receptionist");
-  const [busy, run] = useBusy();
-  return (
-    <Modal open={open} onClose={onClose} title="Invite staff" width={440}>
-      <form className="space-y-4" onSubmit={async (e) => {
-        e.preventDefault();
-        const r = await run(() => act(() => api.post<{ url: string }>("/api/staff", { name, phone, email, role })));
-        if (!r) return;
-        onLink({ url: r.url, name, phone: phone.trim() ? `92${phone.replace(/\D/g, "").slice(-10)}` : null, kind: "invite" });
-        setName(""); setPhone(""); setEmail(""); setRole("receptionist"); onClose();
-      }}>
-        <Field label="Name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Mobile number" hint="They sign in with this."><input className={inputCls} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0300 1234567" /></Field>
-        <Field label="Email (optional)" hint="Lets them reset a forgotten password themselves."><input type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Role" hint={ROLE_RIGHTS[role]}><select className={inputCls} value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></Field>
-        {role === "owner" && <p className="rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">Another owner can change where fees are paid, reverse payments and remove staff.</p>}
-        <div className="flex justify-end gap-2"><Button type="button" onClick={onClose}>Cancel</Button><Button variant="dark" type="submit" disabled={busy || name.trim().length < 2 || !(phone.trim() || email.trim())}>{busy ? "One moment…" : "Make the invitation"}</Button></div>
-      </form>
-    </Modal>
-  );
-}
-function StaffModal({ person: s, onClose, onLink }: { person: Staff | null; onClose: () => void; onLink: (l: MadeLink) => void }) {
-  const me = useMe();
-  const [role, setRole] = useState<Role>(s?.role ?? "receptionist");
-  const [busy, run] = useBusy();
-  if (!s) return null;
-  const self = s.userId === me.user.id;
-  const patch = async (b: object, title: string) => { if (await run(() => act(() => api.patch(`/api/staff/${s.id}`, b), { title }))) onClose(); };
-  const link = async (resetTwoStep: boolean) => {
-    const r = await run(() => act(() => api.post<{ url: string }>(`/api/staff/${s.id}/link`, { resetTwoStep })));
-    if (r) { onLink({ url: r.url, name: s.name, phone: s.phone, kind: s.joined ? "password" : "invite" }); onClose(); }
-  };
-  return (
-    <Modal open onClose={onClose} title={s.name} width={440}>
-      <div className="space-y-5">
-        <Field label="Role" hint={ROLE_RIGHTS[role]}>
-          <div className="flex gap-2">
-            <select aria-label="Role" className={inputCls} value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select>
-            <Button variant="dark" disabled={busy || role === s.role} onClick={() => patch({ role }, `${s.name} is now ${ROLE_LABEL[role].toLowerCase()}`)}>Change</Button>
-          </div>
-        </Field>
-        <div className="space-y-2 border-t border-line pt-4">
-          {!s.joined && <Button className="w-full" disabled={busy} onClick={() => link(false)}>Make a new invitation link</Button>}
-          {s.joined && s.active && !self && s.role !== "owner" && <Button className="w-full" disabled={busy} onClick={() => link(false)}><KeyRound size={15} /> New password link</Button>}
-          {s.joined && s.active && !self && s.role !== "owner" && s.twoStep && <Button className="w-full" disabled={busy} onClick={() => link(true)}>Lost phone: new password and turn off 2-step login</Button>}
-          {s.joined && !self && (s.active
-            ? <Button variant="danger" className="w-full" disabled={busy} onClick={() => patch({ active: false }, `${s.name} can't sign in to this gym any more`)}>Switch off access</Button>
-            : <Button className="w-full" disabled={busy} onClick={() => patch({ active: true }, `${s.name} can sign in again`)}>Switch access back on</Button>)}
-          {self && <p className="text-sm text-ink-3">Change your own password and 2-step login under My account.</p>}
-          {!self && s.role === "owner" && s.joined && <p className="text-sm text-ink-3">Owners reset their own password from the sign-in page.</p>}
-        </div>
-      </div>
-    </Modal>
-  );
-}
 function StaffPanel() {
   const write = useCanDo("admin");
   const { data: staff, error } = useApi<Staff[]>("/api/staff");
@@ -243,7 +110,6 @@ function StaffPanel() {
 function VisitsPanel() {
   const { data: visits } = useApi<SupportVisit[]>("/api/support-visits");
   const [busy, run] = useBusy();
-  const live = (v: SupportVisit) => !v.endedAt && new Date(v.expiresAt) > new Date();
   return (
     <Panel className="mt-4">
       <PanelHead title="Visits by Nafaro support" sub="Our team can look inside your gym to help you, for an hour at a time, with a reason. They can't change anything." />
@@ -252,7 +118,7 @@ function VisitsPanel() {
           {visits.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
               <span className="min-w-[200px] flex-1">{v.reason}<span className="block text-xs text-ink-3">{v.adminName} · {fmtDateTime(v.startedAt)}</span></span>
-              {live(v) ? <><Pill tone="warn">Open now</Pill><Button size="sm" disabled={busy} onClick={() => run(() => act(() => api.post(`/api/support-visits/${v.id}/end`), { title: "Visit ended" }))}>End visit</Button></> : <Pill>Over</Pill>}
+              {visitOpen(v) ? <><Pill tone="warn">Open now</Pill><Button size="sm" disabled={busy} onClick={() => run(() => act(() => api.post(`/api/support-visits/${v.id}/end`), { title: "Visit ended" }))}>End visit</Button></> : <Pill>Over</Pill>}
             </li>
           ))}
         </ul>
@@ -260,7 +126,6 @@ function VisitsPanel() {
     </Panel>
   );
 }
-const EXPORTS = [["members", "Members"], ["payments", "Payments"], ["checkins", "Check-ins"], ["audit", "Who did what"]] as const;
 function DataPanel() {
   const mayExport = useCan("totals"); // support visits can look, not download
   return (
@@ -281,6 +146,9 @@ function DataPanel() {
 }
 
 export default function SettingsPage() {
+  return usePhone() ? <SettingsPhone /> : <SettingsWide />;
+}
+function SettingsWide() {
   const { role } = useMe();
   // Managers look after plans. Everything else here is the owner's.
   if (role === "manager") return <><PageHead title="Settings" sub="Plans and fees. The owner looks after everything else." /><PlansPanel /></>;

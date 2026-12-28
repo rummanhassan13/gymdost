@@ -13,10 +13,14 @@ const subscribe = (tell: () => void) => {
   m?.addEventListener("change", tell);
   return () => m?.removeEventListener("change", tell);
 };
+// A sheet of paper is narrower than the line above. Printing from a computer must not turn the page into the phone app.
+let printing = false, last = false;
+if (typeof window !== "undefined") { addEventListener("beforeprint", () => { printing = true; }); addEventListener("afterprint", () => { printing = false; }); }
+const isPhone = () => (printing ? last : (last = window.matchMedia?.(QUERY)?.matches ?? false));
 /** True where the phone app's screens belong. */
 export function usePhone() {
   const guess = useContext(Guess);
-  return useSyncExternalStore(subscribe, () => window.matchMedia?.(QUERY)?.matches ?? false, () => guess);
+  return useSyncExternalStore(subscribe, isPhone, () => guess);
 }
 
 type Watcher = { onclose: (() => void) | null; destroy(): void };

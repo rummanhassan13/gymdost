@@ -56,23 +56,30 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
   );
 }
 
+/** Buttons at the bottom of a pushed screen: always in view, above the keyboard. */
+function Foot({ children }: { children: ReactNode }) {
+  const keyboard = useKeyboard();
+  return <div className="sticky z-10 shrink-0 border-t border-line bg-paper" style={{ bottom: keyboard }}><div className="mx-auto max-w-[720px] px-4 pt-3" style={{ paddingBottom: keyboard ? 12 : "calc(12px + env(safe-area-inset-bottom))" }}>{children}</div></div>;
+}
+
 /** A whole screen that slides in over the one you were on, with a way back. */
-export function PushedScreen({ onClose, title, action, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function PushedScreen({ onClose, title, action, foot, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; /** Stays in view at the bottom */ foot?: ReactNode; children: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
   const id = useId(), ref = useRef<HTMLDivElement>(null);
   useCloseOnBack(leave);
   useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
   return (
     <div data-sheet="" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
-      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none ${leaving ? "push-leave" : "push-come"}`}>
-      <div className="sticky top-0 z-10 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none ${foot ? "flex flex-col" : ""} ${leaving ? "push-leave" : "push-come"}`}>
+      <div className="sticky top-0 z-10 shrink-0 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex min-h-14 max-w-[720px] items-center gap-1 px-2">
           <button type="button" onClick={leave} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"><ChevronLeft size={26} /></button>
           <div id={id} className="min-w-0 flex-1 text-[17px] font-semibold [&_.text-ink-3]:text-white/65">{title}</div>
           {action}
         </div>
       </div>
-      <div className="mx-auto max-w-[720px]" style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}>{children}</div>
+      <div className={foot ? "mx-auto w-full max-w-[720px] flex-1 shrink-0 basis-auto pb-6" : "mx-auto max-w-[720px]"} style={foot ? undefined : { paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}>{children}</div>
+      {foot && <Foot>{foot}</Foot>}
     </div>
   );
 }
