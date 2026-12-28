@@ -5,6 +5,8 @@ import { env } from "./env";
 const key = (purpose: string) => Buffer.from(hkdfSync("sha256", env.appSecret, "gymdost", purpose, 32));
 
 export const randomToken = (bytes = 32) => randomBytes(bytes).toString("base64url");
+/** The key that replaces this one. Always the same for the same key; only we can work it out. */
+export const nextToken = (token: string) => createHmac("sha256", key("session:next")).update(token).digest("base64url");
 export const sha256 = (v: string | Buffer | Uint8Array) => createHash("sha256").update(v).digest("hex");
 
 export function safeEqual(a: string, b: string) {

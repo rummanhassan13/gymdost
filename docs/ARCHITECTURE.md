@@ -27,6 +27,22 @@ One Next.js app, one Postgres database, one small Cloudflare Worker.
 11. **Applied migrations never change.** Add a new numbered file.
 12. **No secrets, real people or real numbers in the repository.** It is public.
 
+## Staying signed in
+
+`src/server/auth.ts` holds all of it; `stillSignedIn` is the only place that says how long a sign-in lasts.
+
+| Signed in on | Ends when unused for | Ends at the latest |
+| --- | --- | --- |
+| A browser, on a computer or a phone | 14 days | 30 days after signing in |
+| The installed phone app | 60 days | 365 days after signing in |
+| Any device of a platform admin | 14 days | 30 days after signing in |
+
+- **How a sign-in becomes the app's.** `KeepSignedIn` calls `POST /api/account/app-session` once per opening, only from an installed app on something with a touch screen. The server answers with a new key. The session becomes the app's when that key is first used, and the old key stops two minutes later. So a copy of the browser's key never gains a year. Two windows asking at once are given the same key, and an answer that got lost changes nothing.
+- **iPhones** copy Safari's cookies into the app when it is added to the Home Screen (iOS 17.2 and later), and keep them apart afterwards. Once the app has its new key, Safari on that phone has to sign in again. On Android the app and Chrome share one sign-in, so Chrome on that phone stays signed in too, and signing out of one signs out of both.
+- **Access is looked up on every request**, never stored in the cookie. A new password, a used password link, "Sign out", "Sign out the others" and a disabled account end the session itself. Switching a staff member off, or a gym change, takes effect on the next request. Nothing about the long life changes that.
+- **A lost phone.** Whoever can unlock the phone can open the app, for up to 60 days after it was last used and longer if they keep using it, a year after signing in at most. The person signs it out from any other device under My account, Signed-in devices, or changes their password, which signs out everything else. The owner can switch the person's access off in Settings at once, but the phone gets in again when access is switched back on, unless the person has used a new password link or signed the phone out first. For a shared desk computer nothing changed: 14 and 30 days.
+- **After signing out** nothing private stays readable: every answer and every page under `/app` is `no-store`, receipt pictures too; the sign-out answer also asks the browser to empty its cache (`Clear-Site-Data`); a page that Back brings back from the browser's memory stays covered until the server has said the person is still signed in (`useCheckOnReturn`). Signing out needs a connection, and says so when there is none.
+
 ## Tests
 
 `npm test` creates an empty database, applies the migrations, starts the app and talks to it over HTTP. See `tests/helpers/global.ts` for the settings and `tests/helpers/client.ts` for `newGym()`, which signs up a gym and invites staff. `tests/month.test.ts` runs two gyms for seven weeks and checks every number against books of its own; `tests/joined-screens.test.tsx` opens every screen on the real app for each role. `tests/server-package.test.ts` checks the file made by `scripts/package-server.sh` and only runs when asked; its first lines say how.

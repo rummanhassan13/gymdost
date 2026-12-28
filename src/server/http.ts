@@ -63,15 +63,17 @@ function checkOrigin(req: Request) {
   if (origin !== env.appUrl && (URL.parse(origin)?.host ?? "") !== host) throw new AppError("bad_origin", "This request came from another site.", 403);
 }
 
+/** Answers are about one gym or one person: no browser or server in between keeps a copy. */
+const NO_STORE = { "cache-control": "no-store" };
 export function toResponse(e: unknown): Response {
-  if (e instanceof AppError) return Response.json({ error: { code: e.code, message: e.message, data: e.data } }, { status: e.status });
+  if (e instanceof AppError) return Response.json({ error: { code: e.code, message: e.message, data: e.data } }, { status: e.status, headers: NO_STORE });
   const pg = e as { code?: string; message?: string };
   if (pg?.code === "42501") return toResponse(forbidden());
   if (pg?.code === "40001" || pg?.code === "40P01") return toResponse(new AppError("busy", "Someone else changed this at the same moment. Try again.", 409));
   logError("[api]", e);
-  return Response.json({ error: { code: "server_error", message: "Something went wrong on our side. Try again in a minute." } }, { status: 500 });
+  return Response.json({ error: { code: "server_error", message: "Something went wrong on our side. Try again in a minute." } }, { status: 500, headers: NO_STORE });
 }
-const send = (v: unknown) => (v instanceof Response ? v : Response.json(v === undefined ? { ok: true } : v, { headers: { "cache-control": "no-store" } }));
+const send = (v: unknown) => (v instanceof Response ? v : Response.json(v === undefined ? { ok: true } : v, { headers: NO_STORE }));
 
 /** A route anyone may call. */
 export const publicRoute = (fn: (r: Req) => Promise<unknown>) => async (req: Request, args: RouteArgs) => {

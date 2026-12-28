@@ -1,21 +1,20 @@
 "use client";
 import { KeyRound, MonitorSmartphone, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { describeDevice, useChangePassword, useDevices } from "@/components/account";
 import { signOut } from "@/components/AppShell";
+import { AccountPhone } from "@/components/phone/screens/Account";
+import { usePhone } from "@/components/phone/use-phone";
 import { useMe } from "@/components/session";
 import { TwoStep } from "@/components/TwoStep";
 import { Button, Field, inputCls, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
-import { act, api, useApi } from "@/lib/api";
 import { displayPhone, timeAgo } from "@/lib/format";
 
-interface Device { id: string; ip: string; userAgent: string; lastSeenAt: string; current: boolean }
-const deviceName = (ua: string) => `${/Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : "Device"} · ${/Edg/.test(ua) ? "Edge" : /Chrome/.test(ua) ? "Chrome" : /Firefox/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "browser"}`;
+export default function AccountPage() { return usePhone() ? <AccountPhone /> : <AccountWide />; }
 
-export default function AccountPage() {
+function AccountWide() {
   const { user } = useMe();
-  const { data: devices } = useApi<Device[]>("/api/account/sessions");
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
+  const { devices, signOutOne, signOutOthers } = useDevices();
+  const pw = useChangePassword();
   return (
     <>
       <PageHead title="My account" sub={`${user.name} · ${user.phone ? displayPhone(user.phone) : ""}${user.phone && user.email ? " · " : ""}${user.email ?? ""}`} action={<Button onClick={signOut}>Sign out</Button>} />
@@ -26,16 +25,24 @@ export default function AccountPage() {
         </Panel>
         <Panel>
           <PanelHead title={<span className="flex items-center gap-2"><KeyRound size={18} /> Change password</span>} sub="Signs you out on your other devices." />
-          <form className="grid gap-3 p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await act(() => api.post("/api/account/password", { current, next }), { title: "Password changed" })) { setCurrent(""); setNext(""); } }}>
-            <Field label="Current password"><input type="password" className={inputCls} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" /></Field>
-            <Field label="New password"><input type="password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" /></Field>
-            <Button variant="dark" type="submit" disabled={!current || next.length < 8}>Change</Button>
+          <form className="grid gap-3 p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); void pw.save(); }}>
+            <Field label="Current password"><input type="password" className={inputCls} value={pw.current} onChange={(e) => pw.setCurrent(e.target.value)} autoComplete="current-password" /></Field>
+            <Field label="New password"><input type="password" className={inputCls} value={pw.next} onChange={(e) => pw.setNext(e.target.value)} autoComplete="new-password" /></Field>
+            <Button variant="dark" type="submit" disabled={!pw.ready}>Change</Button>
           </form>
         </Panel>
         <Panel>
-          <PanelHead title={<span className="flex items-center gap-2"><MonitorSmartphone size={18} /> Signed-in devices</span>} action={(devices?.length ?? 0) > 1 && <Button size="sm" onClick={() => act(() => api.del("/api/account/sessions"), { title: "Other devices signed out" })}>Sign out the others</Button>} />
+          <PanelHead title={<span className="flex items-center gap-2"><MonitorSmartphone size={18} /> Signed-in devices</span>} sub="Lost a phone, or see one you don't know? Sign it out here, then change your password." action={(devices?.length ?? 0) > 1 && <Button size="sm" onClick={signOutOthers}>Sign out the others</Button>} />
           <ul className="divide-y divide-line">
-            {devices?.map((d) => <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"><span>{deviceName(d.userAgent)} {d.current && <Pill tone="ok">This device</Pill>}</span><span className="text-ink-3">{d.ip} · {timeAgo(d.lastSeenAt)}</span></li>)}
+            {devices?.map((d) => {
+              const { name } = describeDevice(d);
+              return (
+                <li key={d.id} className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 text-sm">
+                  <span>{name} {d.current && <Pill tone="ok">This device</Pill>}</span>
+                  <span className="flex items-center gap-4 text-ink-3">{[d.ip, d.current ? "in use now" : `last used ${timeAgo(d.lastSeenAt)}`].filter(Boolean).join(" · ")}{!d.current && <Button size="sm" aria-label={`Sign out ${name}`} onClick={() => signOutOne(d)}>Sign out</Button>}</span>
+                </li>
+              );
+            })}
           </ul>
         </Panel>
       </div>

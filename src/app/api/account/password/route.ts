@@ -17,6 +17,6 @@ export const POST = userRoute(async (r) => {
     await tx`update users set password_hash = ${hash} where id = ${r.session.userId}`;
     await cancelResetLinks(tx, r.session.userId);
     await tx`delete from sessions where user_id = ${r.session.userId}`; // every other device is signed out
-    await startSession(tx, r.session.userId, { gymId: r.session.gymId });
+    await startSession(tx, r.session.userId, { gymId: r.session.gymId, app: r.session.isApp && !r.session.isPlatformAdmin });
   });
 });

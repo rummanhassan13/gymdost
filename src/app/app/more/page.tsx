@@ -1,14 +1,14 @@
 "use client";
-import { ChevronsUpDown, LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/components/AppShell";
+import { ChangeGymRow } from "@/components/phone/ChangeGym";
 import { InstallRow } from "@/components/phone/install";
 import { AppHeader, Group, IconTile, Row } from "@/components/phone/kit";
 import { navFor } from "@/components/nav";
 import { tabsFor } from "@/components/phone/tabs";
 import { useMe } from "@/components/session";
 import { Avatar } from "@/components/ui";
-import { act, api } from "@/lib/api";
 import { ROLE_LABEL } from "@/lib/types";
 
 const SETUP = ["/app/import", "/app/billing", "/app/settings"];
@@ -42,15 +42,7 @@ export default function MorePage() {
       {items.some((i) => SETUP.includes(i.href)) && <Group title="Your gym">{items.filter((i) => SETUP.includes(i.href)).map(row)}</Group>}
       <Group>
         <InstallRow />
-        {me.gyms.length > 1 && me.role !== "support" && (
-          <label className="relative flex min-h-[64px] items-center gap-3 px-4 active:bg-chalk">
-            <IconTile><ChevronsUpDown size={20} /></IconTile>
-            <span className="min-w-0 flex-1"><span className="block text-[16px] font-medium">Change gym</span><span className="block truncate text-[14px] text-ink-3">{gym.name}</span></span>
-            <select aria-label="Gym" className="absolute inset-0 size-full cursor-pointer text-base opacity-0" value={gym.id} onChange={async (e) => { if (await act(() => api.post("/api/account/gym", { gymId: e.target.value }))) location.href = "/app"; }}>
-              {me.gyms.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-            </select>
-          </label>
-        )}
+        <ChangeGymRow />
         {me.user.isPlatformAdmin && <Row href="/admin" lead={<IconTile><ShieldCheck size={20} /></IconTile>} title="Nafaro admin" />}
         <Row onClick={signOut} chevron={false} lead={<IconTile><LogOut size={20} /></IconTile>} title="Sign out" sub="On this phone only" />
       </Group>

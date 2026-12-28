@@ -30,9 +30,11 @@ export function useCloseOnBack(onClose: () => void, on = true) {
   useEffect(() => {
     const Make = (window as unknown as { CloseWatcher?: new () => Watcher }).CloseWatcher;
     if (!on || !Make) return;
-    let w: Watcher | null = null;
-    try { w = new Make(); w.onclose = () => latest.current(); } catch { /* not allowed right now */ }
-    return () => w?.destroy();
+    let w: Watcher | null = null, again: ReturnType<typeof setTimeout> | undefined;
+    // Each one works once. If the owner decided to stay open, the next Back has to be caught as well.
+    const watch = () => { try { w = new Make(); w.onclose = () => { latest.current(); again = setTimeout(watch, 400); }; } catch { /* not allowed right now */ } };
+    watch();
+    return () => { clearTimeout(again); w?.destroy(); };
   }, [on]);
 }
 

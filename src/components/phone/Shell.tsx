@@ -8,6 +8,7 @@ import { refresh } from "@/lib/api";
 import { isActive } from "../nav";
 import { useCanDo, useMe } from "../session";
 import { BOWL, BOWL_WIDTH, DOT } from "../logo-shapes";
+import { KeepSignedIn } from "./KeepSignedIn";
 import { QuickSheet } from "./QuickSheet";
 import { tabsFor, type Tab } from "./tabs";
 import { walked } from "./trail";
@@ -95,6 +96,7 @@ export function PhoneShell({ children }: { children: ReactNode }) {
   useEffect(() => { walked(path); setAdding(false); }, [path]);
   return (
     <>
+      <KeepSignedIn />
       <PullToRefresh />
       <main key={path} className="screen-in mx-auto min-h-[100dvh] max-w-[720px] px-4" style={{ paddingBottom: "calc(110px + env(safe-area-inset-bottom))" }}>{children}</main>
       <TabBar onAdd={() => setAdding(true)} />

@@ -1,5 +1,6 @@
 "use client";
 import useSWR, { mutate, type SWRConfiguration } from "swr";
+import { leave } from "./leave";
 import { toast } from "./toast";
 
 export class ApiError extends Error {
@@ -21,7 +22,8 @@ async function call<T>(method: string, path: string, body?: unknown, opts?: { ke
   }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401 && /^\/(app|admin)(\/|$)/.test(location.pathname)) location.href = `/login?next=${encodeURIComponent(location.pathname)}`;
+    // Signed out from somewhere else, or too long unused. A wrong password is also a 401, and that one is for the form to show.
+    if (res.status === 401 && (!json || json.error?.code === "signed_out") && /^\/(app|admin)(\/|$)/.test(location.pathname)) leave(`/login?next=${encodeURIComponent(location.pathname)}`);
     throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? "Something went wrong. Try again.", json?.error?.data);
   }
   return json as T;
@@ -32,6 +34,7 @@ export const api = {
   /** `keepalive` finishes the request even if the page is left at that moment. */
   post: <T,>(p: string, body: unknown = {}, opts?: { keepalive?: boolean }) => call<T>("POST", p, body, opts),
   patch: <T,>(p: string, body: unknown = {}) => call<T>("PATCH", p, body),
+  put: <T,>(p: string, body: unknown = {}) => call<T>("PUT", p, body),
   del: <T,>(p: string) => call<T>("DELETE", p),
 };
 

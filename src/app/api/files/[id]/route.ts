@@ -17,7 +17,7 @@ export const GET = async (req: Request, args: { params: Promise<{ id: string }> 
     return new Response(bytes as BodyInit, {
       headers: {
         "content-type": f.mime, "content-length": String(bytes.byteLength), "content-disposition": `inline; filename="receipt.${f.mime.split("/")[1].replace("jpeg", "jpg")}"`,
-        "cache-control": "private, max-age=300", vary: "Cookie", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox",
+        "cache-control": "private, no-store" /* gone from the phone once signed out */, vary: "Cookie", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox",
         "cross-origin-resource-policy": "same-origin", "referrer-policy": "no-referrer",
       },
     });

@@ -4,7 +4,9 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { act, api } from "@/lib/api";
+import { act, api, ApiError } from "@/lib/api";
+import { leave } from "@/lib/leave";
+import { toast } from "@/lib/toast";
 import { ROLE_LABEL } from "@/lib/types";
 import { Logo } from "./Logo";
 import { isActive, navFor } from "./nav";
@@ -35,9 +37,12 @@ function Nav() {
   );
 }
 
+/** Only goes to the sign-in page once the server has really ended it. Without a connection you are still signed in, and it says so. */
 export async function signOut() {
-  await api.post("/api/auth/logout").catch(() => {});
-  location.href = "/login";
+  try { await api.post("/api/auth/logout"); } catch (e) {
+    return toast({ tone: "warn", title: "You're still signed in", body: e instanceof ApiError && e.code === "offline" ? "Signing out needs an internet connection. Connect and try again." : "Signing out didn't work. Try again in a minute." });
+  }
+  leave("/login");
 }
 
 function Sidebar() {
