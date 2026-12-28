@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isLaunchAddress, SITE_URL } from "./src/lib/site";
 
 /* The receipt reader starts its own worker file and loads its model from disk, which the build can't see by itself. */
 const READER = [
@@ -39,6 +40,8 @@ const SECURITY = [
 const nextConfig: NextConfig = {
   // BUILD_STANDALONE=1 makes a folder that runs on an ordinary server without installing packages.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
+  // Which version is running, for /api/health. The deployment sets it to the commit.
+  env: { BUILD_VERSION: process.env.BUILD_VERSION || "" },
   serverExternalPackages: ["tesseract.js"],
   outputFileTracingIncludes: { "/api/inbox": READER, "/api/pay/*": READER, "/api/jobs/tick": READER },
   poweredByHeader: false,
@@ -48,6 +51,8 @@ const nextConfig: NextConfig = {
     const pages = "/((?!iclock/|d/[^/]+/iclock/|api/files/).*)";
     return [
       { source: pages, headers: SECURITY },
+      // A trial address must not turn up in Google before the launch, or beside the real one afterwards.
+      ...(isLaunchAddress(SITE_URL) ? [] : [{ source: pages, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       // Only once a visitor really came over https. Not for subdomains: the door gateway has to stay on plain http.
       { source: pages, has: [{ type: "header", key: "x-forwarded-proto", value: "https" }], headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] },
       // These addresses are secrets themselves, so they are never passed on to another site.

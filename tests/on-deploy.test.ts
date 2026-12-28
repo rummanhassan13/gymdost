@@ -6,7 +6,7 @@ import { Client, sql } from "./helpers/client";
 
 const keep = { ...process.env }, OWNER = "made-up-owner-link-token-01", DESK = "made-up-desk-link-token-0001";
 
-describe("the step before a Vercel build", () => {
+describe("the step before the live site is built", () => {
   const said: string[] = [], run = () => onDeploy((s) => { said.push(s); });
   afterAll(async () => { await deleteGym(keep.DATABASE_URL!, "iron-republic-demo", "iron-republic-demo"); for (const k of Object.keys(process.env)) if (!(k in keep)) delete process.env[k]; Object.assign(process.env, keep); });
 

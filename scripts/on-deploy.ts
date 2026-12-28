@@ -1,11 +1,12 @@
 /**
- * Runs before "next build" when Vercel builds the live site, where the database can be reached. Anywhere else it does nothing.
+ * Runs before "next build" when the live site is built where the database can be reached: on Hostinger ("npm run build:hostinger"
+ * sets LIVE_SITE=1) and in Vercel's production builds. Anywhere else it does nothing.
  * It brings the database up to date, and does the optional steps that are switched on in the settings (see .env.example).
  * Build logs can be read by others, so it never prints a password, a link or a setting.
  */
 import { createHash } from "node:crypto";
 import postgres from "postgres";
-import { migrate } from "./migrate";
+import { migrate, setupUrl } from "./migrate";
 
 const OWNER = "owner@example.com", DESK = "desk@example.com"; // example.com belongs to nobody, so no mail can reach a stranger
 const open = (url: string) => postgres(url, { max: 1, prepare: false, onnotice: () => {} });
@@ -49,17 +50,34 @@ export function readTokens(v: string) {
   return t;
 }
 
+/** Everything the live site can't do without. Without the storage settings receipt pictures would sit in the app's own folder, which the next update replaces. */
+const NEEDED = ["DATABASE_URL", "APP_URL", "APP_SECRET", "GATEWAY_SECRET", "R2_ACCOUNT_ID", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"];
+export function missingSettings(e: Record<string, string | undefined>) {
+  const elsewhere = !!e.R2_ENDPOINT?.trim(); // storage at another company has an address of its own, not a Cloudflare account
+  return NEEDED.filter((k) => !e[k]?.trim() && !(elsewhere && k === "R2_ACCOUNT_ID"));
+}
+
 export async function onDeploy(log: (s: string) => void = console.log) {
   const e = process.env;
-  if (e.VERCEL_ENV !== "production" || !e.DATABASE_URL) return log("Not the live site, or no database yet: nothing to set up.");
-  const url = e.MIGRATION_DATABASE_URL || e.DATABASE_URL;
+  if (e.LIVE_SITE === "1") {
+    const missing = missingSettings(e);
+    if (missing.length) throw new Error(`These settings are missing: ${missing.join(", ")}. docs/HOSTINGER.md says what goes in each.`);
+    if (!/^https:\/\/[a-z0-9.-]+$/.test(e.APP_URL!)) throw new Error("APP_URL has to look like https://nafaro.app, with nothing after the name");
+  } else if (e.VERCEL_ENV !== "production" || !e.DATABASE_URL) return log("Not the live site, or no database yet: nothing to set up.");
+  const url = setupUrl(e)!;
   const tokens = e.DEMO_LINKS ? readTokens(e.DEMO_LINKS) : null;
   await migrate(url, log);
   log("The database is up to date.");
   if (e.CLOCK_IN_DATABASE === "1") {
     if (!e.APP_URL || !e.GATEWAY_SECRET) throw new Error("CLOCK_IN_DATABASE needs APP_URL and GATEWAY_SECRET");
-    await clockInDatabase(url, e.APP_URL, e.GATEWAY_SECRET);
-    log("Supabase runs the clock every 5 minutes.");
+    try {
+      await clockInDatabase(url, e.APP_URL, e.GATEWAY_SECRET);
+      log("Supabase runs the clock every 5 minutes.");
+    } catch (err) {
+      if (e.LIVE_SITE !== "1") throw err;
+      // The site works without it, only reminders and summaries wait. Better online with a warning than not online.
+      log(`THE CLOCK IS NOT RUNNING: ${(err as Error).message}. Reminders and summaries wait until it does: docs/HOSTINGER.md, "The clock".`);
+    }
   }
   if (tokens) {
     const sql = open(url);

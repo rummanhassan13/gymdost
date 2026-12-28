@@ -1,8 +1,10 @@
 # Putting Nafaro online
 
-Nothing here has been deployed yet. Do a first run with made-up data before any real gym uses it.
+**Nafaro runs on Hostinger with Supabase and Cloudflare R2. The steps, click by click, are in [HOSTINGER.md](HOSTINGER.md).** This page is the longer reference: other hosting, the door gateway, the chat, backups, emails, and the list before the first real gym.
 
-**If the repository is already connected to Vercel projects** (this one is, to two): decide which one stays and disconnect the other first. An older deployment that is live there gets new settings too when somebody presses Redeploy, and it would then run old code on the real database. So save the settings, but don't redeploy anything until the finished version is on the project's production branch.
+Do a first run with made-up data before any real gym uses it.
+
+Automatic Vercel builds are switched off in `vercel.json`, because two old Vercel projects are still connected to this repository.
 
 ## What you need
 
@@ -18,11 +20,11 @@ Before gyms pay you: move off Vercel's free plan (or use your own hosting), and 
 ## 1. Database
 
 1. Make a Supabase project. Mumbai (`ap-south-1`) is close to Pakistan. Keep the database password safe.
-2. In **Connect**, copy two addresses: "Session pooler" (port 5432) for setting up, "Transaction pooler" (port 6543) for the app. Add `?sslmode=require` to both.
-3. On your computer:
+2. In **Connect**, copy the "Transaction pooler" address (port 6543) and add `?sslmode=require`. The scripts find Supabase's address for set-up work (port 5432) from it by themselves.
+3. On your computer (the Hostinger build does this by itself):
    ```
    npm ci
-   MIGRATION_DATABASE_URL="…5432…" npm run db:migrate
+   DATABASE_URL="…6543…" npm run db:migrate
    ```
    Run this again after every update, before the new version starts.
 

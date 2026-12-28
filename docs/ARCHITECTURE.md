@@ -4,13 +4,14 @@ One Next.js app, one Postgres database, one small Cloudflare Worker.
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Screens and API | `src/app` | Next.js. Runs on Vercel or as an ordinary Node server |
+| Screens and API | `src/app` | Next.js. Runs as an ordinary Node server: on Hostinger, in Docker, or on Vercel |
 | Business rules | `src/server/services` | The only place data changes |
 | Shared rules | `src/lib` | Dates, renewal arithmetic, types, message wording. Used by server and screens |
 | Database | `db/migrations` | Plain SQL. Row-level security separates the gyms |
 | Clock | `src/server/jobs` | Reminders, summaries, billing. Started by `/api/jobs/tick` |
 | Website chat | `src/server/chat` | Written answers (`ready.ts`), or an AI when one is set up. Whatever the AI writes goes through `check.ts` first |
 | Phone app | `src/components/phone` | Under 1024 px the dashboard is an app people install. How that works: `docs/PHONE-APP.md` |
+| Going online | `.github/workflows/hostinger.yml`, `scripts/hostinger_ftp.py` | Puts `main` on Hostinger after the tests pass: `docs/HOSTINGER.md` |
 | Gateway | `gateway/` | Cloudflare Worker: takes door devices' plain-HTTP calls and starts the clock |
 
 ## Rules everyone follows

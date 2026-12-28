@@ -4,3 +4,6 @@
  */
 export const SITE_URL = (process.env.APP_URL || "https://nafaro.app").replace(/\/+$/, "");
 export const absolute = (path: string) => (path === "/" ? SITE_URL : SITE_URL + path);
+/** The address the public launch happens on. Any other address is a trial: search engines are asked to stay out (next.config.ts). */
+export const LAUNCH_HOSTS = ["nafaro.app", "www.nafaro.app"];
+export const isLaunchAddress = (url: string) => { try { return LAUNCH_HOSTS.includes(new URL(url).hostname); } catch { return false; } };

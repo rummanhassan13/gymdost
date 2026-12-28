@@ -18,7 +18,7 @@ The product is called Nafaro. It was built under the name GymDost, and that name
 
 | Where | Name | What a change needs |
 | --- | --- | --- |
-| GitHub repository | `gymdost` | Rename it on GitHub, then check that Vercel still follows it |
+| GitHub repository | `gymdost` | Rename it on GitHub. The Hostinger workflow keeps working |
 | Vercel project and its address | `gymdost…` | A new project name or your own domain, and `APP_URL` set to it |
 | Cloudflare Worker (`gateway/wrangler.toml`) | `gymdost-door` | Deploy under the new name, move the door address to it, delete the old one. Do it before any machine is connected |
 | Worker's `user-agent` (`gateway/src/index.ts`) | `gymdost-gateway` | Nothing depends on it, except a test |
