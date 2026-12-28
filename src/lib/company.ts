@@ -8,7 +8,7 @@ export const COMPANY = {
   legalName: "Nexify Ventures (Private) Limited",
   address: "[registered address]",
   taxNumber: "[company registration and tax numbers]",
-  email: "[contact email]",
+  email: "info@nafaro.tech",
   phone: "[contact phone and WhatsApp]",
   privacyContact: "[name or role responsible for privacy]",
   courts: "Lahore",

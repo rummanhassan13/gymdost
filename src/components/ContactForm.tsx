@@ -15,7 +15,7 @@ export function ContactForm() {
 
   if (state === "sent")
     return (
-      <div className="anim-rise rounded-[20px] bg-paper p-8 text-center" role="status">
+      <div className="anim-rise rounded-panel bg-paper p-8 text-center" role="status">
         <CheckCircle2 size={34} className="mx-auto text-paid" />
         <p className="mt-3 text-xl font-semibold">Thanks, {f.name.trim().split(" ")[0]}.</p>
         <p className="mt-1 text-ink-2">We have your number and will message you on WhatsApp to pick a time to visit {f.gym}.</p>
@@ -24,7 +24,7 @@ export function ContactForm() {
 
   return (
     <form
-      className="grid gap-4 rounded-[20px] bg-paper p-6 sm:grid-cols-2 md:p-8"
+      className="grid gap-4 rounded-panel bg-paper p-6 sm:grid-cols-2 md:p-8"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!valid || state === "busy") return;

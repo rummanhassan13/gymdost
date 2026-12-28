@@ -31,7 +31,7 @@ export function Entrance({ slug, token, gym, known }: { slug: string; token: str
   if (result) return <Shown r={result} onAgain={() => { setResult(null); void go(); }} onOther={async () => { await fetch("/api/checkins/entrance", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, k: token }) }).catch(() => {}); setResult(null); setPhone(""); setCode(""); setAsk(true); }} />;
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-chalk p-5">
-      <div className="w-full max-w-[400px] rounded-[20px] border border-line bg-paper p-6">
+      <div className="w-full max-w-[400px] rounded-panel border border-line bg-paper p-6">
         <h1 className="text-[26px] font-extrabold tracking-[-0.028em] leading-tight">{gym}</h1>
         {ask ? (
           <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); void go({ phone, code }); }}>

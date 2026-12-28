@@ -46,7 +46,7 @@ export default function PricingPage() {
         <Section className="py-12 md:py-16">
           <div className="grid gap-4 lg:grid-cols-[1fr_1fr_0.9fr]">
             {PLANS.map((p) => (
-              <div key={p.name} className={`flex flex-col rounded-[20px] border p-7 ${p.featured ? "border-iron bg-iron text-white" : "border-line bg-paper"}`}>
+              <div key={p.name} className={`flex flex-col rounded-panel border p-7 ${p.featured ? "border-iron bg-iron text-white" : "border-line bg-paper"}`}>
                 <h2 className="text-[22px] font-bold">{p.name}</h2>
                 <p className={`mt-1 text-[15px] ${p.featured ? "text-white/65" : "text-ink-3"}`}>{p.for}</p>
                 <p className="mt-6 font-display text-[44px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
@@ -71,7 +71,7 @@ export default function PricingPage() {
             ))}
             <div className="space-y-4">
               <PriceCalculator />
-              <div className="rounded-[20px] border border-line bg-paper p-6 text-sm text-ink-2">
+              <div className="rounded-panel border border-line bg-paper p-6 text-sm text-ink-2">
                 <p className="font-semibold text-ink">Setup visit: {pkr(PRICING.setupVisit)} once</p>
                 <p className="mt-1">Optional, and free for our first 10 gyms. Includes importing your register, connecting the machine and training staff. <Link href="/#visit" className="font-medium text-ink underline">Book a visit</Link></p>
               </div>

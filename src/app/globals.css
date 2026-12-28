@@ -38,6 +38,8 @@
   --text-xs: 13px;
 
   --radius-card: 14px;
+  /* Sections and cards of the website */
+  --radius-panel: 16px;
 }
 
 @layer base {

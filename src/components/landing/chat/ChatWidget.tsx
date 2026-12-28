@@ -66,7 +66,7 @@ export function ChatWidget() {
           inert={open && !loading}
           onPointerEnter={() => void load().catch(() => {})}
           onFocus={() => void load().catch(() => {})}
-          className="chat-launcher flex size-14 items-center justify-center rounded-full bg-iron text-white shadow-[0_14px_34px_-12px_rgba(15,24,28,.65)] ring-[1.5px] ring-white/45 hover:bg-iron-2 focus-visible:rounded-full sm:w-auto sm:gap-3 sm:pl-6 sm:pr-5"
+          className="chat-launcher flex size-14 items-center justify-center rounded-panel bg-iron text-white shadow-[0_14px_34px_-12px_rgba(15,24,28,.65)] ring-[1.5px] ring-white/45 hover:bg-iron-2 focus-visible:rounded-panel sm:w-auto sm:gap-3 sm:pl-6 sm:pr-5"
         >
           <span className="sr-only font-display text-[17px] font-semibold tracking-[-0.01em] sm:not-sr-only">Ask Nafaro</span>
           <Mark size={30} moving={loading} className="translate-y-px" />
