@@ -113,25 +113,25 @@ Keep the passphrase and `APP_SECRET` somewhere outside GitHub. Without them a ba
 
 Every "Book a demo" request is saved and shown at `/admin/leads`, whatever happens to the email. To also get an email for each one:
 
-1. **A mailbox for info@nafaro.tech.** The website shows this address, and Resend only sends mail, it doesn't receive any. Make the mailbox with the company where the domain or hosting is (or Google Workspace, Zoho Mail), or forward the address to a mailbox you already read, for example with Cloudflare's Email Routing. Send it a mail from your phone to check.
-2. **A Resend account** at resend.com. Under Domains add `nafaro.tech` and copy the DNS records it shows (SPF, DKIM, and DMARC if offered) to where the domain's DNS is kept. Leave the existing MX records of the mailbox alone; Resend's own MX record belongs to a name of its own, such as `send`. Wait until Resend says "Verified".
+1. **A mailbox for info@nafaro.app.** The website shows this address, and Resend only sends mail, it doesn't receive any. Make the mailbox with the company where the domain or hosting is (or Google Workspace, Zoho Mail), or forward the address to a mailbox you already read, for example with Cloudflare's Email Routing. Send it a mail from your phone to check.
+2. **A Resend account** at resend.com. Under Domains add `nafaro.app` and copy the DNS records it shows (SPF, DKIM, and DMARC if offered) to where the domain's DNS is kept. Leave the existing MX records of the mailbox alone; Resend's own MX record belongs to a name of its own, such as `send`. Wait until Resend says "Verified".
 3. **An API key** in Resend that may only send.
 4. **Settings**, then restart (on Vercel: deploy again):
    ```
    RESEND_API_KEY=re_…
-   EMAIL_FROM=Nafaro <hello@nafaro.tech>
-   LEADS_EMAIL=info@nafaro.tech
+   EMAIL_FROM=Nafaro <hello@nafaro.app>
+   LEADS_EMAIL=info@nafaro.app
    ```
    `LEADS_EMAIL` can be left out; it is then the email in `src/lib/company.ts`.
 5. **Try it:** fill in the form on the homepage. The email has every field, and where the visitor came from. Replying to it writes to the visitor if they gave an email. No mail? Look in spam, then in Resend's log, then in the app's log for `[email]`.
 
-**Ads.** Give each ad its own address, and the request says which one worked: `https://nafaro.tech/?utm_source=instagram&utm_medium=paid&utm_campaign=launch&utm_content=video-1`. Nothing about visitors is stored for this until they send the form.
+**Ads.** Give each ad its own address, and the request says which one worked: `https://nafaro.app/?utm_source=instagram&utm_medium=paid&utm_campaign=launch&utm_content=video-1`. Nothing about visitors is stored for this until they send the form.
 
 ## 9. Search engines and AI assistants
 
-The public pages, `/sitemap.xml`, `/robots.txt` and `/llms.txt` are made when the site is built, with `APP_URL` in every address. Set it before building, or leave it empty for `https://nafaro.tech`; a build made with another address would tell Google to look there. After going live:
+The public pages, `/sitemap.xml`, `/robots.txt` and `/llms.txt` are made when the site is built, with `APP_URL` in every address. Set it before building, or leave it empty for `https://nafaro.app`; a build made with another address would tell Google to look there. After going live:
 
-1. In Google Search Console add the domain, prove it is yours with the DNS record it gives, and send it `https://nafaro.tech/sitemap.xml`. Then do the same in Bing Webmaster Tools, which can copy it from Google.
+1. In Google Search Console add the domain, prove it is yours with the DNS record it gives, and send it `https://nafaro.app/sitemap.xml`. Then do the same in Bing Webmaster Tools, which can copy it from Google.
 2. Check the homepage in Google's Rich Results Test, and send a link to yourself on WhatsApp and Facebook to see the preview picture.
 3. Titles, descriptions and the date of each page's last change are in `src/lib/seo.ts`. Change the date when you change a page. When prices are final, add them to `src/components/JsonLd.tsx` as well.
 

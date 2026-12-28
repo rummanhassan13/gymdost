@@ -31,6 +31,8 @@ Cloudflare's Worker pages don't promise plain HTTP in so many words. The [routes
 ```
 curl -i "http://door.example.com/iclock/getrequest?SN=TEST1234"
 ```
+
+Browsers open every `.app` address over https only, so test a door address such as `door.nafaro.app` with `curl`, not in a browser. Door machines aren't browsers and use plain http as before.
 You want `403` and `REFUSED`. A `301` means something still redirects.
 
 ## Free plan

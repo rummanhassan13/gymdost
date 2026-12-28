@@ -40,11 +40,11 @@ describe("the email to the team", () => {
   const was = { ...process.env }, post = vi.fn();
   beforeAll(() => vi.stubGlobal("fetch", post));
   afterAll(() => { vi.unstubAllGlobals(); process.env = was; });
-  beforeEach(() => { post.mockReset(); post.mockResolvedValue(new Response("{}")); process.env.RESEND_API_KEY = "test"; process.env.EMAIL_FROM = "Nafaro <hello@nafaro.tech>"; delete process.env.LEADS_EMAIL; });
+  beforeEach(() => { post.mockReset(); post.mockResolvedValue(new Response("{}")); process.env.RESEND_API_KEY = "test"; process.env.EMAIL_FROM = "Nafaro <hello@nafaro.app>"; delete process.env.LEADS_EMAIL; });
   const mail = () => JSON.parse(post.mock.calls[0][1].body);
   it("has every field, answers to the visitor, and a name can't break the subject", async () => {
     await tellTeam(lead, "new");
-    expect(mail()).toMatchObject({ to: ["info@nafaro.tech"], reply_to: "ali@example.com", subject: "Demo request: Iron Gym (Ali Bcc: all@example.com)" });
+    expect(mail()).toMatchObject({ to: ["info@nafaro.app"], reply_to: "ali@example.com", subject: "Demo request: Iron Gym (Ali Bcc: all@example.com)" });
     for (const x of ["0300 1112223", "ali@example.com", "Lahore", "Under 100", "instagram / paid", "/admin/leads"]) expect(mail().text).toContain(x);
   });
   it("goes where LEADS_EMAIL says, and has no reply address when there is none", async () => {

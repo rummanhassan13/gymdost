@@ -109,7 +109,7 @@ describe("checks on what the AI wrote", () => {
       ["Members more than 30 days late don't count. Staff can let someone in for 24 hours.", ask("late?")],
       ["We can't offer a discount or promise a refund here.", ask("discount?")],
       ["Yes, a gym with 1,500 members is fine.", ask("does it work for 1500 members?")],
-      ["Write to info@nafaro.tech or book a demo.", ask("email?")], ["Nafaro keeps it as a part payment and the due date moves when the rest of the fee is in.", ask("member pays 2000 of 5000, then?")],
+      ["Write to info@nafaro.app or book a demo.", ask("email?")], ["Nafaro keeps it as a part payment and the due date moves when the rest of the fee is in.", ask("member pays 2000 of 5000, then?")],
     ] as const) expect(check(text, [...turns]), text).toMatchObject({ ok: true });
   });
   it.each([
