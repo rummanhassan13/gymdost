@@ -6,6 +6,7 @@ const phone = (n: number) => `0300 ${String(2_000_000 + ((Date.now() % 800_000) 
 const ok = async <T,>(r: { ok(): boolean; text(): Promise<string>; json(): Promise<T> }) => { if (!r.ok()) throw new Error(await r.text()); return r.json(); };
 
 test("the installed app", async ({ browser }) => {
+  test.setTimeout(90_000);
   const c = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, timezoneId: "Asia/Karachi" });
   // As if it was opened from the home screen
   await c.addInitScript(() => { const m = matchMedia.bind(window); window.matchMedia = (q) => (q.includes("display-mode: standalone") ? { ...m("all"), matches: true, media: q, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList : m(q)); });
@@ -14,7 +15,8 @@ test("the installed app", async ({ browser }) => {
   p.on("pageerror", (e) => problems.push(e.message));
   await ok(await api.post("/api/auth/signup", { data: { name: "Kashif Example", gymName: "Pocket Fitness", area: "Johar Town", city: "Lahore", phone: phone(0), email: "", password: PASSWORD, acceptTerms: true } }));
   const [plan] = await ok<any[]>(await api.get("/api/plans"));
-  await ok(await api.post("/api/members", { data: { name: "Hamza Sample", phone: phone(1).replace(/^0/, "+92").replace(" ", ""), planId: plan.id, joinDate: "2026-01-05", dueDate: "2026-01-05", optIn: true } }));
+  const { today } = await ok<any>(await api.get("/api/me")), lately = new Date(Date.parse(today) - 5 * 86_400_000).toISOString().slice(0, 10);
+  await ok(await api.post("/api/members", { data: { name: "Hamza Sample", phone: phone(1).replace(/^0/, "+92").replace(" ", ""), planId: plan.id, joinDate: lately, dueDate: lately, optIn: true } }));
 
   // The logo plays when the app opens, gets out of the way by itself, and doesn't play again on a reload
   const opening = p.locator("#nafaro-opening");

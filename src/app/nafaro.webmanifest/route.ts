@@ -6,6 +6,9 @@ import maskable512 from "@/components/phone/img/maskable-512.png";
 import membersIcon from "@/components/phone/img/shortcut-members.png";
 import receiptsIcon from "@/components/phone/img/shortcut-receipts.png";
 import renewalsIcon from "@/components/phone/img/shortcut-renewals.png";
+import storeMembers from "@/components/phone/img/store-members.jpg";
+import storeReceipts from "@/components/phone/img/store-receipts.jpg";
+import storeToday from "@/components/phone/img/store-today.jpg";
 import wideMembers from "@/components/phone/img/wide-members.jpg";
 import wideToday from "@/components/phone/img/wide-today.jpg";
 import { IRON, MANIFEST } from "@/lib/phone-app";
@@ -30,8 +33,11 @@ const manifest: MetadataRoute.Manifest = {
     { name: "Members", url: "/app/members", icons: [icon(membersIcon)] },
     { name: "Renewals", url: "/app/renewals", icons: [icon(renewalsIcon)] },
   ],
-  // Shown in Chrome's install window. Phones get pictures here ("narrow", JPEG or PNG) once there are some of the new phone screens.
-  screenshots: [shot(wideToday, "wide", "Today: what came in and who to call"), shot(wideMembers, "wide", "Every member, with the fee date and status")],
+  // Shown in Chrome's install window: narrow ones on a phone, wide ones on a computer. The gym in them is made up.
+  screenshots: [
+    shot(storeToday, "narrow", "Today: what came in and what needs you"), shot(storeReceipts, "narrow", "Receipts, read and matched for you"), shot(storeMembers, "narrow", "Every member, with their fee"),
+    shot(wideToday, "wide", "Today: what came in and who to call"), shot(wideMembers, "wide", "Every member, with the fee date and status"),
+  ],
   // Lets a page in the browser ask Chrome whether the app is already on this phone. It is not a request to install something else.
   related_applications: [{ platform: "webapp", url: MANIFEST }],
   prefer_related_applications: false,
