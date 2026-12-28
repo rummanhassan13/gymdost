@@ -132,10 +132,13 @@
   /* No bounce or reload by pulling: the app has its own way to refresh. Screens under an open sheet stay still. */
   html:has(.nafaro-app) { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
   html:has([data-sheet]) { overflow: hidden; }
+  .nafaro-app { overflow-x: clip; }
+  .nafaro-app select:not(.opacity-0) { appearance: none; padding-right: 40px; background: var(--color-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234a5a60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
   .nafaro-app button, .nafaro-app a { touch-action: manipulation; }
 }
 
-@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } }
+/* Only fades: anything that moves would pull the sheets opened inside it out of place. */
+@keyframes screen-in { from { opacity: 0; } }
 @keyframes fade-come { from { background-color: transparent; } }
 @keyframes fade-leave { to { background-color: transparent; } }
 @keyframes sheet-come { from { transform: translateY(100%); } }
@@ -151,7 +154,7 @@
 .bowl-fill { animation: bowl-fill 800ms cubic-bezier(.3,.6,.2,1) 120ms backwards; }
 .bowl-dot { animation: bowl-dot 340ms cubic-bezier(.3,.7,.3,1) 120ms backwards; }
 body:has(#nafaro-intro:not([hidden])) :is(.bowl-fill, .bowl-dot) { animation-play-state: paused; }
-.screen-in { animation: screen-in 240ms cubic-bezier(.2,.7,.2,1) backwards; }
+.screen-in { animation: screen-in 200ms ease-out backwards; }
 .fade-come { animation: fade-come 240ms ease-out backwards; }
 .fade-leave { animation: fade-leave 200ms ease-in forwards; }
 .sheet-come { animation: sheet-come 340ms cubic-bezier(.2,.9,.25,1) backwards; }

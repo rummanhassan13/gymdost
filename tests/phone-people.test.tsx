@@ -15,7 +15,7 @@ import { useToasts } from "../src/lib/toast";
 import type { Me, Member, Plan, Role } from "../src/lib/types";
 
 /** Members, one member, the forms, checking in and the door, as the phone app shows them. */
-vi.mock("next/navigation", () => ({ usePathname: () => "/app/members" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/app/members", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...p }: any) => <a href={href} {...p}>{children}</a> }));
 vi.mock("@/components/payments", () => ({
   RecordPaymentModal: ({ memberId, onClose }: { memberId?: string; onClose: () => void }) => <div role="dialog" aria-label="Record a payment">pay {memberId}<button onClick={onClose}>Paid</button></div>,

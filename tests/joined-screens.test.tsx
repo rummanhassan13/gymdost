@@ -17,6 +17,7 @@ import InvoicePage from "../src/app/app/billing/invoice/[id]/page";
 import Billing from "../src/app/app/billing/page";
 import Import from "../src/app/app/import/page";
 import Inbox from "../src/app/app/inbox/page";
+import More from "../src/app/app/more/page";
 import Members from "../src/app/app/members/page";
 import Today from "../src/app/app/page";
 import Receipt from "../src/app/app/payments/[id]/page";
@@ -32,8 +33,8 @@ import { totpAt } from "../src/server/crypto";
 import { BASE, Client, newGym, PASSWORD, sql, type TestGym } from "./helpers/client";
 
 /** The real screens on the real API: nothing is made up here but the browser. Each part's own tests answer the screens by hand, so they can't see a screen and a route drifting apart. */
-const nav = vi.hoisted(() => ({ path: "/app", id: "" }));
-vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useParams: () => ({ id: nav.id }), useSearchParams: () => new URLSearchParams() }));
+const nav = vi.hoisted(() => ({ path: "/app", id: "", phone: false }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useParams: () => ({ id: nav.id }), useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => {} }), redirect: () => null }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...p }: any) => <a href={href} {...p}>{children}</a> }));
 
 const PAGES = { "/app": Today, "/app/members": Members, "/app/renewals": Renewals, "/app/inbox": Inbox, "/app/payments": Payments, "/app/approvals": Approvals, "/app/attendance": Attendance, "/app/whatsapp": WhatsApp, "/app/import": Import, "/app/settings": Settings, "/app/billing": Billing, "/app/account": Account } as const;
@@ -52,6 +53,7 @@ beforeEach(() => {
       return r;
     } finally { open--; }
   });
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: nav.phone && q.includes("1023"), media: q, addEventListener() {}, removeEventListener() {} }));
   vi.spyOn(console, "error").mockImplementation((...a) => { errors.push(a.map(String).join(" ").slice(0, 300)); });
 });
 afterEach(async () => { cleanup(); await mutate(() => true, undefined, { revalidate: false }); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -63,9 +65,9 @@ async function visit(c: Client, path: string, Page: () => React.ReactNode, Shell
   const me = await c.ok<Me>("GET", "/api/me");
   render(<SWRConfig value={{ dedupingInterval: 0 }}><SessionProvider initial={me}><Shell><Page /></Shell></SessionProvider></SWRConfig>);
   for (let quiet = 0, i = 0; quiet < 3 && i < 400; i++) { await act(() => new Promise((ok) => setTimeout(ok, 10))); quiet = open ? 0 : quiet + 1; }
-  const main = document.querySelector("main")!, menu = [...document.querySelectorAll("aside nav a")].map((a) => a.getAttribute("href")!.replace(/\?.*/, ""));
+  const main = document.querySelector("main")!, menu = [...document.querySelectorAll(nav.phone ? "nav a, main a" : "aside nav a")].map((a) => a.getAttribute("href")!.replace(/\?.*/, ""));
   const said = main.textContent!, usable = [...main.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")].map((b) => b.textContent!.trim() || b.getAttribute("aria-label") || "?");
-  const seen = { said, menu, usable, failed: [...failed], errors: [...errors], links: [...main.querySelectorAll("a")].map((a) => a.getAttribute("href")!), notice: document.querySelector("[role=status]")?.textContent ?? "" };
+  const seen = { said, menu, usable, failed: [...failed], errors: [...errors], links: [...main.querySelectorAll("a")].map((a) => a.getAttribute("href")!), notice: document.querySelector("[role=status]")?.textContent?.trim() ?? "" };
   cleanup();
   return seen;
 }
@@ -94,15 +96,20 @@ beforeAll(async () => {
 
 const BROKEN = /Loading…|NaN|undefined|Invalid Date|\[object|couldn't be loaded|Something went wrong|can't do this/;
 /** Buttons that change something. They must be off while a gym's plan has ended and during a support visit. */
-const CHANGES = /^(Record payment|Add|Approve|Reject|Save|Send|Skip|Start sending|Reverse|Invite|Manage|Change (?!password)|Make a new code|Confirm|Choose file|Settings for|Pay\b|Cancel my plan)/;
+const CHANGES = /^(Record payment|Add|Approve|Reject|Save|Send(?! or save)|Skip|Start sending|Reverse|Invite|Manage|Change (?!password)|Make a new code|Confirm|Choose file|Settings for|Pay\b|Cancel my plan)/;
 async function tour(name: string, c: Client, menu: Path[], o: { stopped?: boolean; ownPlan?: boolean } = {}) {
+  if (nav.phone) { // the bar at the bottom and More, together, are the menu
+    const more = await visit(c, "/app/more", More), at = `${name}'s menu on a phone`;
+    expect(more.errors, at).toEqual([]); expect(more.failed, at).toEqual([]);
+    expect([...new Set(more.menu)].filter((l) => l.startsWith("/app") && l !== "/app/more" && l !== "/get-app").sort(), at).toEqual([...menu].sort());
+  }
   for (const [path, Page] of Object.entries(PAGES) as [Path, () => React.ReactNode][]) {
     const s = await visit(c, path, Page), at = `${name} on ${path}`;
     expect(s.errors, at).toEqual([]);
     expect(s.said.length, at).toBeGreaterThan(20);
     expect(s.said, at).not.toMatch(menu.includes(path) ? BROKEN : /Loading…|NaN|undefined|Invalid Date|\[object/);
     if (menu.includes(path)) expect(s.failed, at).toEqual([]);
-    expect(s.menu.sort(), at).toEqual([...menu].sort());
+    if (!nav.phone) expect(s.menu.sort(), at).toEqual([...menu].sort());
     for (const l of s.links) expect(leadsSomewhere(l), `${at}: ${l}`).toBe(true);
     if (o.stopped) expect(s.usable.filter((b) => CHANGES.test(b) && !(o.ownPlan && path === "/app/billing")), at).toEqual([]);
   }
@@ -131,7 +138,8 @@ it("every address written in the screens is a page or a route", () => {
 /* ---------- people ---------- */
 const DAILY: Path[] = ["/app", "/app/members", "/app/renewals", "/app/inbox", "/app/payments", "/app/approvals", "/app/attendance", "/app/whatsapp", "/app/account"];
 const OWNER: Path[] = [...DAILY, "/app/import", "/app/settings", "/app/billing"], MANAGER: Path[] = [...DAILY, "/app/import", "/app/settings"], TRAINER: Path[] = ["/app/members", "/app/attendance", "/app/account"];
-describe("every screen, on the real app", () => {
+describe.each([["a computer", false], ["a phone", true]])("every screen, on the real app, on %s", (_, phone) => {
+  beforeAll(async () => { nav.phone = phone; await sql()`update gymdost.subscriptions set status = 'trialing' where gym_id = ${busy.gymId}`; await admin.ok("POST", `/api/admin/gyms/${busy.gymId}/visit`, { reason: "Asked for help" }).catch(() => {}); });
   it("works in a gym that opened a minute ago", () => tour("a new owner", fresh.owner, OWNER));
   it("works for the owner", () => tour("the owner", busy.owner, OWNER));
   it("works for each role, and the menu has only what they can use", async () => {

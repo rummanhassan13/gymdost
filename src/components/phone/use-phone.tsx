@@ -42,11 +42,16 @@ export function useCloseOnBack(onClose: () => void, on = true) {
   }, [on]);
 }
 
-/** How much of the bottom of the screen the keyboard covers, in pixels. */
+const TYPING = "input:not([type=checkbox],[type=radio],[type=file],[type=button]),textarea";
+/** How much of the bottom of the screen the keyboard covers, in pixels. Only while something is being typed in, because zooming and turning the phone change the same figures. */
 export function useKeyboard() {
   return useSyncExternalStore((tell) => {
     const v = window.visualViewport;
-    v?.addEventListener("resize", tell); v?.addEventListener("scroll", tell);
-    return () => { v?.removeEventListener("resize", tell); v?.removeEventListener("scroll", tell); };
-  }, () => { const v = window.visualViewport; const n = v && v.scale === 1 ? Math.round(window.innerHeight - v.height - v.offsetTop) : 0; return n > 60 ? n : 0; }, () => 0);
+    v?.addEventListener("resize", tell); v?.addEventListener("scroll", tell); addEventListener("focusin", tell); addEventListener("focusout", tell);
+    return () => { v?.removeEventListener("resize", tell); v?.removeEventListener("scroll", tell); removeEventListener("focusin", tell); removeEventListener("focusout", tell); };
+  }, () => {
+    const v = window.visualViewport;
+    const n = v && v.scale === 1 && document.activeElement?.matches(TYPING) ? Math.round(window.innerHeight - v.height - v.offsetTop) : 0;
+    return n > 60 ? n : 0;
+  }, () => 0);
 }

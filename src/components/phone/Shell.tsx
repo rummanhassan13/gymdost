@@ -18,8 +18,8 @@ function TabLink({ tab, active }: { tab: Tab; active: boolean }) {
   return (
     <Link href={tab.href} aria-current={active ? "page" : undefined} onClick={(e) => { if (active) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); } }}
       className={cx("relative flex h-full flex-1 flex-col items-center justify-center gap-1 text-[12px] font-medium transition-colors", active ? "text-ink" : "text-ink-3")}>
-      <span aria-hidden className={cx("absolute top-1.5 size-1.5 rounded-full bg-marigold transition-transform duration-300", active ? "scale-100" : "scale-0")} />
-      <span className="relative mt-1.5">
+      <span aria-hidden className={cx("absolute top-0 h-[3px] w-7 rounded-b-full bg-marigold transition-transform duration-300", active ? "scale-x-100" : "scale-x-0")} />
+      <span className="relative mt-0.5">
         <Icon size={23} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
         {n > 0 && <span className="num absolute -right-2.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-marigold px-1 text-[11px] font-bold leading-none text-iron ring-2 ring-paper">{n > 99 ? "99+" : n}</span>}
       </span>
@@ -39,7 +39,7 @@ function TabBar({ onAdd }: { onAdd: () => void }) {
         {tabs.slice(0, canAdd ? 2 : undefined).map(link)}
         {canAdd && (
           <div className="flex flex-1 items-start justify-center">
-            <button type="button" onClick={onAdd} aria-label="Add something" className="-mt-5 flex size-[60px] items-center justify-center rounded-full bg-marigold text-iron shadow-[0_6px_16px_-4px_rgba(24,37,43,.35)] ring-[5px] ring-chalk transition-transform active:scale-90"><Plus size={28} strokeWidth={2.6} aria-hidden /></button>
+            <button type="button" onClick={onAdd} aria-label="Add something" className="-mt-4 flex size-[58px] items-center justify-center rounded-full bg-marigold text-iron shadow-[0_6px_16px_-4px_rgba(24,37,43,.35)] ring-4 ring-paper transition-transform active:scale-90"><Plus size={28} strokeWidth={2.6} aria-hidden /></button>
           </div>
         )}
         {canAdd && tabs.slice(2).map(link)}
@@ -77,7 +77,7 @@ function PullToRefresh() {
   }, []);
   const p = Math.min(1, pull / 74);
   return (
-    <div aria-hidden={!busy} role="status" className={cx("pointer-events-none fixed inset-x-0 z-30 flex justify-center", !pull && "invisible")} style={{ top: "calc(env(safe-area-inset-top) - 8px)", transform: `translateY(${pull}px)`, opacity: p, transition: from.current ? "none" : "transform 260ms cubic-bezier(.2,.7,.2,1), opacity 260ms" }}>
+    <div aria-hidden={!busy} role={busy ? "status" : undefined} className={cx("pointer-events-none fixed inset-x-0 z-30 flex justify-center", !pull && "invisible")} style={{ top: "calc(env(safe-area-inset-top) - 8px)", transform: `translateY(${pull}px)`, opacity: p, transition: from.current ? "none" : "transform 260ms cubic-bezier(.2,.7,.2,1), opacity 260ms" }}>
       <span className="flex size-12 items-center justify-center rounded-full bg-paper shadow-[0_4px_14px_rgba(24,37,43,.25)]">
         <svg width={28} height={26} viewBox="215 160 824 790">
           <path d={BOWL} fill="none" stroke="#18252b" strokeWidth={BOWL_WIDTH} strokeLinecap="round" />

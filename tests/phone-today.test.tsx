@@ -146,7 +146,8 @@ describe("Renewals", () => {
     routes["GET /api/members"] = [soon, lala, none, member("Fine Farah")];
     const u = show("/app/renewals", <RenewalsPage />, me("receptionist"));
     const overdue = await screen.findByRole("list", { name: "Overdue" });
-    expect(overdue.textContent).toContain(`${LONG}PKR 3,000 left of PKR 5,000 · 3 days lateLast reminder: Read just now · door paused`);
+    expect(within(overdue).getAllByRole("img", { name: "Door paused" }).length).toBeGreaterThan(0);
+    expect(overdue.textContent).toContain(`${LONG}PKR 3,000 left of PKR 5,000 · 3 days lateLast reminder: Read just now`);
     expect(within(screen.getByRole("list", { name: "Next 7 days" })).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["No OptinPKR 5,000 · 23 Dec, tomorrowNo reminder yet · no WhatsApp opt-in", "Soon SaadPKR 5,000 · 26 Dec, in 4 daysNo reminder yet"]);
     expect(text()).toContain("PKR 13,000 to collect from 3 members"); expect(text()).toContain("Nobody here."); expect(text()).toContain("1 reminder tomorrow"); expect(text()).not.toContain("Fine Farah");
     expect((screen.getByRole("button", { name: "Remind No Optin" }) as HTMLButtonElement).disabled).toBe(true);

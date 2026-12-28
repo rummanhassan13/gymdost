@@ -107,7 +107,7 @@ export function PushedScreen({ onClose, title, action, hero, foot, children }: {
             <span ref={name} aria-hidden className="absolute left-0 top-12 size-px" />
             <div className="mx-auto max-w-[720px] px-4 pb-10 pt-1">{hero}</div>
           </div>
-          <div aria-hidden className="-mt-5 h-5 shrink-0 rounded-t-[20px] bg-chalk" />
+          <div aria-hidden className="relative -mt-5 h-5 shrink-0 rounded-t-[20px] bg-chalk" />
         </>
       )}
       <div className={foot ? "mx-auto w-full max-w-[720px] flex-1 shrink-0 basis-auto pb-6" : "mx-auto max-w-[720px]"} style={foot ? undefined : { ["--end" as string]: "calc(24px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}>{children}</div>

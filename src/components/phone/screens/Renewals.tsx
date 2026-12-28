@@ -18,7 +18,7 @@ const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 function Person({ m, today, desk, canWrite, openMember, remind, record }: { m: Member } & Pick<Screen, "today" | "desk" | "canWrite" | "openMember" | "remind" | "record">) {
   const d = diffDays(m.dueDate, today), r = m.lastReminder;
   return (
-    <PersonRow name={m.name} onOpen={() => openMember(m.id)}
+    <PersonRow name={m.name} mark={!m.access && <Ban size={15} role="img" aria-label="Door paused" className="shrink-0 text-overdue" />} onOpen={() => openMember(m.id)}
       line={<>
         <Whole className="font-medium text-ink">{pkr(feeDue(m))}</Whole>{m.credit > 0 && <> <Whole>left of {pkr(m.price)}</Whole></>}
         {" · "}{d < 0 ? <Whole className="text-overdue">{nDays(-d)} late</Whole> : d === 0 ? "today" : <Whole>{fmtDate(m.dueDate)}, {relDay(m.dueDate, today)}</Whole>}
@@ -26,7 +26,6 @@ function Person({ m, today, desk, canWrite, openMember, remind, record }: { m: M
       note={<>
         {r ? <><span className="sr-only">Last reminder: </span>{r.status === "read" ? <CheckCheck size={14} aria-hidden className="-mt-0.5 mr-1 inline text-[#2f8fd8]" /> : <MessageCircle size={13} aria-hidden className="-mt-0.5 mr-1 inline" />}{capital(statusWords(r.status))} {timeAgo(r.at)}</> : "No reminder yet"}
         {!m.phone ? <> · <Whole className="text-overdue">no phone number</Whole></> : !m.optIn && <> · <Whole className="text-overdue">no WhatsApp opt-in</Whole></>}
-        {!m.access && <> · <Whole className="text-overdue"><Ban size={12} aria-hidden className="-mt-0.5 mr-1 inline" />door paused</Whole></>}
       </>}>
       {desk && <>
         <RoundAction tone="wa" label={`Remind ${m.name}`} disabled={!canWrite || !m.optIn || !m.phone} onClick={() => remind([m.id])}><MessageCircle size={20} aria-hidden /></RoundAction>

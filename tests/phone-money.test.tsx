@@ -53,6 +53,7 @@ async function show(c: Client, page: ReactNode, over: Partial<Me> = {}) {
   who = c;
   const me = { ...(await c.ok<Me>("GET", "/api/me")), ...over };
   routes["GET /api/me"] = () => me;
+  await mutate("/api/me", me, { revalidate: false }); // someone else sits down
   render(<SWRConfig value={{ dedupingInterval: 0 }}><SessionProvider initial={me}><div className="nafaro-app">{page}</div><Toaster /></SessionProvider></SWRConfig>);
   return userEvent.setup();
 }
