@@ -3,7 +3,7 @@ import type { ChatLink, ChatTurn } from "@/lib/chat";
 import { COMPANY } from "@/lib/company";
 import { FAQ } from "@/lib/faq";
 import { num, pkr } from "@/lib/format";
-import { monthlyBill, PLAN_LABEL, PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { monthlyBill, PLAN_LABEL, PRICING } from "@/lib/pricing";
 import { PRODUCT } from "@/lib/product";
 import { PROBLEMS } from "./problems";
 import { type Lang, LINKS, NEVER, type Text, type TopicDef, w } from "./topic";
@@ -25,7 +25,7 @@ const faq = (q: RegExp) => FAQ.find((f) => q.test(f.q))?.a ?? "";
 const fact = (q: RegExp) => faq(q).replace(/^(?:No|Yes)\. /, "");
 /** Company details still in [square brackets] haven't been filled in, so nobody is told them. */
 export const filled = (v: string) => (v.startsWith("[") ? "" : v);
-const { starter, standard, large, starterDoor, machineSetup, minMonths, trialDays, payWithinDays, suspendAfterDays } = PRICING;
+const { starter, standard, large, machineSetup, trialDays, payWithinDays, suspendAfterDays } = PRICING;
 const auto = PRODUCT.autoMessages;
 
 /* ---------- prices ---------- */
@@ -42,11 +42,6 @@ export function priceText(lang: Lang, members: number | null): string {
     en: `For ${n} active members our team gives you a price in a demo. Up to ${num(large.maxMembers)} it's ${price} a month on ${label}, with the fingerprint door.${DRAFT.en}`,
     roman: `${n} active members ke liye hamari team demo mein price batati hai. ${num(large.maxMembers)} tak ${label} plan ${price} mahana hai, fingerprint door ke saath.${DRAFT.roman}`,
     ur: `${n} ایکٹو ممبرز کے لیے ہماری ٹیم ڈیمو میں قیمت بتاتی ہے۔ ${num(large.maxMembers)} تک ${label} پلان ${price} ماہانہ ہے، فنگر پرنٹ والے دروازے کے ساتھ۔${DRAFT.ur}`,
-  }[lang];
-  if (plan === "starter") return {
-    en: `With ${n} active members, Nafaro is ${price} a month on Starter, one flat price. If you want the fingerprint door too, it's ${pkr(amount + starterDoor)} a month.${DRAFT.en} The first ${trialDays} days are free.`,
-    roman: `${n} active members ke liye Starter plan ${price} mahana hai, bas yehi ek fee. Fingerprint door bhi chahiye to ${pkr(amount + starterDoor)} mahana.${DRAFT.roman} Pehle ${trialDays} din free hain.`,
-    ur: `${n} ایکٹو ممبرز کے لیے اسٹارٹر پلان ${price} ماہانہ ہے، بس یہی ایک فیس۔ فنگر پرنٹ والا دروازہ بھی چاہیے تو ${pkr(amount + starterDoor)} ماہانہ۔${DRAFT.ur} پہلے ${trialDays} دن مفت ہیں۔`,
   }[lang];
   return {
     en: `With ${n} active members, Nafaro is ${price} a month on ${label}, one flat price that also covers working with your gym's fingerprint door. Frozen members, and those more than 30 days late, don't count.${DRAFT.en} The first ${trialDays} days are free.`,
@@ -81,9 +76,9 @@ const TOPICS = {
   },
   refund: {
     say: {
-      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you stay for at least ${minMonths} months, then you can stop any month. For a question about money you already paid, ask our team under Book a demo.`,
-      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad plan kam se kam ${minMonths} mahine ka hota hai, phir kisi bhi mahine band kar sakte hain. Di hui payment ka sawal ho to Book a demo mein hamari team se poochein.`,
-      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد پلان کم از کم ${minMonths} مہینے کا ہوتا ہے، پھر کسی بھی مہینے بند کر سکتے ہیں۔ دی ہوئی رقم کا سوال ہو تو Book a demo میں ہماری ٹیم سے پوچھیں۔`,
+      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you can stop any month. For a question about money you already paid, ask our team under Book a demo.`,
+      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad kisi bhi mahine band kar sakte hain. Di hui payment ka sawal ho to Book a demo mein hamari team se poochein.`,
+      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد کسی بھی مہینے بند کر سکتے ہیں۔ دی ہوئی رقم کا سوال ہو تو Book a demo میں ہماری ٹیم سے پوچھیں۔`,
     },
     links: ["pricing", "demo"], next: ["leave", "pay", "trial"],
     strong: [w("refunds?|money back|paise wapis|paise wapas|paisay wapis|paisay wapas"), /ریفنڈ|پیسے واپس/g],
@@ -190,9 +185,9 @@ const TOPICS = {
   door: {
     ask: { en: "Will my fingerprint machine work?", roman: "Kya meri fingerprint machine chalegi?", ur: "کیا میری فنگر پرنٹ مشین چلے گی؟" },
     say: {
-      en: `${faq(/fingerprint machine/).replace(/^It needs/, "A fingerprint machine needs")} Working with your door is included in Standard and Large, and an extra on Starter.`,
-      roman: "Machine mein cloud setting honi chahiye, jise ADMS ya cloud server kehte hain. Bohat si ZKTeco machines mein yeh hoti hai. Hamein model bata dein, aap ke bharosa karne se pehle hum aap ke saath check karenge. Warna QR check-in use kar sakte hain. Aap ke door ke saath kaam karna Standard aur Large mein shamil hai, Starter mein extra hai.",
-      ur: "مشین میں کلاؤڈ سیٹنگ ہونی چاہیے، جسے ADMS یا cloud server کہتے ہیں۔ بہت سی ZKTeco مشینوں میں یہ ہوتی ہے۔ ہمیں ماڈل بتا دیں، ہم پہلے آپ کے ساتھ چیک کریں گے۔ ورنہ QR چیک اِن استعمال کر سکتے ہیں۔ آپ کے دروازے کے ساتھ کام کرنا اسٹینڈرڈ اور لارج میں شامل ہے، اسٹارٹر میں الگ سے ہے۔",
+      en: `${faq(/fingerprint machine/).replace(/^It needs/, "A fingerprint machine needs")} Working with your door is included in every plan.`,
+      roman: "Machine mein cloud setting honi chahiye, jise ADMS ya cloud server kehte hain. Bohat si ZKTeco machines mein yeh hoti hai. Hamein model bata dein, aap ke bharosa karne se pehle hum aap ke saath check karenge. Warna QR check-in use kar sakte hain. Aap ke door ke saath kaam karna har plan mein shamil hai.",
+      ur: "مشین میں کلاؤڈ سیٹنگ ہونی چاہیے، جسے ADMS یا cloud server کہتے ہیں۔ بہت سی ZKTeco مشینوں میں یہ ہوتی ہے۔ ہمیں ماڈل بتا دیں، ہم پہلے آپ کے ساتھ چیک کریں گے۔ ورنہ QR چیک اِن استعمال کر سکتے ہیں۔ آپ کے دروازے کے ساتھ کام کرنا ہر پلان میں شامل ہے۔",
     },
     links: ["demo", "pricing"], next: ["offline", "qr", "security"],
     strong: [w("finger ?prints?|thumb|biometric|zk ?t(?:eco)?|zk|adms|doors?|darwaz[ae]|access control|turnstile|face (?:machine|scan\\w*|recognition)"), /فنگر|انگوٹھ|درواز|بائیومیٹرک|زیڈ کے/g],
@@ -234,9 +229,9 @@ const TOPICS = {
   leave: {
     ask: { en: "Can I cancel and take my data?", roman: "Kya kabhi bhi cancel kar ke data le ja sakte hain?", ur: "کیا کبھی بھی منسوخ کر کے ڈیٹا لے جا سکتے ہیں؟" },
     say: {
-      en: `Nafaro runs for at least ${minMonths} months after the free trial. Then you can cancel any month, and it keeps working until the end of the month you've been invoiced for. You can download members, payments and check-ins in files Excel opens, even after your plan ends. We delete your data when you ask.`,
-      roman: `Free trial ke baad Nafaro kam se kam ${minMonths} mahine ke liye hota hai. Phir kisi bhi mahine cancel karein, jis mahine ka invoice ban chuka hai uske end tak sab chalta rahega. Members, payments aur check-ins ki files download kar sakte hain jo Excel mein khulti hain, plan khatam hone ke baad bhi. Aap kahein to hum data delete kar dete hain.`,
-      ur: `فری ٹرائل کے بعد نفارو کم از کم ${minMonths} مہینے کے لیے ہوتا ہے۔ پھر کسی بھی مہینے منسوخ کریں، جس مہینے کا انوائس بن چکا ہے اس کے آخر تک سب چلتا رہے گا۔ ممبرز، ادائیگیوں اور حاضری کی فائلیں ڈاؤن لوڈ کر سکتے ہیں جو ایکسل میں کھلتی ہیں، پلان ختم ہونے کے بعد بھی۔ آپ کہیں تو ہم ڈیٹا ڈیلیٹ کر دیتے ہیں۔`,
+      en: `There's no minimum time. You can cancel any month, and Nafaro keeps working until the end of the month you've been invoiced for. You can download members, payments and check-ins in files Excel opens, even after your plan ends. We delete your data when you ask.`,
+      roman: `Koi kam se kam muddat nahi hai. Kisi bhi mahine cancel karein, jis mahine ka invoice ban chuka hai uske end tak sab chalta rahega. Members, payments aur check-ins ki files download kar sakte hain jo Excel mein khulti hain, plan khatam hone ke baad bhi. Aap kahein to hum data delete kar dete hain.`,
+      ur: `کوئی کم از کم مدت نہیں ہے۔ کسی بھی مہینے منسوخ کریں، جس مہینے کا انوائس بن چکا ہے اس کے آخر تک سب چلتا رہے گا۔ ممبرز، ادائیگیوں اور حاضری کی فائلیں ڈاؤن لوڈ کر سکتے ہیں جو ایکسل میں کھلتی ہیں، پلان ختم ہونے کے بعد بھی۔ آپ کہیں تو ہم ڈیٹا ڈیلیٹ کر دیتے ہیں۔`,
     },
     links: ["pricing", "security"], next: ["security", "pay", "trial"],
     strong: [w("cancel\\w*|contract|export|leave nafaro|le ja\\w*|chhor\\w* (?:doon|dun|dein)|delete|stop any"), /منسوخ|لے جا|ڈیلیٹ/g],

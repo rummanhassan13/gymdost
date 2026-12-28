@@ -46,7 +46,7 @@ function show(ui: React.ReactNode, m = me()) {
   return render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><SessionProvider initial={m}>{ui}</SessionProvider></SWRConfig>);
 }
 const inv = (over: Partial<Invoice> = {}): Invoice => ({ id: "i1", number: "GD-2027-000001", plan: "standard", periodStart: "2027-01-10", periodEnd: "2027-02-10", activeMembers: 180, amount: 8500, status: "open", issuedAt: "2027-01-10T05:00:00Z", dueDate: "2027-01-17", method: null, ref: null, submittedAt: null, sentBackReason: "", paidAt: null, note: "", testMoney: false, ...over });
-const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, endsOn: "2027-07-10", activeMembers: 180, estimate: { plan: "standard", amount: 8500, doorFee: 0, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
+const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, activeMembers: 180, estimate: { plan: "standard", amount: 8500, on: "2027-02-10" }, invoices: [inv()], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
 
 describe("Billing", () => {
   beforeEach(() => { routes = { "GET /api/billing": bill() }; });
@@ -84,7 +84,7 @@ describe("Billing", () => {
     show(<BillingPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Cancel my plan" }));
     expect(sent).toHaveLength(0);
-    expect(screen.getByRole("dialog").textContent).toMatch(/at least 6 months.*until 9 July 2027/);
+    expect(screen.getByRole("dialog").textContent).toMatch(/until 9 February 2027/);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel my plan" }));
     await waitFor(() => expect(sent[0].path).toBe("/api/billing/cancel"));
   });

@@ -344,7 +344,7 @@ const story: Story = {
   "2026-12-04": async () => {
     for (const h of [A, B]) {
       const { invoices } = await h.owner.ok(GET, "/api/billing");
-      expect(invoices).toEqual([expect.objectContaining({ status: "open", periodStart: "2026-12-04", periodEnd: "2027-01-04", dueDate: "2026-12-11", amount: 6500 })]);
+      expect(invoices).toEqual([expect.objectContaining({ status: "open", periodStart: "2026-12-04", periodEnd: "2027-01-04", dueDate: "2026-12-11", amount: 4500 })]);
     }
   },
   "2026-12-06": async () => { await (await shot("Maryam Yousaf", "ep-2.jpg", 0))(); }, // 12,000 of 13,500: a part payment

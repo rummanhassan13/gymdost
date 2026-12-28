@@ -32,7 +32,7 @@ export default function TermsPage() {
           "We don't lock your members out because of a bill between you and us. Members who were paid up on the day your plan stopped stay let in by a door that Nafaro controls.",
         ] },
         { h: "Cancelling", p: [
-          `After the free trial you stay for at least ${PRICING.minMonths} months, counted from your first invoice. You can cancel under Billing at any time: in those first months it takes effect when they are over, and after that at the end of the month you've been invoiced for. Invoices up to that day still have to be paid. We don't refund part of a month. [Confirm with a lawyer.]`,
+          `You can cancel under Billing at any time. It takes effect at the end of the month you've been invoiced for, or of the free trial. Invoices up to that day still have to be paid. We don't refund part of a month. [Confirm with a lawyer.]`,
           "Your records are kept so you can come back or export them. Ask us to delete them whenever you like.",
         ] },
         { h: "Your side", p: [

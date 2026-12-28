@@ -35,8 +35,7 @@ beforeEach(async () => { await sql()`delete from gymdost.rate_limits`; await set
 describe("prices", () => {
   it("come from one place", () => {
     expect([0, 150, 151, 300, 301, 1000, 1500].map((n) => priceFor(n))).toEqual([4500, 4500, 8500, 8500, 13500, 13500, 13500]);
-    expect([80, 220, 600].map((n) => priceFor(n, true))).toEqual([6500, 8500, 13500]);
-    expect(monthlyBill(80, true)).toEqual({ plan: "starter", amount: 6500, doorFee: PRICING.starterDoor });
+    expect(monthlyBill(80)).toEqual({ plan: "starter", amount: 4500 });
   });
 });
 
@@ -100,7 +99,7 @@ describe("invoices", () => {
     await members(g, 150, "2027-06-20");
     await trialEnds(g, "2027-06-10T10:00:00+05:00");
     await at("2027-06-09");
-    expect((await g.owner.ok("GET", "/api/billing")).estimate).toEqual({ plan: "starter", amount: 4500, doorFee: 0, on: "2027-06-10" });
+    expect((await g.owner.ok("GET", "/api/billing")).estimate).toEqual({ plan: "starter", amount: 4500, on: "2027-06-10" });
     await at("2027-06-10"); await tick();
     await members(g, 1, "2027-07-20");
     await sql()`update gymdost.members set due_date = '2027-07-20' where gym_id = ${g.gymId}`;
@@ -116,18 +115,14 @@ describe("invoices", () => {
     expect(c).toMatchObject({ plan: "starter", amount: 4500, active_members: 100, note: "You had 100 active members on this day, so this month is on Starter." });
     expect((await sub(g)).plan).toBe("starter");
   });
-  it("adds the door to a Starter bill while a machine is switched on, and says so", async () => {
+  it("charges nothing for the door, on the smallest plan too", async () => {
     const g = await newGym("Door On Starter");
     await trialEnds(g, "2027-06-10T10:00:00+05:00");
     await at("2027-06-09");
     await g.owner.ok("POST", "/api/devices", { serial: `ST${Date.now()}`, name: "Main door" });
-    expect((await g.owner.ok("GET", "/api/billing")).estimate).toEqual({ plan: "starter", amount: 6500, doorFee: 2000, on: "2027-06-10" });
+    expect((await g.owner.ok("GET", "/api/billing")).estimate).toEqual({ plan: "starter", amount: 4500, on: "2027-06-10" });
     await at("2027-06-10"); await tick();
-    expect((await invoices(g))[0]).toMatchObject({ plan: "starter", amount: 6500, note: "Includes PKR 2,000 for the fingerprint door." });
-    await sql()`update gymdost.devices set active = false where gym_id = ${g.gymId}`;
-    await sql()`update gymdost.invoices set status = 'paid' where gym_id = ${g.gymId}`;
-    await at("2027-07-10"); await tick();
-    expect((await invoices(g))[1]).toMatchObject({ plan: "starter", amount: 4500, note: "" });
+    expect((await invoices(g))[0]).toMatchObject({ plan: "starter", amount: 4500, note: "" });
   });
 });
 
@@ -276,41 +271,31 @@ describe("the online provider (test money)", () => {
 
 describe("changing and leaving", () => {
   const paid = (g: TestGym) => sql()`update gymdost.invoices set status = 'paid' where gym_id = ${g.gymId}`;
-  it("keeps a gym that cancels early for its first six months, then ends it and keeps everything", async () => {
+  it("ends a cancelled plan with the month, the first one too, and keeps everything", async () => {
     const g = await newGym("Leaving Gym");
     await members(g, 3, "2027-02-10");
     await trialEnds(g, "2027-01-31T10:00:00+05:00");
     await at("2027-01-31"); await tick(); await paid(g);
-    expect((await g.owner.ok("GET", "/api/billing")).endsOn).toBe("2027-07-31");
     await g.owner.ok("POST", "/api/billing/cancel", { reason: "Closing for repairs" });
-    expect((await g.owner.ok("GET", "/api/billing")).estimate).toMatchObject({ on: "2027-02-28" }); // still invoiced
-    for (const day of ["2027-02-28", "2027-03-31", "2027-04-30", "2027-05-31", "2027-06-30"]) { await at(day); await tick(); await paid(g); }
-    expect(await invoices(g)).toHaveLength(6);
-    expect((await g.owner.ok("GET", "/api/billing")).estimate).toBeNull();
-    await at("2027-07-30"); await tick();
+    expect(await g.owner.ok("GET", "/api/billing")).toMatchObject({ cancelAtPeriodEnd: true, periodEnd: "2027-02-28", estimate: null });
+    await at("2027-02-27"); await tick();
     expect(await sub(g)).toMatchObject({ status: "active", cancel_at_period_end: true });
-    await at("2027-07-31"); await tick();
+    await at("2027-02-28"); await tick();
     expect((await sub(g)).status).toBe("cancelled");
     expect((await g.owner.patch("/api/gym", { area: "x" })).status).toBe(402);
-    await at("2027-10-15"); await tick();
-    expect(await invoices(g)).toHaveLength(6);
+    await at("2027-05-15"); await tick();
+    expect(await invoices(g)).toHaveLength(1);
     expect(await g.owner.ok("POST", "/api/billing/restart")).toEqual({ payFirst: false });
-    expect(await sub(g)).toMatchObject({ status: "active", start: "2027-10-15", end: "2027-11-15" });
-    expect((await invoices(g))[6]).toMatchObject({ start: "2027-10-15", due: "2027-10-22", active_members: 0, amount: 4500 });
-    expect((await g.owner.ok("GET", "/api/billing")).endsOn).toBe("2027-11-15"); // the six months are behind it
+    expect(await sub(g)).toMatchObject({ status: "active", start: "2027-05-15", end: "2027-06-15" });
+    expect((await invoices(g))[1]).toMatchObject({ start: "2027-05-15", due: "2027-05-22", active_members: 0, amount: 4500 });
     expect((await sql()`select count(*)::int as n from gymdost.members where gym_id = ${g.gymId}`)[0].n).toBe(3);
   });
-  it("ends a later cancellation with the month, and one in the trial with the trial", async () => {
-    const g = await newGym("Later Gym"), t = await newGym("Trial Leaver");
-    for (const x of [g, t]) await trialEnds(x, "2027-02-01T10:00:00+05:00");
+  it("ends a trial that is cancelled when the trial ends, with nothing to pay", async () => {
+    const t = await newGym("Trial Leaver");
+    await trialEnds(t, "2027-02-01T10:00:00+05:00");
     await t.owner.ok("POST", "/api/billing/cancel", {});
-    for (const m of ["02", "03", "04", "05", "06", "07", "08"]) { await at(`2027-${m}-01`); await tick(); await paid(g); }
+    await at("2027-02-01"); await tick();
     expect((await sub(t)).status).toBe("cancelled"); expect(await invoices(t)).toHaveLength(0);
-    await at("2027-08-10");
-    await g.owner.ok("POST", "/api/billing/cancel", {});
-    expect((await g.owner.ok("GET", "/api/billing"))).toMatchObject({ endsOn: "2027-09-01", estimate: null });
-    await at("2027-09-01"); await tick();
-    expect((await sub(g)).status).toBe("cancelled"); expect(await invoices(g)).toHaveLength(7);
   });
   it("lets the owner change their mind", async () => {
     const g = await newGym("Unsure Gym");

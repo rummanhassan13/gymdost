@@ -16,7 +16,7 @@ Prices are in one file, `src/lib/pricing.ts`. Change them there and the website,
 - **Active members** are counted at the moment the invoice is made: not left, not frozen, not lapsed (more than 30 days late). Members who are late by 30 days or less count.
 - **Three flat plans, by size:** Starter up to 150 active members, Standard up to 300, Large up to 1,000. Nothing is charged per member. The plan of each invoice is the smallest one the gym fits in that day, up or down, so nobody picks a plan. The invoice says when it changed.
 - **More than 1,000 members:** the team agrees a price by hand. Until then the Large price is billed.
-- **The door** is included in Standard and Large. On Starter it adds `starterDoor` to the invoice while a machine is switched on, and the invoice says so. During the trial it is free.
+- **The door** is included in every plan. It adds nothing to an invoice.
 - **Setting up** isn't billed by the app. The visit, the software and the training are free on every plan. When our team visits to connect Nafaro to a fingerprint machine and door lock the gym already has installed, it charges `machineSetup` once, by hand. That price doesn't cover supplying or fitting a new machine or lock.
 - Dates are the gym's own calendar dates (`gyms.timezone`).
 
@@ -48,7 +48,7 @@ We chose no end date for the first rule. An owner who never pays loses control o
 
 ## Cancelling and coming back
 
-Cancelling takes effect at the end of the month already invoiced, but not before `minMonths` (6) months from the gym's first invoice; until then the monthly invoices go on, and Billing says so before the owner confirms. In the trial it takes effect when the trial ends and nothing is owed. A stopped gym that cancels ends with its month and isn't invoiced for the rest. Nothing is deleted. Coming back starts a new month that day, with 7 days to pay. An unpaid older invoice has to be paid first.
+Cancelling takes effect at the end of the month already invoiced (or of the trial, and then nothing is owed). There is no minimum time. Nothing is deleted. Coming back starts a new month that day, with 7 days to pay. An unpaid older invoice has to be paid first.
 
 ## What an admin can do
 

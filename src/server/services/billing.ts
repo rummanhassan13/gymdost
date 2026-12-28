@@ -40,26 +40,6 @@ export async function countActive(tx: Tx, gymId: string): Promise<number> {
   return r.n;
 }
 
-/** The next bill: the plan follows the gym's size, and a machine that is switched on adds the door on Starter. */
-async function nextBill(tx: Tx, gymId: string, members: number) {
-  const [door] = await tx`select 1 from devices where gym_id = ${gymId} and active limit 1`;
-  return monthlyBill(members, !!door);
-}
-
-/**
- * The day a gym's plan ends if it cancels: the end of the month already invoiced, but not before its first PRICING.minMonths months are over.
- * In the trial nothing is owed, and a stopped gym isn't held to the rest: it gets no new invoices anyway.
- */
-async function endsOn(tx: Tx, s: Pick<Sub, "gymId" | "timezone" | "status" | "trialEndsAt" | "currentPeriodEnd" | "anchorDay">): Promise<string> {
-  let end = s.currentPeriodEnd;
-  if (!end) return todayIn(s.timezone, new Date(s.trialEndsAt));
-  if (s.status === "suspended" || s.status === "cancelled") return end;
-  const [{ first }] = await tx`select min(period_start) as first from invoices where gym_id = ${s.gymId} and status <> 'void'`;
-  const least = first ? addMonths(first, PRICING.minMonths) : end;
-  while (end < least) end = addMonths(end, 1, s.anchorDay ?? undefined);
-  return end;
-}
-
 const trialRunning = (s: Pick<Sub, "currentPeriodEnd" | "trialEndsAt">) => !s.currentPeriodEnd && now() < new Date(s.trialEndsAt);
 
 /** The status that follows from the dates and the invoices. Never stored anywhere else, so it can't drift. */
@@ -91,12 +71,9 @@ async function issueInvoice(tx: Tx, s: Sub, start: string): Promise<Mail[]> {
   const anchor = s.anchorDay ?? dayOf(start);
   const end = addMonths(start, 1, anchor);
   const members = await countActive(tx, s.gymId);
-  const bill = await nextBill(tx, s.gymId, members);
+  const bill = monthlyBill(members);
   const changed = !!s.currentPeriodStart && bill.plan !== s.plan;
-  const note = [
-    changed && `You had ${members} active members on this day, so this month is on ${PLAN_LABEL[bill.plan]}.`,
-    bill.doorFee && `Includes ${pkr(bill.doorFee)} for the fingerprint door.`,
-  ].filter(Boolean).join(" ");
+  const note = changed ? `You had ${members} active members on this day, so this month is on ${PLAN_LABEL[bill.plan]}.` : "";
   const due = addDays(s.today, PRICING.payWithinDays);
   const [inv] = await tx`
     insert into invoices (gym_id, number, plan, period_start, period_end, active_members, amount, issued_at, due_date, note)
@@ -123,7 +100,7 @@ export async function advance(tx: Tx, gymId: string): Promise<{ issued: number; 
   for (let i = 0; i < 36; i++) {
     const start = s.currentPeriodEnd ?? (trialRunning(s) ? null : todayIn(s.timezone, new Date(s.trialEndsAt)));
     if (!start || start > s.today) break;
-    if (s.cancelAtPeriodEnd && start >= (await endsOn(tx, s))) {
+    if (s.cancelAtPeriodEnd) {
       await setStatus(tx, s, "cancelled");
       await tx`update subscriptions set cancel_at_period_end = false where gym_id = ${gymId}`;
       await audit({ tx, gymId, actor: SYSTEM }, "Nafaro plan ended", "Cancelled by the owner. The gym's records are kept.");
@@ -270,7 +247,7 @@ export async function cancelPlan(gymId: string, who: Who, reason: string) {
     if (s.status === "cancelled") throw new AppError("cancelled", "This plan has already ended.");
     if (s.cancelAtPeriodEnd) return;
     await tx`update subscriptions set cancel_at_period_end = true, cancel_reason = ${reason}, updated_at = app_now() where gym_id = ${gymId}`;
-    await audit({ ...who, tx, gymId }, "Cancelled Nafaro", `Ends ${await endsOn(tx, s)}${reason ? ` · ${reason}` : ""}`);
+    await audit({ ...who, tx, gymId }, "Cancelled Nafaro", `Ends ${s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt))}${reason ? ` · ${reason}` : ""}`);
   });
   await deliver((await withSystem((tx) => advance(tx, gymId))).mails); // a stopped gym past its month ends straight away
 }
@@ -349,14 +326,12 @@ export async function billingView(tx: Tx, gymId: string): Promise<BillingView> {
   const today = todayIn(s.timezone, now());
   const activeMembers = await countActive(tx, gymId);
   const nextOn: string = s.currentPeriodEnd ?? todayIn(s.timezone, new Date(s.trialEndsAt));
-  const bill = await nextBill(tx, gymId, activeMembers);
-  const ends = await endsOn(tx, { ...s, gymId } as unknown as Sub);
   const provider = onlineProvider();
   return {
     plan: s.plan, status: s.status, pausedReason: s.paused ? s.suspendedReason || "No reason given" : null,
     trialEndsAt: s.trialEndsAt, trialDaysLeft: s.status === "trialing" ? Math.max(0, diffDays(todayIn(s.timezone, new Date(s.trialEndsAt)), today)) : null,
-    periodStart: s.currentPeriodStart, periodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd, endsOn: ends, activeMembers,
-    estimate: s.status === "cancelled" || (s.cancelAtPeriodEnd && ends <= nextOn) ? null : { ...bill, on: nextOn < today ? today : nextOn },
+    periodStart: s.currentPeriodStart, periodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd, activeMembers,
+    estimate: s.status === "cancelled" || s.cancelAtPeriodEnd ? null : { ...monthlyBill(activeMembers), on: nextOn < today ? today : nextOn },
     invoices: (await tx`select ${INVOICE_COLS(tx)} from invoices where gym_id = ${gymId} order by issued_at desc, number desc`) as unknown as Invoice[],
     payTo: payTo(), online: provider ? { label: provider.label, test: provider.test } : null,
   };

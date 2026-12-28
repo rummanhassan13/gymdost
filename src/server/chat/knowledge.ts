@@ -146,7 +146,7 @@ const BUYING = `BUYING NAFARO
 - How to start: press "Book a demo" on this website and fill in the short form. The team gets back by phone or email. There is no button to sign up alone; the team starts the free days.
 - The demo: the team shows the dashboard, answers questions about the visitor's own gym, and sets up the ${PRICING.trialDays} free days if they like it. Useful to have ready: how many active members, which plans, how fees are paid, and the machine's model if there is one. The day and time are agreed with the team; don't promise any.
 - After the free days: an invoice comes. Nothing is taken automatically. If the gym doesn't want to go on, it cancels under Billing before the free days end and owes nothing.
-- Contract: at least ${PRICING.minMonths} months after the free days, counted from the first invoice, paid month by month. After that it can be stopped in any month under Billing. A month already invoiced still has to be paid, and part of a month isn't paid back.
+- Contract: none beyond the month. It is paid month by month and can be stopped in any month under Billing. A month already invoiced still has to be paid, and part of a month isn't paid back.
 - Which plan: it follows the gym's size. Starter is ${PRICE_TEXT.starter}, Standard is ${PRICE_TEXT.standard}, Large is ${PRICE_TEXT.large}. ${PRICE_TEXT.door}.
 - Setting up: the visit, the software and the training are free on every plan. Only a visit to connect Nafaro to a fingerprint machine and door lock the gym already has installed costs extra, ${PRICE_TEXT.machine}.
 - Leaving: download the records before or after. They are kept in case the gym comes back, until it asks for them to be deleted.

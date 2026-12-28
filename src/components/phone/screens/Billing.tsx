@@ -1,7 +1,7 @@
 "use client";
 import { Check, CircleAlert, CircleCheck, Clock, FileText } from "lucide-react";
 import Link from "next/link";
-import { CancelModal, estimateNotes, headline, invoiceLabel, PayModal, useBilling } from "@/components/billing";
+import { CancelModal, headline, invoiceLabel, movedNote, PayModal, useBilling } from "@/components/billing";
 import { Button, cx } from "@/components/ui";
 import { SUB_LABEL, type Invoice } from "@/lib/billing-types";
 import { addDays } from "@/lib/dates";
@@ -21,7 +21,7 @@ function Label({ i, today }: { i: Invoice; today: string }) {
 export function BillingPhone() {
   const { v, error, reload, owner, today, paying, setPaying, cancel, setCancel, busy, restart, payOnline } = useBilling();
   if (!v) return <><AppHeader title="Billing" sub="What you pay Nafaro." />{error ? <Nothing title="Billing couldn't be loaded" body={error.message} action={<Button variant="dark" onClick={() => reload()}>Try again</Button>} /> : <Waiting />}</>;
-  const h = headline(v, today), notes = estimateNotes(v), mine = owner && !v.pausedReason;
+  const h = headline(v, today), moved = movedNote(v), mine = owner && !v.pausedReason;
   const back = mine && (v.status === "cancelled" || v.cancelAtPeriodEnd), leave = mine && v.status !== "cancelled" && !v.cancelAtPeriodEnd;
   const owed = v.invoices.filter((i) => i.status === "open"), rest = v.invoices.filter((i) => i.status !== "open");
   return (
@@ -62,12 +62,11 @@ export function BillingPhone() {
               <p className="num font-display text-[28px] font-bold leading-none tracking-[-0.02em]">{pkr(v.estimate.amount)}</p>
               <p className="mt-1.5 text-[15px] font-medium">{fmtLongDate(v.estimate.on)}</p>
               <p className="mt-2 text-[14px] leading-snug text-ink-3">If you still have {num(v.activeMembers)} active {v.activeMembers === 1 ? "member" : "members"} that day. Members who left, are frozen or are over 30 days late don&apos;t count.</p>
-              {notes.door && <p className="mt-2 text-[14px] leading-snug text-ink-3">{notes.door}</p>}
             </>
           ) : <p className="text-[15px] text-ink-2">None. Your plan {v.status === "cancelled" ? "has ended" : "is cancelled"}.</p>}
         </div>
       </Group>
-      {notes.moved && <Note>{notes.moved}</Note>}
+      {moved && <Note>{moved}</Note>}
 
       {v.status !== "cancelled" && (
         <Group title="Plans">

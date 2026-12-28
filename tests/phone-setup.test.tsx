@@ -223,7 +223,7 @@ describe("Settings on a phone", () => {
 
 describe("Billing on a phone", () => {
   const inv = (over: Partial<Invoice> = {}): Invoice => ({ id: "i1", number: "GD-2027-000001", plan: "standard", periodStart: "2027-01-10", periodEnd: "2027-02-10", activeMembers: 120, amount: 1250000, status: "open", issuedAt: "2027-01-10T05:00:00Z", dueDate: "2027-01-17", method: null, ref: null, submittedAt: null, sentBackReason: "", paidAt: null, note: "", testMoney: false, ...over });
-  const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, endsOn: "2027-07-10", activeMembers: 120, estimate: { plan: "starter", amount: 6500, doorFee: 2000, on: "2027-02-10" }, invoices: [inv(), inv({ id: "i0", number: "GD-2026-000009", status: "paid" })], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
+  const bill = (over: Partial<BillingView> = {}): BillingView => ({ plan: "standard", status: "past_due", pausedReason: null, trialEndsAt: "2027-01-10T05:00:00Z", trialDaysLeft: null, periodStart: "2027-01-10", periodEnd: "2027-02-10", cancelAtPeriodEnd: false, activeMembers: 120, estimate: { plan: "starter", amount: 4500, on: "2027-02-10" }, invoices: [inv(), inv({ id: "i0", number: "GD-2026-000009", status: "paid" })], payTo: { configured: true, title: "Nafaro Test", raast: "test-raast", bank: "", account: "", iban: "" }, online: null, ...over });
   it("puts what is owed first, copies the details for the bank app and sends the transaction ID", async () => {
     const copy = vi.fn(async (_: string) => {}); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copy } });
     routes["/api/billing"] = bill();
@@ -236,14 +236,13 @@ describe("Billing on a phone", () => {
     fireEvent.click(box.getByRole("button", { name: "I've paid" }));
     await waitFor(() => expect(posts("/api/billing/invoices/i1/submit")[0]?.body).toEqual({ ref: "FT12345", method: "raast" }));
   });
-  it("says which plan comes next, what the door costs, and how long a cancelled plan still runs", async () => {
+  it("says which plan comes next, and how long a cancelled plan still runs", async () => {
     routes["/api/billing"] = bill();
     show(<BillingPage />, "/app/billing");
     expect(await screen.findByText("At this size your next invoice will be on Starter.")).toBeTruthy();
-    expect(screen.getByText(/^PKR 2,000 of it is for the fingerprint door/)).toBeTruthy();
     for (const p of ["Starter", "Standard", "Large"]) expect(screen.getAllByText(p).length).toBeGreaterThan(0);
     await press("Cancel my plan");
-    expect((await pushed("Cancel Nafaro")).textContent).toMatch(/at least 6 months.*Everything keeps working until 9 July 2027/);
+    expect((await pushed("Cancel Nafaro")).textContent).toMatch(/Everything keeps working until 9 February 2027/);
   });
   it("cancels only after a second look, and gives support nothing to press", async () => {
     routes["/api/billing"] = bill();

@@ -37,11 +37,8 @@ export function useBilling() {
   const payOnline = async (i: Invoice) => { const r = await run(() => api.post<{ url: string }>(`/api/billing/invoices/${i.id}/pay`)); if (r) location.href = r.url; };
   return { v, error, reload, owner, today, paying, setPaying, cancel, setCancel, busy, restart, payOnline };
 }
-/** What makes the next invoice differ from the plain price of the plan, in words. */
-export const estimateNotes = (v: BillingView) => ({
-  door: v.estimate && v.estimate.doorFee > 0 ? `${pkr(v.estimate.doorFee)} of it is for the fingerprint door, because you have a machine switched on.` : null,
-  moved: v.periodEnd && v.estimate && v.estimate.plan !== v.plan ? `At this size your next invoice will be on ${PLAN_LABEL[v.estimate.plan]}.` : null,
-});
+/** Says so when the next invoice will be on another plan than this month's. */
+export const movedNote = (v: BillingView) => (v.periodEnd && v.estimate && v.estimate.plan !== v.plan ? `At this size your next invoice will be on ${PLAN_LABEL[v.estimate.plan]}.` : null);
 
 const NOT_SET = "Not set yet";
 
@@ -119,8 +116,7 @@ export function PayModal({ invoice, view, onClose }: { invoice: Invoice | null; 
 export function CancelModal({ open, onClose, view }: { open: boolean; onClose: () => void; view: BillingView }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const last = view.periodEnd ? fmtLongDate(addDays(view.endsOn, -1)) : `the end of your free trial, ${fmtLongDate(view.trialEndsAt)}`;
-  const early = !!view.periodEnd && view.endsOn > view.periodEnd;
+  const last = view.periodEnd ? fmtLongDate(addDays(view.periodEnd, -1)) : `the end of your free trial, ${fmtLongDate(view.trialEndsAt)}`;
   return (
     <Modal open={open} onClose={onClose} title="Cancel Nafaro" width={460}>
       <form className="space-y-4" onSubmit={async (e) => {
@@ -130,7 +126,6 @@ export function CancelModal({ open, onClose, view }: { open: boolean; onClose: (
         setBusy(false);
         if (ok) onClose();
       }}>
-        {early && <p className="text-sm text-ink-2 app:text-[15px] app:leading-snug">Nafaro runs for at least {PRICING.minMonths} months from your first invoice, so your monthly invoices go on until then.</p>}
         <p className="text-sm text-ink-2 app:text-[15px] app:leading-snug">Everything keeps working until {last}. After that you can still see and export your records, and you can come back any time.</p>
         <p className="text-sm text-ink-2 app:text-[15px] app:leading-snug">If Nafaro controls your fingerprint door, members who are paid up on that day stay let in. Change the machine&apos;s cloud settings when you want it to work on its own.</p>
         <Field label="Why are you leaving? (optional)"><textarea className={`${inputCls} h-20 py-2 app:h-28 app:py-3`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
@@ -151,7 +146,7 @@ export function headline(v: BillingView, today: string): { title: string; body: 
   if (v.status === "suspended") return open.length
     ? { title: "Your plan has stopped", body: "Pay the invoice below and everything works again as soon as we've checked it. Until then you can see and export everything, and your door keeps letting in members who were paid up." }
     : { title: "We're checking your payment", body: "Everything works again as soon as we've seen the money in our account." };
-  if (v.cancelAtPeriodEnd) return { title: "Your plan is cancelled", body: `Everything works until ${fmtLongDate(v.periodEnd ? addDays(v.endsOn, -1) : v.trialEndsAt)}.${v.periodEnd && v.endsOn > v.periodEnd ? " Your monthly invoices go on until then." : ""}` };
+  if (v.cancelAtPeriodEnd) return { title: "Your plan is cancelled", body: `Everything works until ${fmtLongDate(v.periodEnd ? addDays(v.periodEnd, -1) : v.trialEndsAt)}.` };
   if (v.status === "past_due") return { title: "An invoice is overdue", body: `Pay it by ${fmtLongDate(addDays(open.map((i) => i.dueDate).sort()[0] ?? today, PRICING.suspendAfterDays))}, or adding members and payments stops until it's paid.` };
   if (v.status === "trialing") return { title: v.trialDaysLeft ? `${v.trialDaysLeft} ${v.trialDaysLeft === 1 ? "day" : "days"} left in your free trial` : "Your free trial ends today", body: `Every feature is open. Your first invoice comes on ${fmtLongDate(v.trialEndsAt)}, and you have ${PRICING.payWithinDays} days to pay it.` };
   return { title: `${PLAN_LABEL[v.plan]} plan`, body: v.periodEnd ? `This month runs until ${fmtLongDate(addDays(v.periodEnd, -1))}.` : "" };

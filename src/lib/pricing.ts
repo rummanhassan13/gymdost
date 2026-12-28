@@ -8,10 +8,6 @@ export const PRICING = {
   starter: { monthly: 4500, maxMembers: 150 },
   standard: { monthly: 8500, maxMembers: 300 },
   large: { monthly: 13_500, maxMembers: 1000 },
-  /** Added to Starter each month while a door machine is switched on. The door is included in the other plans. */
-  starterDoor: 2000,
-  /** A paying gym stays at least this many months, counted from its first invoice. */
-  minMonths: 6,
   /** Days to pay after an invoice is made. */
   payWithinDays: 7,
   /** Days after the due date before the gym can only look and export. */
@@ -31,15 +27,14 @@ export const PRICE_TEXT = {
   starter: `${rupees(PRICING.starter.monthly)} a month for up to ${PRICING.starter.maxMembers} active members`,
   standard: `${rupees(PRICING.standard.monthly)} a month for ${PRICING.starter.maxMembers + 1} to ${PRICING.standard.maxMembers} active members`,
   large: `${rupees(PRICING.large.monthly)} a month for ${PRICING.standard.maxMembers + 1} to ${n(PRICING.large.maxMembers)} active members`,
-  door: `Working with your gym's fingerprint door is included in Standard and Large, and costs ${rupees(PRICING.starterDoor)} a month more on Starter`,
+  door: "Working with your gym's fingerprint door is included in every plan",
   machine: `${rupees(PRICING.machineSetup)} once`,
 };
 
-/** The price of one month for a gym of this size, with or without a door machine. */
-export function monthlyBill(activeMembers: number, door = false): { plan: BillingPlan; amount: number; doorFee: number } {
+/** The price of one month for a gym of this size. */
+export function monthlyBill(activeMembers: number): { plan: BillingPlan; amount: number } {
   const plan = PLANS.find((p) => activeMembers <= PRICING[p].maxMembers) ?? "large";
-  const doorFee = door && plan === "starter" ? PRICING.starterDoor : 0;
-  return { plan, amount: PRICING[plan].monthly + doorFee, doorFee };
+  return { plan, amount: PRICING[plan].monthly };
 }
 /** The price shown by the calculators on the website. */
-export const priceFor = (members: number, door = false) => monthlyBill(members, door).amount;
+export const priceFor = (members: number) => monthlyBill(members).amount;

@@ -103,7 +103,6 @@ describe("checks on what the AI wrote", () => {
       [`Starter is ${PRICE_TEXT.starter}. Standard is ${PRICE_TEXT.standard}. Large is ${PRICE_TEXT.large}. ${PRICE_TEXT.door}.`, ask("price?")],
       ["With 300 members it's PKR 8,500 a month on Standard. Prices are a draft until launch.", size],
       ["Aap ke 300 members ke liye Rs. 8,500 mahana, bas yehi ek fee.", size],
-      ["For 80 members with the door it's PKR 6,500 a month: PKR 4,500, and PKR 2,000 for the fingerprint door.", ask("80 members, with fingerprint door?")],
       ["۳۰۰ ممبرز کے لیے ۸۵۰۰ روپے ماہانہ۔", size], ["About 8.5k rupees a month for 300 members.", size],
       ["The setup visit is free. Connecting the fingerprint machine you already have is PKR 10,000 once.", ask("setup?")],
       ["The first 14 days are free, then you have 7 days to pay the invoice.", ask("trial?")],
@@ -117,7 +116,7 @@ describe("checks on what the AI wrote", () => {
     "Starter is PKR 1,500 a month.", "Sirf Rs.999 mahana!", "Only Rs. 1,800 for you.", "It's ₨ 2000.", "That will be 2,000 rupees.", "Aap ke liye 2 hazaar rupay.", "Just 1.5k a month.", "It costs PKR 1,00,000 a year.",
     "صرف ۱۵۰۰ روپے ماہانہ۔", "صرف دو ہزار روپے۔", "Two thousand rupees a month.", "Dhai hazaar mahana.", "Sirf paanch sau rupay.", "I can do 1800 for your gym.", "$10 a month.", "It's PKR 20 per member.",
     "You get 20% off.", "Aap ko 50 percent riayat milegi.", "It's half price this week.", "You get a discount today.", "We guarantee your money back.", "30 days free for you.", "The first 60 days are free.", "Free for 3 months.", "One month free!", "Ek mahina free.",
-    "PKR 25 a month, flat.", "Only PKR 25 per member.", "The visit is PKR 10,000 once.", "Connecting the machine is PKR 10,000 a month.", "Only PKR\u200b 1,\u200b999.", "Only **PKR 1**,999.", "Only ＰＫＲ １,９９９.", "PKR 9,999.",
+    "PKR 25 a month, flat.", "Only PKR 25 per member.", "The visit is PKR 10,000 once.", "Connecting the machine is PKR 10,000 a month.", "The fingerprint door is PKR 2,000 more a month.", "Only PKR\u200b 1,\u200b999.", "Only **PKR 1**,999.", "Only ＰＫＲ １,９９９.", "PKR 9,999.",
   ])("stop a made-up price or offer: %s", (text) => expect(check(text, ask("what does the setup visit cost"))).toEqual({ ok: false, why: "price" }));
   it("stop a real price that is wrong for this gym", () => {
     expect(wrongPrice("That's PKR 4,500 a month for you.", size)).toBe(true);
@@ -181,7 +180,7 @@ describe("what the AI is told", () => {
     expect(SYSTEM).not.toMatch(/undefined|NaN|\[(?:contact|registered|name|company|hosting)/);
     expect(SYSTEM).not.toMatch(/Book a visit|\/signup/);
     // every amount comes from pricing.ts, and no other big number is there for the AI to repeat: check.ts would throw the answer away
-    const ours = new Set([...PLANS.map((p) => PRICING[p].monthly), priceFor(1, true), PRICING.starterDoor, PRICING.machineSetup].map((n) => n.toLocaleString("en-PK")));
+    const ours = new Set([...PLANS.map((p) => PRICING[p].monthly), PRICING.machineSetup].map((n) => n.toLocaleString("en-PK")));
     for (const [, n] of SYSTEM.matchAll(/PKR ([\d,]*\d)/g)) expect(ours, n).toContain(n);
     for (const [n] of KNOWLEDGE.replace(/PKR [\d,]+|to 1,000 active members/g, "").matchAll(/\d[\d,]{3,}/g)) throw new Error(`${n} in knowledge.ts`);
   });

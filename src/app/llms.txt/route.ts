@@ -32,7 +32,7 @@ ${FEATURES.map((f) => `- ${f}`).join("\n")}
 - Large: ${PRICE_TEXT.large}.
 - ${PRICE_TEXT.door}.
 - The first ${PRICING.trialDays} days are free with every feature. No card needed.
-- After the trial a gym stays for at least ${PRICING.minMonths} months.
+- No minimum time: a gym can cancel any month.
 - No setup fee: the visit, setting up Nafaro and training the staff are free on every plan. Connecting Nafaro to a fingerprint machine and door lock a gym already has installed costs ${PRICE_TEXT.machine}, after we check the model.
 - Members pay the gym directly. Nafaro never holds the money and takes no share.
 

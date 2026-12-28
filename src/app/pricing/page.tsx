@@ -22,13 +22,13 @@ const CARDS = {
       "Evening summary for the owner",
       "Staff roles and 2-step login",
       "Members coming less often, flagged",
-      `Works with your gym's fingerprint door for ${pkr(PRICING.starterDoor)} more a month`,
+      "Works with your gym's fingerprint door: paused when unpaid, opened again when you confirm the payment",
     ],
   },
   standard: {
     per: `a month, up to ${num(PRICING.standard.maxMembers)} active members`,
-    for: "Busy gyms with a door to control",
-    items: ["Everything in Starter", "Works with your gym's fingerprint door at no extra monthly cost: paused when unpaid, opened again when you confirm the payment"],
+    for: "Busy gyms with a full floor",
+    items: ["Everything in Starter", "The same features, for a bigger gym"],
   },
   large: {
     per: `a month, up to ${num(PRICING.large.maxMembers)} active members`,
@@ -40,7 +40,7 @@ const CARDS = {
 export default function PricingPage() {
   return (
     <SitePage before={<JsonLd page="pricing" />}>
-      <PageTop title="One flat price for your gym's size.">Free for {PRICING.trialDays} days with every feature. After that you pay one amount a month, for at least {PRICING.minMonths} months, and nothing per member. Members who are frozen, or more than 30 days late, don&apos;t count towards your size. Your members, payments and check-ins are yours to take with you.</PageTop>
+      <PageTop title="One flat price for your gym's size.">Free for {PRICING.trialDays} days with every feature. After that you pay one amount a month and nothing per member, and you can cancel any month. Members who are frozen, or more than 30 days late, don&apos;t count towards your size. Your members, payments and check-ins are yours to take with you.</PageTop>
         <Section className="py-12 md:py-16">
           <div className="grid gap-4 lg:grid-cols-3">
             {PLANS.map((id) => {

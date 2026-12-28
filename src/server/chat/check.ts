@@ -64,23 +64,23 @@ export function wrongPrice(text: string, turns: ChatTurn[]): boolean {
   // Sizes the visitor told us, and the price each of them really has
   const told = turns.map((t, i) => (t.role === "visitor" ? membersIn(t.text, turns[i - 1]) : null)).filter((n) => n !== null);
   const now = membersIn(turns.at(-1)!.text, turns.at(-2));
-  const worked = new Set(told.flatMap((n) => [priceFor(n), priceFor(n, true)]));
-  const ours = new Set<number>(PLANS.flatMap((p) => [PRICING[p].monthly, PRICING[p].monthly + (p === "starter" ? PRICING.starterDoor : 0)]));
+  const worked = new Set(told.map((n) => priceFor(n)));
+  const ours = new Set<number>(PLANS.map((p) => PRICING[p].monthly));
   let monthly = false, right = false;
   for (const [i, re] of MONEY.entries()) for (const m of s.matchAll(re)) {
     const x = s.slice(Math.max(0, m.index - 80), m.index + 80);
     if (i === 2 && !/(?:month|mo|member|gym|year|mahin|mahana|monthly|ماہ|مہین|ممبر)/.test(m[0])) continue; // "300 a", not a price
     const n = amountOf(m[1]!, m[2]);
     if (i === MONEY.length - 1 && (n < 1000 || told.includes(n))) continue;
-    // Two prices are only for the door: each month on Starter, and once when we connect a machine
-    if (n === PRICING.starterDoor || n === PRICING.machineSetup) {
+    // One price is only for the door: once, when we connect a machine
+    if (n === PRICING.machineSetup) {
       const eachMonth = /^\D{0,12}(?:month|mahin|mahana|ماہ|مہین)/.test(s.slice(m.index + m[0].length)) || /month|mahin|mahana|ماہ|مہین/.test(m[0]);
-      if (DOOR.test(x) && (n === PRICING.starterDoor || !eachMonth)) continue;
+      if (DOOR.test(x) && !eachMonth) continue;
       return true;
     }
     if (i === MONEY.length - 1 && n === PRICING.large.maxMembers && /member|ممبر|bande|banda/.test(x)) continue;
     if (!ours.has(n) && !worked.has(n)) return true;
-    monthly = true; right ||= now !== null && (n === priceFor(now) || n === priceFor(now, true));
+    monthly = true; right ||= now !== null && n === priceFor(now);
   }
   return monthly && now !== null && !right;
 }
