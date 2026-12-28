@@ -76,15 +76,15 @@ export function startMotion(root: HTMLElement, dot: HTMLElement) {
   const barGeometry = (b: NonNullable<typeof bar>) => { const u = b.mark / 798.8, r = 116.6 * u; return { u, r, rest: -(b.t / 2 + r), held: b.t / 2 + 39.5 * u }; };
   function moveBar(s: number) {
     if (!bar || bar.run <= 0) return;
-    const p = clamp((s - bar.top) / bar.run), g = barGeometry(bar), stageH = vh;
+    const raw = (s - bar.top) / bar.run, p = clamp(raw), g = barGeometry(bar), stageH = vh;
     if (s < bar.top - vh || s > bar.top + bar.run + vh) return;
     let dip = 0, hop = 0, now = -1;
     bar.plates.forEach((el, i) => {
-      const from = 0.02 + i * 0.105, t = clamp((p - from) / 0.1), side = el.dataset.side === "l" ? -1 : 1;
+      const from = -0.1 + i * 0.122, t = clamp((raw - from) / 0.1), side = el.dataset.side === "l" ? -1 : 1;
       el.style.transform = `translate(${side * (vw * 0.62) * (1 - settle(t))}px, -50%) rotate(${side * 5 * (1 - out(t))}deg)`;
-      const u = (p - from - 0.078) / 0.05;
+      const u = (raw - from - 0.078) / 0.05;
       if (u > 0) { const e = Math.exp(-2.2 * u); dip += 9 * e * Math.sin(u * 5); hop += 46 * e * Math.abs(Math.sin(u * 3)); }
-      if (p > from + 0.03) now = i;
+      if (raw > from + 0.03) now = i;
     });
     // The arms come up, take the bar, and push.
     const come = clamp((p - 0.69) / 0.11), push = settle(clamp((p - 0.82) / 0.1)), lifted = p > 0.84;

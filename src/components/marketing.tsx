@@ -37,7 +37,7 @@ const NAV = [["The film", "/#film"], ["Dashboard", "/#dashboard"], ["AI", "/#ai"
 
 function SiteHeader() {
   return (
-    <header className="sticky top-2 z-30 mx-2 rounded-panel bg-iron text-white shadow-[0_10px_30px_-18px_rgba(15,24,28,.9)] md:mx-3 print:static">
+    <header className="sticky top-2 z-30 mx-2 mt-2 rounded-panel bg-iron text-white shadow-[0_10px_30px_-18px_rgba(15,24,28,.9)] md:mx-3 print:static">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 pl-4 pr-3 sm:gap-6 sm:px-5">
         <Link href="/" aria-label="Nafaro home">
           <Logo onDark home width={118} />

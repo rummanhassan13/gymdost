@@ -18,7 +18,7 @@ export function Barbell() {
     <section data-bar="" aria-label="What Nafaro takes off you" className="bar relative rounded-panel bg-paper">
       <div className="bar-pin flex flex-col items-center justify-center overflow-hidden rounded-panel px-5 py-16 text-center md:py-10">
         <Doodle name="kettlebell" className="-left-6 bottom-[8%] w-[110px] text-line-strong md:left-[5%] md:w-[170px]" drift="0.1 10" />
-        <Doodle name="rope" className="-right-8 top-[14%] w-[130px] text-line-strong md:right-[5%] md:w-[210px]" drift="0.1 -10" />
+        <Doodle name="rope" className="-right-8 top-[14%] w-[130px] text-line-strong md:right-[2%] md:top-[44%] md:w-[190px]" drift="0.1 -10" />
         <div className="bar-words relative grid w-full text-balance text-[34px] font-extrabold leading-[1] tracking-[-0.03em] md:text-[58px]">
           <h2>The heaviest thing in a gym is running it.</h2>
           <p className="font-display">Nafaro does the heavy lifting.</p>

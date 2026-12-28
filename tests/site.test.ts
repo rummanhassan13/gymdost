@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { deleteGym } from "../scripts/delete-gym";
 import { FAQ } from "../src/lib/faq";
@@ -49,13 +49,16 @@ describe("the website", () => {
 });
 
 describe("search engines and AI assistants", () => {
+  // The public pages carry the address the site was built with: the test address with "next dev", nafaro.tech in a finished build
+  let SITE = "";
+  beforeAll(async () => { SITE = (await page("/")).html.match(/<link rel="canonical" href="([^"]+)"/)![1].replace(/\/$/, ""); expect([BASE(), "https://nafaro.tech"]).toContain(SITE); });
   const decode = (s = "") => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
   const meta = (html: string, name: string) => decode(html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1]);
   const jsonLd = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   it("get a title, a description, one address and a picture for every page", async () => {
     const seen = new Set<string>();
     for (const p of PAGES) {
-      const { html } = await page(p), title = decode(html.match(/<title>(.*?)<\/title>/)?.[1]), about = meta(html, "description"), url = BASE() + (p === "/" ? "" : p);
+      const { html } = await page(p), title = decode(html.match(/<title>(.*?)<\/title>/)?.[1]), about = meta(html, "description"), url = SITE + (p === "/" ? "" : p);
       expect(title.length, title).toBeLessThanOrEqual(60); expect(title).toMatch(/Nafaro/);
       expect(about.length, about).toBeGreaterThanOrEqual(120); expect(about.length, about).toBeLessThanOrEqual(155);
       seen.add(title).add(about);
@@ -64,9 +67,9 @@ describe("search engines and AI assistants", () => {
       expect(meta(html, "og:url"), p).toBe(url); expect(meta(html, "og:title"), p).toBe(title); expect(meta(html, "og:locale"), p).toBe("en_PK");
       expect(meta(html, "twitter:card"), p).toBe("summary_large_image"); expect(meta(html, "twitter:site"), p).toBe("@nafarotech");
       const share = meta(html, "og:image");
-      expect(share.startsWith(BASE()), share).toBe(true); expect(meta(html, "og:image:alt"), p).toMatch(/^Nafaro\./);
+      expect(share.startsWith(SITE), share).toBe(true); expect(meta(html, "og:image:alt"), p).toMatch(/^Nafaro\./);
       expect([meta(html, "og:image:width"), meta(html, "og:image:height")], p).toEqual(["1200", "630"]);
-      const r = await fetch(share), bytes = (await r.arrayBuffer()).byteLength;
+      const r = await fetch(share.replace(SITE, BASE())), bytes = (await r.arrayBuffer()).byteLength;
       expect(r.headers.get("content-type"), share).toBe("image/jpeg"); expect(bytes, share).toBeLessThan(120_000);
     }
     expect(seen.size).toBe(PAGES.length * 2);
@@ -81,11 +84,11 @@ describe("search engines and AI assistants", () => {
   it("are kept away from everything that isn't the public website", async () => {
     for (const p of ["/login", "/signup", "/forgot", "/link/abc", "/no-gym", "/c/none"]) expect(meta((await page(p)).html, "robots"), p).toMatch(/noindex/);
     const { text: robots } = await fetch(`${BASE()}/robots.txt`).then(async (r) => ({ text: await r.text() }));
-    for (const x of ["User-Agent: *", "User-Agent: OAI-SearchBot", "User-Agent: ClaudeBot", "User-Agent: PerplexityBot", "Disallow: /app/", "Disallow: /admin", "Disallow: /api/", "Disallow: /p/", "Disallow: /link/", "Disallow: /c/", "Disallow: /d/", "Disallow: /iclock", `Sitemap: ${BASE()}/sitemap.xml`]) expect(robots.split("\n"), x).toContain(x);
+    for (const x of ["User-Agent: *", "User-Agent: OAI-SearchBot", "User-Agent: ClaudeBot", "User-Agent: PerplexityBot", "Disallow: /app/", "Disallow: /admin", "Disallow: /api/", "Disallow: /p/", "Disallow: /link/", "Disallow: /c/", "Disallow: /d/", "Disallow: /iclock", `Sitemap: ${SITE}/sitemap.xml`]) expect(robots.split("\n"), x).toContain(x);
     const closed = [...robots.matchAll(/Disallow: (.*)/g)].map((m) => m[1]);
     for (const p of [...PAGES, "/apple-icon.png", "/llms.txt", "/_next/static/x.js"]) expect(closed.some((c) => (c.endsWith("$") ? p === c.slice(0, -1) : p.startsWith(c))), p).toBe(false);
     const sitemap = await fetch(`${BASE()}/sitemap.xml`).then((r) => r.text());
-    expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.map((p) => BASE() + (p === "/" ? "" : p)));
+    expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.map((p) => SITE + (p === "/" ? "" : p)));
     for (const [, d] of sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) expect(new Date(d).getTime()).toBeGreaterThan(Date.parse("2026-12-01"));
   });
   it("read facts that are on the page, and nothing made up", async () => {
@@ -96,7 +99,7 @@ describe("search engines and AI assistants", () => {
       expect(found[0], p).not.toMatch(/"(aggregateRating|review|offers|price)|PKR|undefined|\[(registered|contact|company|name)/i);
       expect(one("Organization")).toMatchObject({ name: "Nafaro", email: "info@nafaro.tech", sameAs: SOCIAL.map((x) => x.url) });
       expect((await fetch(one("Organization").logo.url)).status).toBe(200);
-      if (p !== "/") { expect(one("BreadcrumbList").itemListElement.map((x: any) => x.item)).toEqual([BASE(), BASE() + p]); continue; }
+      if (p !== "/") { expect(one("BreadcrumbList").itemListElement.map((x: any) => x.item)).toEqual([SITE, SITE + p]); continue; }
       expect(one("SoftwareApplication")).toMatchObject({ applicationCategory: "BusinessApplication", operatingSystem: "Web" });
       for (const q of one("FAQPage").mainEntity) { expect(text).toContain(q.name); expect(text).toContain(q.acceptedAnswer.text); }
       const film = one("VideoObject");
@@ -109,7 +112,7 @@ describe("search engines and AI assistants", () => {
     expect(r.headers.get("content-type")).toContain("text/plain");
     expect(t).toMatch(/^# Nafaro\n\n> /); expect(t).toContain(PRICE_TEXT.starter); expect(t).toContain("a draft until launch"); expect(t).toContain("info@nafaro.tech");
     for (const f of FAQ) expect(t).toContain(f.a);
-    for (const p of PAGES.slice(1)) expect(t).toContain(`(${BASE()}${p})`);
+    for (const p of PAGES.slice(1)) expect(t).toContain(`(${SITE}${p})`);
     expect(t).not.toMatch(/undefined|\[object|\[(registered|contact|name)/);
   });
   it("read the words really said in the film", () => {
