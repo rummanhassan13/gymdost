@@ -12,3 +12,10 @@ The people are models, never customers: no names, quotes or results beside them.
 
 Backgrounds were removed, and a small sports brand's mark on the T-shirt in `member.webp` was covered.
 `dashboard.webp` and `dashboard-phone.webp` are pictures of this app with the made-up demo gym.
+
+## Dashboard tour and film (28 December 2026)
+
+- `tour-*.webp` (1600x900) and `tour-*-phone.webp` (640x1100) are pictures of this app, taken on 24 December 2026 with the made-up demo gym. Every name, phone number and payment in them is invented. On the phone ones the page is scrolled a little under its fixed top bar.
+- Repaired in the pictures: "1 look clean" to "1 looks clean" (`tour-today`, `tour-today-phone`). In `tour-door` the test device's name was taken off, and the QR code, which held a local test address, now holds only a line saying it is a made-up sample.
+- `tour-film-poster.webp` is a frame of the film. Its photo is from [Unsplash](https://unsplash.com/photos/man-sitting-at-a-desk-with-a-laptop-1QoiJPuBuFg), Vitaly Gariev, [Unsplash](https://unsplash.com/license): a model, not a customer.
+- `public/film/` holds the web versions of Nafaro's own film "Hisaab kis ke paas?" (32 s), with captions in English (`en`) and Roman Urdu (`ur-Latn`). The film's stock photos (Unsplash and Pexels) are listed with the film's project files; no signed model releases are shown for them either.

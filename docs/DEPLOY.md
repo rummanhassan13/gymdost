@@ -69,7 +69,27 @@ The admin area warns when the clock hasn't run for 30 minutes. Before you sell d
 
 `npm run make-admin -- "0300 1234567" --name "Your Name"` with `DATABASE_URL` and `APP_URL` set. Open the link it prints, choose a password, and turn on 2-step login. If the script says there is already an account with that number, it changes nothing: anyone can sign up with a number that isn't theirs. Make sure the account is really this person's before you add `--existing`.
 
-## 6. Backups
+## 6. The website's chat
+
+It works with nothing set: it picks from our own written answers in English, Roman Urdu and Urdu (`src/server/chat/ready.ts`). That costs nothing and sends nothing to anyone. To have an AI answer in its own words, set these and restart:
+
+| Setting | `anthropic` | `gemini` | `openai` (Groq, OpenRouter, Cloudflare Workers AI, OpenAI …) |
+| --- | --- | --- | --- |
+| `CHAT_PROVIDER` | `anthropic` | `gemini` | `openai` |
+| `CHAT_API_KEY` | a key made only for this | the same | the same |
+| `CHAT_MODEL` | empty = `claude-haiku-5-5` | needed, from Google's current list | needed, from that company's list |
+| `CHAT_BASE_URL` | leave empty | leave empty | needed: the https address before `/chat/completions` |
+
+If one is missing, the written answers stay on. `https://your-address/api/chat` says which it is: `{"mode":"ai"}` or `{"mode":"ready"}`. `ANTHROPIC_API_KEY` is a different thing: it switches on receipt reading and never the chat.
+
+- **Limits.** One internet address can send 12 messages in 10 minutes and 60 a day; many phones on one mobile network can share an address, so raise these in `src/server/chat/index.ts` if real visitors get stopped. `CHAT_DAILY_LIMIT` (300) is the most AI answers a day for the whole site, counted before each call, failed ones too. After that, and whenever the AI fails or takes over 15 seconds, visitors get a written answer.
+- **A spending limit at the company too.** The daily limit counts answers, not money. Put a monthly limit on the key or account in the company's own console, or use prepaid credit without automatic top-up.
+- **Privacy.** What visitors type goes to that company. Free plans often allow it to learn from it or have people read it, as Google's terms for unpaid Gemini use do; read the terms first, and prefer a paid plan. Then fill in the company's name in `src/app/privacy/page.tsx`. We save no conversations, so you can't read them back either. The log only says what went wrong.
+- **What is checked.** An answer with a price, discount or free period that isn't in `src/lib/pricing.ts`, a date, or part of its instructions is thrown away; web addresses, emails and phone numbers that aren't ours are taken out. It can still word something badly: try twenty questions yourself, in Roman Urdu too, before you leave it on.
+- **Switching it off.** Empty `CHAT_API_KEY`, or set `CHAT_DAILY_LIMIT=0`, and restart.
+- **When something changes.** Prices, questions and the automatic-messages switch are read from `src/lib`. Set `PRICES_ARE_DRAFT` in `ready.ts` to false once the prices are final. The Roman Urdu and Urdu answers in that file need changing by hand.
+
+## 7. Backups
 
 Supabase's free plan makes none, so use the nightly GitHub job:
 
@@ -90,4 +110,5 @@ Keep the passphrase and `APP_SECRET` somewhere outside GitHub. Without them a ba
 - [ ] `RESEND_API_KEY` and `EMAIL_FROM`, or accept that owners without email get password links from you
 - [ ] One real door machine tested, and 30 to 50 real receipts tried in the inbox
 - [ ] One WhatsApp reminder sent from an Android phone and an iPhone
+- [ ] Chat: an Urdu speaker has read the answers in `src/server/chat/ready.ts`; if AI answers are on, a spending limit is set and the privacy policy names the company
 - [ ] Backup restored once

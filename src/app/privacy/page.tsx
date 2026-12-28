@@ -39,6 +39,11 @@ export default function PrivacyPage() {
         { h: "What we use it for", p: [
           "To run Nafaro for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
         ] },
+        { h: "The chat on our website", p: [
+          "Your messages and the answers are used to write the next answer, and we don't save them: they are not in our database or our logs. If AI answers are switched on, what you type and the earlier messages of that chat are sent to an AI company, which writes the answer. That company may keep them for a time under its own terms. [Name of the AI company, how long it keeps messages, whether it may learn from them, and whether this is on: confirm before launch.] When AI answers are off, our own software picks a written answer and nothing is sent on.",
+          "Please don't type names, phone numbers, payment details or anything about your members in the chat. To reach us, use the form on the homepage.",
+          "To stop misuse we count messages per internet address. The address is kept only in scrambled form. The count ends after a day and is then cleared away.",
+        ] },
         { h: "WhatsApp", p: [
           "Nafaro writes a message and opens WhatsApp on the gym's own phone or computer, where staff send it. From there it is between the gym, the member and WhatsApp, under WhatsApp's own policy. We don't see replies.",
           "Gyms should only message members who agreed. A member who wants the messages to stop can tell the gym, which switches them off in Nafaro.",
@@ -47,6 +52,7 @@ export default function PrivacyPage() {
           `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
           "If email is switched on, a company that sends email gets the address and the text of messages such as password resets and invoices.",
           "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID. [Confirm before launch whether this is on.]",
+          "If AI answers are switched on in our website's chat, the AI company described above gets what visitors type there. It gets nothing from any gym's records.",
           "We give information to authorities only when the law requires it.",
           "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
         ] },
