@@ -31,7 +31,9 @@ export function useCloseOnBack(onClose: () => void, on = true) {
     const Make = (window as unknown as { CloseWatcher?: new () => Watcher }).CloseWatcher;
     if (!on || !Make) return;
     let w: Watcher | null = null;
-    try { w = new Make(); w.onclose = () => latest.current(); } catch { /* not allowed right now */ }
+    // One watcher hears one Back. If the owner stays open (a form asks first), the next Back needs a new one.
+    const watch = () => { try { w = new Make(); w.onclose = () => { latest.current(); watch(); }; } catch { w = null; /* not allowed right now */ } };
+    watch();
     return () => w?.destroy();
   }, [on]);
 }
