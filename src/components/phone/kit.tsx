@@ -112,7 +112,7 @@ export function Chips<T extends string>({ value, onChange, items, label }: { val
         return (
           <button key={it.value} type="button" role="tab" aria-selected={on} onClick={(e) => { onChange(it.value); e.currentTarget.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "center" }); }}
             className={cx("flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors", on ? "bg-iron text-white" : "bg-paper text-ink-2 active:bg-line")}>
-            {it.label}{it.count !== undefined && <span className={cx("num", on ? "text-marigold" : "text-ink-3")}>{it.count}</span>}
+            {it.label}{it.count !== undefined && " "}{it.count !== undefined && <span className={cx("num", on ? "text-marigold" : "text-ink-3")}>{it.count}</span>}
           </button>
         );
       })}
@@ -120,11 +120,11 @@ export function Chips<T extends string>({ value, onChange, items, label }: { val
   );
 }
 
-export function SearchBar({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) {
+export function SearchBar({ value, onChange, placeholder, label, onEnter }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; /** Instead of putting the keyboard away */ onEnter?: () => void }) {
   return (
     <div className="relative mb-3">
       <Search size={18} aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
-      <input type="search" enterKeyHint="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+      <input type="search" enterKeyHint="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { if (onEnter) { e.preventDefault(); onEnter(); } else e.currentTarget.blur(); } }}
         className="h-12 w-full appearance-none rounded-[14px] border border-edge bg-paper pl-11 pr-11 text-base placeholder:text-ink-3 focus:border-iron focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
       {value && <button type="button" aria-label="Clear the search" onClick={() => onChange("")} className="absolute right-1 top-1 flex size-10 items-center justify-center text-ink-3"><X size={18} /></button>}
     </div>

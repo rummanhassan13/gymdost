@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { act, api, ApiError } from "@/lib/api";
 import { addDays } from "@/lib/dates";
 import { digitsOnly, fmtDate, fmtLongDate, pkr } from "@/lib/format";
 import { nDays } from "@/lib/members";
 import { toast } from "@/lib/toast";
 import type { Member } from "@/lib/types";
+import { SheetFoot } from "./phone/sheet";
 import { useCan, useToday } from "./session";
 import { Button, Field, inputCls, Modal } from "./ui";
 
@@ -16,7 +17,7 @@ const MAX: Partial<Record<ActionKind, number>> = { freeze: 180, extend: 90 };
 
 /** Freeze, extend, let in or mark as left. For someone at the desk the same form asks the owner or manager instead. Mount it only while it's open. */
 export function MemberActionModal({ member: m, kind, onClose }: { member: Member; kind: ActionKind; onClose: () => void }) {
-  const today = useToday();
+  const today = useToday(), id = useId();
   const boss = useCan("override");
   const [asking, setAsking] = useState(!boss);
   const [days, setDays] = useState(kind === "freeze" || kind === "extend" ? 7 : 0);
@@ -52,7 +53,7 @@ export function MemberActionModal({ member: m, kind, onClose }: { member: Member
 
   return (
     <Modal open onClose={onClose} title={asking ? `Ask: ${TITLE[kind].toLowerCase()}` : TITLE[kind]} width={440}>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <form id={id} className="space-y-4 app:space-y-5 app:[&_p]:text-[15px] app:[&_p]:leading-snug app:[&_p]:rounded-[14px]" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         {asking && <p className="rounded-[10px] bg-marigold-soft px-3 py-2 text-sm text-due">Only the owner or manager can do this. Send a request and they can approve it from their own phone.</p>}
         {kind === "freeze" && <p className="text-sm text-ink-2">The door pauses from today and the fee moves by the same number of days.</p>}
         {kind === "override" && <p className="text-sm text-ink-2">The door opens for {m.name} for 24 hours. The fee stays due on {fmtDate(m.dueDate)}.</p>}
@@ -64,10 +65,10 @@ export function MemberActionModal({ member: m, kind, onClose }: { member: Member
         )}
         {hasDays && (
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 app:[&>*]:flex-1 app:[&>*]:px-2">
               {(kind === "freeze" ? [7, 14, 30] : [3, 7, 15]).map((d) => <Button key={d} type="button" variant={days === d ? "dark" : "outline"} onClick={() => setDays(d)}>{d} days</Button>)}
             </div>
-            <Field label="Days" hint={`1 to ${MAX[kind]}`}><input className={inputCls} inputMode="numeric" value={days || ""} onChange={(e) => setDays(Number(digitsOnly(e.target.value).slice(0, 3)))} /></Field>
+            <Field label="Days" hint={`1 to ${MAX[kind]}`}><input className={inputCls} inputMode="numeric" enterKeyHint="done" value={days || ""} onChange={(e) => setDays(Number(digitsOnly(e.target.value).slice(0, 3)))} /></Field>
             {days >= 1 && days <= MAX[kind]! && (
               <p className="rounded-[10px] bg-chalk px-3 py-2 text-sm text-ink-2">
                 {kind === "freeze" && <>Frozen until {fmtDate(addDays(today, days - 1))}. </>}
@@ -77,14 +78,14 @@ export function MemberActionModal({ member: m, kind, onClose }: { member: Member
           </>
         )}
         <Field label={needsReason ? "Reason" : "Reason (optional)"} hint={asking ? "The owner or manager reads this before deciding" : "Saved in the record of who did what"}>
-          <input className={inputCls} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder={HINT[kind]} />
+          <input className={inputCls} enterKeyHint="done" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder={HINT[kind]} />
         </Field>
-        <div className="flex justify-end gap-2">
-          <Button type="button" onClick={onClose}>Cancel</Button>
-          <Button variant={kind === "archive" && !asking ? "danger" : "dark"} type="submit" disabled={!ok || busy}>
+        <SheetFoot className="flex justify-end gap-2">
+          <Button type="button" className="app:hidden" onClick={onClose}>Cancel</Button>
+          <Button variant={kind === "archive" && !asking ? "danger" : "dark"} type="submit" form={id} className="app:flex-1" disabled={!ok || busy}>
             {busy ? "Saving…" : asking ? "Ask the owner or manager" : kind === "freeze" ? `Freeze for ${nDays(days)}` : kind === "extend" ? `Add ${nDays(days)}` : kind === "override" ? "Open the door" : "Mark as left"}
           </Button>
-        </div>
+        </SheetFoot>
       </form>
     </Modal>
   );

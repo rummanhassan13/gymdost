@@ -1,6 +1,7 @@
 "use client";
 import { ChevronLeft, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useCloseOnBack, useKeyboard, usePhone } from "./use-phone";
 
 const LEAVE = 190;
@@ -26,12 +27,24 @@ export const useLeaveSheet = () => useContext(Leave);
 /** Moves the focus into what just opened, unless a field in it already asked for it (autoFocus). */
 const focusOn = (el: HTMLElement | null) => { if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); };
 
+const FootSlot = createContext<HTMLElement | null | undefined>(undefined);
+/**
+ * The buttons at the end of a form that opens in a `Modal`: in a sheet they stay in view at its bottom, anywhere else they
+ * stand where you write them. In a sheet they are outside the form, so give the submit button the form's id (`form={id}`).
+ */
+export function SheetFoot({ children, className }: { children: ReactNode; className?: string }) {
+  const at = useContext(FootSlot);
+  if (at === null) return null; // the sheet is there in a moment
+  return at ? createPortal(<div className={className}>{children}</div>, at) : <div className={className}>{children}</div>;
+}
+
 /** A panel that comes up from the bottom. Drag it down, tap beside it, or press Back to close. */
 export function Sheet({ onClose, title, children, foot }: { onClose: () => void; title: string; children: ReactNode; /** Stays in view under the scrolling part */ foot?: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
   const keyboard = useKeyboard();
   const panel = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const from = useRef<{ y: number; at: number } | null>(null);
   useCloseOnBack(leave);
   useEffect(() => { focusOn(panel.current); }, []);
@@ -56,20 +69,27 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
             <button type="button" onClick={leave} aria-label="Close" className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-chalk text-ink-2 active:bg-line"><X size={19} /></button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 [&:has([data-foot])]:scroll-pb-32" style={{ ["--side" as string]: "20px", ["--end" as string]: foot ? "16px" : "calc(20px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}><Leave value={leave}>{children}</Leave></div>
-        {foot && <div className="shrink-0 border-t border-line px-5 pt-3" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>{foot}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 [--end:calc(20px+env(safe-area-inset-bottom))] [&:has(+:not(:empty))]:[--end:16px] [&:has([data-foot])]:scroll-pb-32" style={{ ["--side" as string]: "20px", paddingBottom: "var(--end)" }}><Leave value={leave}><FootSlot value={slot}>{children}</FootSlot></Leave></div>
+        <div ref={setSlot} className={`shrink-0 border-t border-line px-5 pt-3 empty:hidden ${keyboard ? "pb-2.5" : "pb-[calc(12px+env(safe-area-inset-bottom))]"}`}>{foot}</div>
       </div>
     </div>
   );
 }
 
 /** A whole screen that slides in over the one you were on, with a way back. */
-export function PushedScreen({ onClose, title, action, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function PushedScreen({ onClose, title, action, hero, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; /** Goes on the dark part and scrolls away; the title then moves into the bar */ hero?: ReactNode; children: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
-  const id = useId(), ref = useRef<HTMLDivElement>(null);
+  const id = useId(), ref = useRef<HTMLDivElement>(null), name = useRef<HTMLSpanElement>(null);
+  const [past, setPast] = useState(false), withHero = !!hero;
   const keyboard = useKeyboard();
   useCloseOnBack(leave);
   useEffect(() => { focusOn(ref.current); }, []);
+  useEffect(() => {
+    if (!name.current || typeof IntersectionObserver === "undefined") return;
+    const o = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { root: ref.current, rootMargin: "-56px 0px 0px 0px" });
+    o.observe(name.current);
+    return () => o.disconnect();
+  }, [withHero]);
   return (
     <div data-sheet="" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
       style={{ bottom: keyboard }}
@@ -77,10 +97,19 @@ export function PushedScreen({ onClose, title, action, children }: { onClose: ()
       <div className="sticky top-0 z-10 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex min-h-14 max-w-[720px] items-center gap-1 px-2">
           <button type="button" onClick={leave} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"><ChevronLeft size={26} /></button>
-          <div id={id} className="min-w-0 flex-1 text-[17px] font-semibold [&_.text-ink-3]:text-white/65">{title}</div>
+          <div id={id} className={`min-w-0 flex-1 text-[17px] font-semibold transition-all duration-200 [&_.text-ink-3]:text-white/65 ${hero && !past ? "translate-y-1.5 opacity-0" : ""}`}>{title}</div>
           {action}
         </div>
       </div>
+      {hero && (
+        <>
+          <div className="relative bg-iron text-white">
+            <span ref={name} aria-hidden className="absolute left-0 top-12 size-px" />
+            <div className="mx-auto max-w-[720px] px-4 pb-10 pt-1">{hero}</div>
+          </div>
+          <div aria-hidden className="-mt-5 h-5 rounded-t-[20px] bg-chalk" />
+        </>
+      )}
       <div className="mx-auto max-w-[720px]" style={{ ["--end" as string]: "calc(24px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}>{children}</div>
     </div>
   );

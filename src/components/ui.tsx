@@ -184,16 +184,16 @@ function WideModal({ onClose, title, children, width = 520 }: ModalProps) {
   );
 }
 
-type DrawerProps = { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode };
+type DrawerProps = { open: boolean; onClose: () => void; title: ReactNode; /** On a phone only: goes on the dark part under the bar */ hero?: ReactNode; children: ReactNode };
 /** A panel at the side. On a phone it is a whole screen that slides in. */
 export function Drawer(p: DrawerProps) {
   const phone = usePhone();
   if (!p.open) return null;
   return phone ? <PhoneDrawer {...p} /> : <WideDrawer {...p} />;
 }
-function PhoneDrawer({ onClose, title, children }: DrawerProps) {
+function PhoneDrawer({ onClose, title, hero, children }: DrawerProps) {
   useEscape(onClose);
-  return <PushedScreen onClose={onClose} title={title}>{children}</PushedScreen>;
+  return <PushedScreen onClose={onClose} title={title} hero={hero}>{children}</PushedScreen>;
 }
 function WideDrawer({ onClose, title, children }: DrawerProps) {
   useEscape(onClose);
