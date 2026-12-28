@@ -10,7 +10,7 @@ import { askAi, ChatAiError, provider } from "./provider";
 import { around, read, readyText } from "./ready";
 
 /**
- * The chat on the website. An AI answers when one is set up (CHAT_* settings), otherwise our written answers do, and they
+ * The chat on the website. An AI answers when CHAT_API_KEY is set, otherwise our written answers do, and they
  * also step in whenever the AI can't. What visitors type is kept nowhere: not in the database and not in the log.
  */
 export const chatStatus = (): ChatStatus => ({ mode: provider() ? "ai" : "ready" });
@@ -21,7 +21,7 @@ export async function limitVisitor(ip: string) {
   for (const l of PER_VISITOR) {
     try { await rateLimit(`${l.key}:${ip}`, l.max, l.seconds); } catch (e) {
       if (!(e instanceof AppError)) throw e;
-      throw new AppError("rate_limited", `That's a lot of questions from one place. ${l.wait}, or leave your number under Book a visit and we'll message you.`, 429);
+      throw new AppError("rate_limited", `That's a lot of questions from one place. ${l.wait}, or write to us under Book a demo.`, 429);
     }
   }
 }
@@ -53,5 +53,5 @@ export async function answer(turns: ChatTurn[], wait?: number): Promise<ChatRepl
       console.error("[chat] AI", e instanceof ChatAiError ? e.message : (e as Error).name);
     }
   }
-  return { text: readyText(r, about), mode: "ready", ...(about ? around({ ...r, topic: r.topic === "visit" ? "visit" : "price", phone: false }, turns) : more) };
+  return { text: readyText(r, about), mode: "ready", ...(about && (!r.topic || r.members) ? around({ ...r, topic: "price", phone: false }, turns) : more) };
 }

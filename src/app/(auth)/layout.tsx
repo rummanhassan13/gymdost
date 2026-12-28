@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Arms, Logo } from "@/components/Logo";
 
-export const metadata: Metadata = { title: "Nafaro" };
+export const metadata: Metadata = { robots: { index: false } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

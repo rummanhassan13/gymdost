@@ -6,11 +6,12 @@ The people are models, never customers: no names, quotes or results beside them.
 | File | From | Photographer | Licence |
 | --- | --- | --- | --- |
 | `owner.webp`, `share.jpg` | [Unsplash](https://unsplash.com/photos/a-man-smiles-while-working-on-a-laptop-M9gGJqvAMGE) | Vitaly Gariev | [Unsplash](https://unsplash.com/license) |
-| `receptionist.webp` | [Pexels](https://www.pexels.com/photo/professional-receptionist-at-work-in-islamabad-hotel-36817019/) | iram shehzad | [Pexels](https://www.pexels.com/license/) |
-| `member.webp` | [Pexels](https://www.pexels.com/photo/a-man-working-out-in-a-gym-23158705/) | Prithiv Raj | [Pexels](https://www.pexels.com/license/) |
-| `gym.webp`, `share.jpg` | [Pexels](https://www.pexels.com/photo/modern-gym-interior-with-geometric-lighting-29224211/) | foad shariyati | [Pexels](https://www.pexels.com/license/) |
+| `receptionist.webp`, `share-pricing.jpg` | [Pexels](https://www.pexels.com/photo/professional-receptionist-at-work-in-islamabad-hotel-36817019/) | iram shehzad | [Pexels](https://www.pexels.com/license/) |
+| `member.webp`, `share-security.jpg` | [Pexels](https://www.pexels.com/photo/a-man-working-out-in-a-gym-23158705/) | Prithiv Raj | [Pexels](https://www.pexels.com/license/) |
+| `gym.webp` | [Pexels](https://www.pexels.com/photo/modern-gym-interior-with-geometric-lighting-29224211/) | foad shariyati | [Pexels](https://www.pexels.com/license/) |
 
 Backgrounds were removed, and a small sports brand's mark on the T-shirt in `member.webp` was covered.
+`share*.jpg` (1200x630) are the link preview pictures, one for each public page, made on 28 December 2026 from the cut-outs above, `tour-today.webp`, the logo and the brand fonts.
 The pictures of the dashboard (`tour-*`) show this app with the made-up demo gym.
 
 ## Dashboard tour and film (28 December 2026)

@@ -1,8 +1,8 @@
 import { Bot, CalendarCheck, FileUp, KeyRound, Languages, QrCode, ReceiptText, ScanText, ScrollText, ShieldCheck, Sunset } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LeakCalculator } from "@/components/Calculators";
 import { ContactForm } from "@/components/ContactForm";
+import { JsonLd } from "@/components/JsonLd";
 import { Barbell } from "@/components/landing/Barbell";
 import { Film } from "@/components/landing/Film";
 import dashboardPhone from "@/components/landing/img/tour-today-phone.webp";
@@ -11,7 +11,6 @@ import gym from "@/components/landing/img/gym.webp";
 import member from "@/components/landing/img/member.webp";
 import owner from "@/components/landing/img/owner.webp";
 import receptionist from "@/components/landing/img/receptionist.webp";
-import share from "@/components/landing/img/share.jpg";
 import { Intro } from "@/components/landing/Intro";
 import { Motion } from "@/components/landing/motion/Motion";
 import { Doodle, Stop, Title } from "@/components/landing/motion/pieces";
@@ -24,18 +23,9 @@ import { FAQ } from "@/lib/faq";
 import { pkr } from "@/lib/format";
 import { PRICE_TEXT, PRICING } from "@/lib/pricing";
 import { PRODUCT } from "@/lib/product";
+import { pageMeta } from "@/lib/seo";
 
-const TITLE = "Nafaro: AI-powered gym management software";
-const DESCRIPTION = "Members, staff, fees and the door in one dashboard. Nafaro keeps the records and AI reads the payment receipts. Built for gyms in Pakistan.";
-
-export const metadata: Metadata = {
-  // The share picture needs a full address: APP_URL if it is known when the site is built, otherwise what the host reports.
-  metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "Nafaro", title: TITLE, description: DESCRIPTION, url: "/", images: [{ url: share.src, width: share.width, height: share.height, alt: "Nafaro. Your whole gym, one dashboard." }] },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [share.src] },
-};
+export const metadata = pageMeta("home");
 
 const STEPS = [
   PRODUCT.autoMessages
@@ -75,7 +65,7 @@ const WIDE = "relative mx-auto max-w-[1160px] px-5 py-16 md:py-28";
 
 export default function Home() {
   return (
-    <SitePage before={<Intro />}>
+    <SitePage before={<><JsonLd page="home" /><Intro /></>}>
       <Motion />
       {/* Opening: the dashboard, and an owner who has it under control. It comes apart with the first scroll. */}
       <section data-panel="" className={`${PANEL} bg-iron text-white`}>

@@ -5,29 +5,20 @@ import { FAQ } from "@/lib/faq";
 import { num, pkr } from "@/lib/format";
 import { monthlyBill, PRICE_TEXT, PRICING } from "@/lib/pricing";
 import { PRODUCT } from "@/lib/product";
+import { PROBLEMS } from "./problems";
+import { type Lang, LINKS, NEVER, type Text, type TopicDef, w } from "./topic";
 
 /**
  * Our own written answers, picked by the words in the question. They are what the chat says when no AI is set up, and
  * whenever the AI fails, is used up for the day or says something it may not (check.ts).
  * Every answer has to stay true to the website: prices come from pricing.ts, and the English shares its text with faq.ts.
+ * This file has the product and the reading of questions; problems.ts has a gym owner's everyday troubles.
  */
-export type Lang = "en" | "roman" | "ur";
+export type { Lang } from "./topic";
 export type Topic = keyof typeof TOPICS;
-type Text = Record<Lang, string>;
 
 /** Turn off once the owner of the business has confirmed the prices in pricing.ts. */
 export const PRICES_ARE_DRAFT = true as boolean;
-
-const LINKS = {
-  pricing: { label: "See pricing", href: "/pricing" },
-  signup: { label: "Start a free trial", href: "/signup" },
-  visit: { label: "Book a visit", href: "/#visit" },
-  security: { label: "How data is protected", href: "/security" },
-  film: { label: "Watch the film", href: "/#film" },
-  dashboard: { label: "See the dashboard", href: "/#dashboard" },
-  ai: { label: "What the AI does", href: "/#ai" },
-  how: { label: "How it works", href: "/#how" },
-} satisfies Record<string, ChatLink>;
 
 const faq = (q: RegExp) => FAQ.find((f) => q.test(f.q))?.a ?? "";
 /** The same without its opening "No." or "Yes.": people ask about one thing in many ways, and it would answer the wrong one. */
@@ -60,19 +51,6 @@ export function priceText(lang: Lang, members: number | null): string {
 }
 
 /* ---------- topics ---------- */
-interface TopicDef {
-  /** The question as we offer it. It has to lead back to this topic: tests/chat.test.ts checks every one. */
-  ask?: Text;
-  say: Text;
-  links: (keyof typeof LINKS)[];
-  next: string[];
-  /** A `strong` word nearly settles it, a `weak` one only tips the balance. Urdu script is matched as it stands. */
-  strong: [latin: RegExp, urdu?: RegExp];
-  weak?: [latin: RegExp, urdu?: RegExp];
-}
-const NEVER = /(?!)/g;
-const w = (words: string) => new RegExp(`(?<![a-z0-9])(?:${words})(?![a-z0-9])`, "g");
-
 /* Order matters: with equal scores the first one wins, so the narrow questions stand before the broad ones. */
 const TOPICS = {
   fitness: {
@@ -85,23 +63,24 @@ const TOPICS = {
     strong: [w("diets?|workouts?|exercises?|creatine|protein|steroids?|weight loss|lose weight|muscles?|calories|injury"), /ڈائٹ|ورزش|پروٹین|وزن کم/g],
     weak: [w("plans?|advice|trainer"), /پلان/g],
   },
+  ...PROBLEMS,
   discount: {
     say: {
-      en: `I can't give a discount in this chat. Two things are free: the first ${trialDays} days, with every feature, and the setup visit for our first 10 gyms. For anything else, ask our team under Book a visit.`,
-      roman: `Is chat mein discount nahi mil sakta. Do cheezein free hain: pehle ${trialDays} din, saare features ke saath, aur pehle 10 gyms ke liye setup visit. Baqi ke liye Book a visit mein hamari team se poochein.`,
-      ur: `اس چیٹ میں رعایت نہیں مل سکتی۔ دو چیزیں مفت ہیں: پہلے ${trialDays} دن، تمام فیچرز کے ساتھ، اور پہلے 10 جمز کے لیے سیٹ اپ وزٹ۔ باقی کے لیے Book a visit میں ہماری ٹیم سے پوچھیں۔`,
+      en: `I can't give a discount in this chat. Two things are free: the first ${trialDays} days, with every feature, and the setup visit for our first 10 gyms. For anything else, ask our team in a demo.`,
+      roman: `Is chat mein discount nahi mil sakta. Do cheezein free hain: pehle ${trialDays} din, saare features ke saath, aur pehle 10 gyms ke liye setup visit. Baqi ke liye demo mein hamari team se poochein.`,
+      ur: `اس چیٹ میں رعایت نہیں مل سکتی۔ دو چیزیں مفت ہیں: پہلے ${trialDays} دن، تمام فیچرز کے ساتھ، اور پہلے 10 جمز کے لیے سیٹ اپ وزٹ۔ باقی کے لیے ڈیمو میں ہماری ٹیم سے پوچھیں۔`,
     },
-    links: ["visit", "pricing"], next: ["price", "trial", "visit"],
+    links: ["demo", "pricing"], next: ["price", "trial", "demo"],
     strong: [w("discounts?|coupons?|promo(?: code)?|special offer|offers|kam (?:kar|karein|karo|ho sakt[aei])|bargain"), /ڈسکاؤنٹ|رعایت|کم کر/g],
     weak: [w("price|qeemat|give"), /قیمت/g],
   },
   refund: {
     say: {
-      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you can stop any month, and Nafaro works until the end of the month you've been invoiced for. For a question about money you already paid, ask our team under Book a visit.`,
-      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad bhi kisi mahine band kar sakte hain, aur jis mahine ka invoice ban chuka hai uske end tak Nafaro chalta hai. Di hui payment ka sawal ho to Book a visit mein hamari team se poochein.`,
-      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد بھی کسی مہینے بند کر سکتے ہیں، اور جس مہینے کا انوائس بن چکا ہے اس کے آخر تک نفارو چلتا ہے۔ دی ہوئی رقم کا سوال ہو تو Book a visit میں ہماری ٹیم سے پوچھیں۔`,
+      en: `If you cancel before the ${trialDays} trial days are over, you pay nothing. After that you can stop any month, and Nafaro works until the end of the month you've been invoiced for. For a question about money you already paid, ask our team under Book a demo.`,
+      roman: `Trial ke ${trialDays} din khatam hone se pehle cancel karein to kuch nahi dena. Uske baad bhi kisi mahine band kar sakte hain, aur jis mahine ka invoice ban chuka hai uske end tak Nafaro chalta hai. Di hui payment ka sawal ho to Book a demo mein hamari team se poochein.`,
+      ur: `ٹرائل کے ${trialDays} دن ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔ اس کے بعد بھی کسی مہینے بند کر سکتے ہیں، اور جس مہینے کا انوائس بن چکا ہے اس کے آخر تک نفارو چلتا ہے۔ دی ہوئی رقم کا سوال ہو تو Book a demo میں ہماری ٹیم سے پوچھیں۔`,
     },
-    links: ["pricing", "visit"], next: ["leave", "pay", "trial"],
+    links: ["pricing", "demo"], next: ["leave", "pay", "trial"],
     strong: [w("refunds?|money back|paise wapis|paise wapas|paisay wapis|paisay wapas"), /ریفنڈ|پیسے واپس/g],
   },
   unpaidPlan: {
@@ -122,26 +101,26 @@ const TOPICS = {
       roman: "Abhi nahi, lekin Nafaro isi ke liye tayyar banaya gaya hai: records ek jagah saaf rakhe hain, har login ki apni had hai, aur har tabdeeli naam ke saath save hoti hai. Dashboard ke andar kaam karne wale AI agents par hum aage kaam kar rahe hain.",
       ur: "ابھی نہیں، لیکن نفارو اسی کے لیے تیار بنایا گیا ہے: ریکارڈ ایک جگہ صاف رکھے ہیں، ہر لاگ اِن کی اپنی حد ہے، اور ہر تبدیلی نام کے ساتھ محفوظ ہوتی ہے۔ ڈیش بورڈ کے اندر کام کرنے والے اے آئی ایجنٹس پر ہم آگے کام کر رہے ہیں۔",
     },
-    links: ["ai", "visit"], next: ["ai", "security", "reminders"],
+    links: ["ai", "demo"], next: ["ai", "security", "reminders"],
     strong: [w("agents?|api|integrat\\w*|webhooks?|chatgpt|zapier"), /ایجنٹ/g],
     weak: [w("ai|connect|own|jor\\w*"), /اے آئی|جوڑ/g],
   },
   bot: {
     say: {
-      en: "I'm an automated assistant on this website, not a person. I know what Nafaro does and what it costs. To talk to our team, leave your number under Book a visit.",
-      roman: "Yeh is website ka automatic assistant hai, insaan nahi. Nafaro kya karta hai aur kitne ka hai, yeh yahan pooch sakte hain. Hamari team se baat karni ho to Book a visit mein apna number chhor dein.",
-      ur: "یہ اس ویب سائٹ کا خودکار اسسٹنٹ ہے، انسان نہیں۔ نفارو کیا کرتا ہے اور کتنے کا ہے، یہ یہاں پوچھ سکتے ہیں۔ ہماری ٹیم سے بات کرنی ہو تو Book a visit میں اپنا نمبر چھوڑ دیں۔",
+      en: "I'm an automated assistant on this website, not a person. I know what Nafaro does and what it costs. To talk to our team, book a demo.",
+      roman: "Yeh is website ka automatic assistant hai, insaan nahi. Nafaro kya karta hai aur kitne ka hai, yeh yahan pooch sakte hain. Hamari team se baat karni ho to Book a demo ka form bhar dein.",
+      ur: "یہ اس ویب سائٹ کا خودکار اسسٹنٹ ہے، انسان نہیں۔ نفارو کیا کرتا ہے اور کتنے کا ہے، یہ یہاں پوچھ سکتے ہیں۔ ہماری ٹیم سے بات کرنی ہو تو Book a demo کا فارم بھر دیں۔",
     },
-    links: ["visit"], next: ["what", "ai", "price"],
+    links: ["demo"], next: ["what", "ai", "price"],
     strong: [w("(?:are|r) (?:you|u) (?:an? )?(?:real|human|person|bot|robot|ai|machine)|who are you|aap (?:kaun|insaan|robot|bot|ai)|(?:kya )?(?:tum|aap) (?:insaan|robot|bot|ai) (?:ho|hain?)|insaan ho"), /آپ (?:کون|انسان|روبوٹ|بوٹ)|روبوٹ/g],
   },
   account: {
     say: {
-      en: "I can't see any gym's account or records. Your gym's owner or manager can help with staff logins, and the sign-in page has a link for a forgotten password. If you're still stuck, leave your number under Book a visit and our team will message you.",
-      roman: "Yahan se kisi gym ka account ya records nazar nahi aate. Staff login mein gym ka owner ya manager madad kar sakta hai, aur password bhool gaye hain to sign-in page par uska link hai. Phir bhi masla ho to Book a visit mein number chhor dein, hamari team message karegi.",
-      ur: "یہاں سے کسی جم کا اکاؤنٹ یا ریکارڈ نظر نہیں آتا۔ عملے کے لاگ اِن میں جم کا مالک یا مینیجر مدد کر سکتا ہے، اور پاس ورڈ بھول گئے ہوں تو سائن اِن کے صفحے پر اس کا لنک ہے۔ پھر بھی مسئلہ ہو تو Book a visit میں نمبر چھوڑ دیں، ہماری ٹیم پیغام بھیجے گی۔",
+      en: "I can't see any gym's account or records. Your gym's owner or manager can help with staff logins, and the sign-in page has a link for a forgotten password. If you're still stuck, write to us under Book a demo and our team will help.",
+      roman: "Yahan se kisi gym ka account ya records nazar nahi aate. Staff login mein gym ka owner ya manager madad kar sakta hai, aur password bhool gaye hain to sign-in page par uska link hai. Phir bhi masla ho to Book a demo mein likh dein, hamari team madad karegi.",
+      ur: "یہاں سے کسی جم کا اکاؤنٹ یا ریکارڈ نظر نہیں آتا۔ عملے کے لاگ اِن میں جم کا مالک یا مینیجر مدد کر سکتا ہے، اور پاس ورڈ بھول گئے ہوں تو سائن اِن کے صفحے پر اس کا لنک ہے۔ پھر بھی مسئلہ ہو تو Book a demo میں لکھ دیں، ہماری ٹیم مدد کرے گی۔",
     },
-    links: ["visit"], next: ["staff", "contact"],
+    links: ["demo"], next: ["staff", "contact"],
     strong: [w("password|passcode|can'?t (?:log|sign) ?in|(?:log|sign) ?in (?:problem|issue|nahi)|my account|mera account|bhool gaya|forgot"), /پاس ورڈ|میرا اکاؤنٹ/g],
   },
   reminders: {
@@ -188,7 +167,7 @@ const TOPICS = {
       roman: "Machine apne paas list rakhti hai ke kis ko andar aana hai, is liye darwaza chalta rehta hai. Internet wapas aate hi scans upload ho jate hain aur tabdeeliyan darwaze tak pohanch jati hain.",
       ur: "مشین اپنے پاس فہرست رکھتی ہے کہ کس کو اندر آنا ہے، اس لیے دروازہ چلتا رہتا ہے۔ انٹرنیٹ واپس آتے ہی اسکین اپ لوڈ ہو جاتے ہیں اور تبدیلیاں دروازے تک پہنچ جاتی ہیں۔",
     },
-    links: ["visit"], next: ["door", "qr", "app"],
+    links: ["demo"], next: ["door", "qr", "app"],
     strong: [w("internet|wi ?fi|offline|net (?:band|chala)"), /انٹرنیٹ|وائی فائی/g],
     weak: [w("band|down"), /بند/g],
   },
@@ -200,7 +179,7 @@ const TOPICS = {
       ur: `نفارو ہر صبح دکھاتا ہے کہ کس کی فیس واجب یا لیٹ ہے، اور ${auto ? "ریمائنڈر بھیج دیتا ہے" : "ہر ایک کا ریمائنڈر لکھا ہوا ملتا ہے"}۔ فنگر پرنٹ مشین جڑی ہو تو مہلت کے بعد ممبر تب تک اندر نہیں آتا جب تک آپ فیس کی تصدیق نہ کریں۔ آپ کسی کو 24 گھنٹے کے لیے آنے بھی دے سکتے ہیں، اور یہ ریکارڈ ہوتا ہے۔`,
     },
     links: ["how", "dashboard"], next: ["door", "reminders", "receipt"],
-    strong: [w("late|overdue|defaulters?|unpaid|dues?|(?:doesn'?t|don'?t|not|didn'?t) pay|grace|fees? na(?:hi)?"), /لیٹ|فیس نہ|واجب|مہلت/g],
+    strong: [w("late|overdue|defaulters?|unpaid|dues?|(?:doesn'?t|don'?t|not|didn'?t) pay|who (?:has |hasn'?t )?paid|lock|block|rok\\w*|grace|fees? na(?:hi)?"), /لیٹ|فیس (?:\S+ )?نہ|واجب|مہلت/g],
     weak: [w("members?|fees?"), /ممبر|فیس/g],
   },
   door: {
@@ -210,7 +189,7 @@ const TOPICS = {
       roman: "Machine mein cloud setting honi chahiye, jise ADMS ya cloud server kehte hain. Bohat si ZKTeco machines mein yeh hoti hai. Hamein model bata dein, aap ke bharosa karne se pehle hum aap ke saath check karenge. Warna QR check-in use kar sakte hain. Fingerprint door Standard plan mein hai.",
       ur: "مشین میں کلاؤڈ سیٹنگ ہونی چاہیے، جسے ADMS یا cloud server کہتے ہیں۔ بہت سی ZKTeco مشینوں میں یہ ہوتی ہے۔ ہمیں ماڈل بتا دیں، ہم پہلے آپ کے ساتھ چیک کریں گے۔ ورنہ QR چیک اِن استعمال کر سکتے ہیں۔ فنگر پرنٹ والا دروازہ اسٹینڈرڈ پلان میں ہے۔",
     },
-    links: ["visit", "pricing"], next: ["offline", "qr", "security"],
+    links: ["demo", "pricing"], next: ["offline", "qr", "security"],
     strong: [w("finger ?prints?|thumb|biometric|zk ?t(?:eco)?|zk|adms|doors?|darwaz[ae]|access control|turnstile|face (?:machine|scan\\w*|recognition)"), /فنگر|انگوٹھ|درواز|بائیومیٹرک|زیڈ کے/g],
     weak: [w("machines?|model|device"), /مشین|ماڈل/g],
   },
@@ -223,7 +202,7 @@ const TOPICS = {
     },
     links: ["dashboard"], next: ["door", "reports", "price"],
     strong: [w("qr|check ?ins?|attendance|haa?zri|(?:without|no|buy|need|have) (?:to buy )?(?:a |an |the |any )?(?:\\w+ )?machine|machine (?:nahi|zaroori|leni|khareed\\w*|ke baghair)"), /کیو آر|حاضری|چیک ?اِ?ن/g],
-    weak: [w("without|baghair|bina|need|buy|machine"), /بغیر/g],
+    weak: [w("without|baghair|bina|need|buy|machine|nahi"), /بغیر/g],
   },
   collect: {
     ask: { en: "Does Nafaro collect the fees?", roman: "Kya members ki fees Nafaro ke paas jati hai?", ur: "کیا ممبرز کی فیس نفارو کے پاس جاتی ہے؟" },
@@ -265,8 +244,9 @@ const TOPICS = {
       roman: "Har gym ka record database ke andar hi alag rakha jata hai, aur aap ka Nafaro se connection encrypted hota hai. Fingerprints aap ki machine par hi rehte hain, hum store nahi karte. Payment delete nahi ho sakti, sirf owner wajah likh kar reverse kar sakta hai. Hum kisi ka data nahi bechte.",
       ur: "ہر جم کا ریکارڈ ڈیٹا بیس کے اندر ہی الگ رکھا جاتا ہے، اور آپ کا نفارو سے کنکشن انکرپٹڈ ہوتا ہے۔ انگلیوں کے نشان آپ کی مشین پر ہی رہتے ہیں، ہم محفوظ نہیں کرتے۔ ادائیگی ڈیلیٹ نہیں ہو سکتی، صرف مالک وجہ لکھ کر واپس کر سکتا ہے۔ ہم کسی کا ڈیٹا نہیں بیچتے۔",
     },
-    links: ["security"], next: ["leave", "staff", "agents"],
-    strong: [w("security|secure|safe|safety|privacy|private|data|mehfooz|mahfooz|hack\\w*|encrypt\\w*|backups?|leak"), /محفوظ|ڈیٹا|سیکیورٹی|پرائیویسی/g],
+    links: ["security"], next: ["leave", "numbers", "agents"],
+    strong: [w("security|secure|safe|safety|privacy|private|data|mehfooz|mahfooz|hack\\w*|encrypt\\w*|backups?|leak|stor(?:e|ed|ing)|trust|bharosa"), /بھروسہ|محفوظ|ڈیٹا|سیکیورٹی|پرائیویسی/g],
+    weak: [w("chori|members?|finger ?prints?"), /چوری|ممبر/g],
   },
   import: {
     ask: { en: "Can I bring my register or Excel sheet?", roman: "Kya mera register ya Excel sheet import ho sakti hai?", ur: "کیا میرا رجسٹر یا ایکسل شیٹ منتقل ہو سکتی ہے؟" },
@@ -275,16 +255,17 @@ const TOPICS = {
       roman: "Apni Excel ya Google sheet ko CSV file bana kar upload karein. Nafaro phone numbers theek karta hai aur duplicate members pakar leta hai. Record kaghaz ke register mein hai to setup visit par hum usay andar daal dete hain.",
       ur: "اپنی ایکسل یا گوگل شیٹ کو CSV فائل بنا کر اپ لوڈ کریں۔ نفارو فون نمبر درست کرتا ہے اور دہرے ممبر پکڑ لیتا ہے۔ ریکارڈ کاغذ کے رجسٹر میں ہے تو سیٹ اپ وزٹ پر ہم اسے منتقل کر دیتے ہیں۔",
     },
-    links: ["visit", "signup"], next: ["visit", "trial", "staff"],
+    links: ["demo"], next: ["visit", "trial", "staff"],
     strong: [w("import\\w*|registers?|excel|sheets?|csv|spread ?sheets?|purana record|old (?:members?|records?)|add (?:a |my |new )?members?|migrat\\w*"), /رجسٹر|ایکسل|شیٹ|پرانا ریکارڈ/g],
   },
   branches: {
+    ask: { en: "I have more than one branch. Does it work?", roman: "Meri ek se zyada branches hain, chalega?", ur: "میری ایک سے زیادہ برانچز ہیں، چلے گا؟" },
     say: {
-      en: "I don't have a written answer about running several branches together, so I'd rather not guess. Tell us how many gyms you have under Book a visit and our team will answer you.",
-      roman: "Ek se zyada branches ko saath chalane ke baare mein yahan likha hua jawab nahi hai, aur andaza lagana theek nahi. Book a visit mein bata dein aap ke kitne gyms hain, hamari team jawab degi.",
-      ur: "ایک سے زیادہ برانچز کو ساتھ چلانے کے بارے میں یہاں لکھا ہوا جواب نہیں ہے، اور اندازہ لگانا ٹھیک نہیں۔ Book a visit میں بتا دیں آپ کے کتنے جم ہیں، ہماری ٹیم جواب دے گی۔",
+      en: "Each branch is its own gym in Nafaro, with its own members, staff, prices and bill. One login can be added to several gyms and switch between them. There's no combined report today, and a member of one branch isn't known in the other. Tell us how many gyms you have under Book a demo, and our team will help you set them up.",
+      roman: "Nafaro mein har branch apna alag gym hai: apne members, staff, fees aur bill ke saath. Ek hi login ko kai gyms mein shamil kar ke un ke darmiyan switch kar sakte hain. Sab branches ki ek saath report abhi nahi hai, aur ek branch ka member doosri mein nazar nahi aata. Book a demo mein bata dein ke kitne gyms hain, hamari team set up mein madad karegi.",
+      ur: "نفارو میں ہر برانچ اپنا الگ جم ہے: اپنے ممبرز، عملے، فیس اور بل کے ساتھ۔ ایک ہی لاگ اِن کو کئی جمز میں شامل کر کے ان کے درمیان بدل سکتے ہیں۔ سب برانچز کی ایک ساتھ رپورٹ ابھی نہیں ہے، اور ایک برانچ کا ممبر دوسری میں نظر نہیں آتا۔ Book a demo میں بتا دیں کہ کتنے جم ہیں، ہماری ٹیم سیٹ اپ میں مدد کرے گی۔",
     },
-    links: ["visit"], next: ["price", "staff", "visit"],
+    links: ["demo"], next: ["price", "staff", "demo"],
     strong: [w("branch(?:es)?|multiple gyms|(?:two|three|2|3|4|5|do|teen) (?:gyms?|locations?)|franchise|locations?"), /برانچ|(?:دو|تین) جم/g],
   },
   language: {
@@ -306,7 +287,7 @@ const TOPICS = {
       ur: "ہر شخص کا اپنا لاگ اِن ہوتا ہے: مالک، مینیجر، ریسیپشنسٹ یا ٹرینر، اور اسے صرف اپنے کام کی چیزیں دکھتی ہیں۔ ادائیگیاں اور دروازے کی تبدیلیاں نام کے ساتھ ریکارڈ ہوتی ہیں، اور آپ دیکھ سکتے ہیں کس نے کتنا کیش لیا۔",
     },
     links: ["dashboard", "security"], next: ["security", "reports", "price"],
-    strong: [w("staff|receptionists?|managers?|trainers?|employees?|roles?|cash|mulazim\\w*|chori|theft|steal\\w*"), /عمل[ہے]|اسٹاف|سٹاف|ریسیپشن|ٹرینر|ملازم|کیش|چوری/g],
+    strong: [w("staff|receptionists?|managers?|trainers?|employees?|roles?|mulazim\\w*"), /عمل[ہے]|اسٹاف|سٹاف|ریسیپشن|ٹرینر|ملازم/g],
   },
   reports: {
     ask: { en: "What do I see as the owner?", roman: "Owner ko kya kya nazar aata hai?", ur: "مالک کو کیا کیا نظر آتا ہے؟" },
@@ -327,26 +308,27 @@ const TOPICS = {
       ur: "عملہ فریز کرنے یا بڑھانے کی درخواست کرتا ہے، فیصلہ مالک کرتا ہے، اور اگلی تاریخ خود آگے ہو جاتی ہے۔ فریز ممبرز نفارو کی قیمت میں شمار نہیں ہوتے۔",
     },
     links: ["dashboard"], next: ["staff", "late", "price"],
-    strong: [w("freez\\w*|frozen|extend\\w*|extension|pause (?:a )?member\\w*"), /فریز|بڑھائی/g],
+    strong: [w("freez\\w*|frozen|extend\\w*|extension|pause (?:a )?member\\w*|umrah?|hajj|travel\\w*|vacation|sick|b[ie]+maa?r\\w*"), /فریز|بڑھائی|عمرہ|حج|بیمار/g],
   },
   visit: {
     ask: { en: "What happens on a setup visit?", roman: "Setup visit mein kya hota hai?", ur: "سیٹ اپ وزٹ میں کیا ہوتا ہے؟" },
     say: {
-      en: `We come to your gym, bring your register across, connect the fingerprint machine and train your front desk. It's optional: ${pkr(setupVisit)} once, and free for our first 10 gyms.${DRAFT.en} Leave your number under Book a visit and we'll message you on WhatsApp to pick a time.`,
-      roman: `Hum aap ke gym aate hain, register ka record andar daalte hain, fingerprint machine connect karte hain aur front desk ko sikhate hain. Yeh zaroori nahi: ${pkr(setupVisit)} ek dafa, aur pehle 10 gyms ke liye free.${DRAFT.roman} Book a visit mein number chhor dein, hum WhatsApp par time tay kar lenge.`,
-      ur: `ہم آپ کے جم آتے ہیں، رجسٹر کا ریکارڈ منتقل کرتے ہیں، فنگر پرنٹ مشین جوڑتے ہیں اور فرنٹ ڈیسک کو سکھاتے ہیں۔ یہ ضروری نہیں: ${pkr(setupVisit)} ایک بار، اور پہلے 10 جمز کے لیے مفت۔${DRAFT.ur} Book a visit میں نمبر چھوڑ دیں، ہم واٹس ایپ پر وقت طے کر لیں گے۔`,
+      en: `On a setup visit we come to your gym, bring your register across, connect the fingerprint machine and train your front desk. It's optional: ${pkr(setupVisit)} once, and free for our first 10 gyms.${DRAFT.en} Ask for it under Book a demo and we'll get back to you by phone or email.`,
+      roman: `Setup visit par hum aap ke gym aate hain, register ka record andar daalte hain, fingerprint machine connect karte hain aur front desk ko sikhate hain. Yeh zaroori nahi: ${pkr(setupVisit)} ek dafa, aur pehle 10 gyms ke liye free.${DRAFT.roman} Book a demo mein is ka likh dein, hum phone ya email par time tay kar lenge.`,
+      ur: `سیٹ اپ وزٹ پر ہم آپ کے جم آتے ہیں، رجسٹر کا ریکارڈ منتقل کرتے ہیں، فنگر پرنٹ مشین جوڑتے ہیں اور فرنٹ ڈیسک کو سکھاتے ہیں۔ یہ ضروری نہیں: ${pkr(setupVisit)} ایک بار، اور پہلے 10 جمز کے لیے مفت۔${DRAFT.ur} Book a demo میں اس کا لکھ دیں، ہم فون یا ای میل پر وقت طے کر لیں گے۔`,
     },
-    links: ["visit", "film"], next: ["trial", "import", "door"],
-    strong: [w("visits?|demo|set ?up|install karwa\\w*|training|onboard\\w*|come to (?:my|our) gym|gym (?:aa|aayen|aayein|visit)|show me"), /وزٹ|ڈیمو|سیٹ ?اپ|ٹریننگ/g],
+    links: ["demo", "film"], next: ["trial", "import", "door"],
+    strong: [w("visits?|set ?up|install karwa\\w*|training|onboard\\w*|come to (?:my|our) gym|gym (?:aa|aayen|aayein|visit)"), /وزٹ|سیٹ ?اپ|ٹریننگ/g],
   },
   contact: {
     say: {
-      en: `Leave your name, gym and number under Book a visit and our team will message you on WhatsApp.${filled(COMPANY.phone) ? ` You can also reach us on ${COMPANY.phone}.` : ""}${filled(COMPANY.email) ? ` Our email is ${COMPANY.email}.` : ""} Please don't type your number in this chat: we don't save what's written here.`,
-      roman: `Book a visit mein apna naam, gym aur number likh dein, hamari team WhatsApp par message karegi.${filled(COMPANY.phone) ? ` Hamara number ${COMPANY.phone} hai.` : ""}${filled(COMPANY.email) ? ` Email ${COMPANY.email} hai.` : ""} Apna number is chat mein na likhein, yahan likhi baatein hum save nahi karte.`,
-      ur: `Book a visit میں اپنا نام، جم اور نمبر لکھ دیں، ہماری ٹیم واٹس ایپ پر پیغام بھیجے گی۔${filled(COMPANY.phone) ? ` ہمارا نمبر ${COMPANY.phone} ہے۔` : ""}${filled(COMPANY.email) ? ` ای میل ${COMPANY.email} ہے۔` : ""} اپنا نمبر اس چیٹ میں نہ لکھیں، یہاں لکھی باتیں ہم محفوظ نہیں کرتے۔`,
+      en: `Fill in the Book a demo form and our team will get back to you by phone or email.${filled(COMPANY.phone) ? ` You can also reach us on ${COMPANY.phone}.` : ""}${filled(COMPANY.email) ? ` Our email is ${COMPANY.email}.` : ""} Please don't type your number in this chat: we don't save what's written here.`,
+      roman: `Book a demo ka form bhar dein, hamari team phone ya email par rabta karegi.${filled(COMPANY.phone) ? ` Hamara number ${COMPANY.phone} hai.` : ""}${filled(COMPANY.email) ? ` Email ${COMPANY.email} par bhi likh sakte hain.` : ""} Apna number is chat mein na likhein, yahan likhi baatein hum save nahi karte.`,
+      ur: `Book a demo کا فارم بھر دیں، ہماری ٹیم فون یا ای میل پر رابطہ کرے گی۔${filled(COMPANY.phone) ? ` ہمارا نمبر ${COMPANY.phone} ہے۔` : ""}${filled(COMPANY.email) ? ` ای میل ${COMPANY.email} پر بھی لکھ سکتے ہیں۔` : ""} اپنا نمبر اس چیٹ میں نہ لکھیں، یہاں لکھی باتیں ہم محفوظ نہیں کرتے۔`,
     },
-    links: ["visit"], next: ["visit", "price", "trial"],
-    strong: [w("contact|call me|phone number|your number|email|talk to|speak to|raa?bta|baat karni|human|team|address|office|support|helpline"), /رابطہ|فون نمبر|بات کرنی|آپ کا نمبر|ای میل|دفتر/g],
+    links: ["demo"], next: ["demo", "price", "trial"],
+    strong: [w("contact|call me|(?:aap|ap) ka number|apna number|number (?:do|de|dein|dedo|bhej\\w*|dain)|whats ?app number|phone number|your number|email|talk to|speak to|raa?bta|baat karni|human|team|address|office|support|helpline"), /رابطہ|فون نمبر|بات کرنی|آپ کا نمبر|واٹس ?ایپ نمبر|ای میل|دفتر/g],
+    weak: [w("numbers?|your"), /نمبر/g],
   },
   app: {
     ask: { en: "Do my members need to install an app?", roman: "Kya members ko app install karni hogi?", ur: "کیا ممبرز کو ایپ انسٹال کرنی ہوگی؟" },
@@ -362,17 +344,17 @@ const TOPICS = {
   trial: {
     ask: { en: "Is there a free trial?", roman: "Kya free trial milta hai?", ur: "کیا مفت ٹرائل ملتا ہے؟" },
     say: {
-      en: `The first ${trialDays} days are free with every feature, and no card is needed. If you cancel before it ends you pay nothing.`,
-      roman: `Pehle ${trialDays} din free hain, saare features ke saath, aur card ki zaroorat nahi. Trial khatam hone se pehle cancel karein to kuch nahi dena.`,
-      ur: `پہلے ${trialDays} دن مفت ہیں، تمام فیچرز کے ساتھ، اور کارڈ کی ضرورت نہیں۔ ٹرائل ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔`,
+      en: `The first ${trialDays} days are free with every feature, and no card is needed. Our team starts it for you after a demo. If you cancel before it ends you pay nothing.`,
+      roman: `Pehle ${trialDays} din free hain, saare features ke saath, aur card ki zaroorat nahi. Demo ke baad hamari team ise shuru kar deti hai. Trial khatam hone se pehle cancel karein to kuch nahi dena.`,
+      ur: `پہلے ${trialDays} دن مفت ہیں، تمام فیچرز کے ساتھ، اور کارڈ کی ضرورت نہیں۔ ڈیمو کے بعد ہماری ٹیم اسے شروع کر دیتی ہے۔ ٹرائل ختم ہونے سے پہلے منسوخ کریں تو کچھ نہیں دینا۔`,
     },
-    links: ["signup", "pricing"], next: ["price", "visit", "import"],
-    strong: [w("trial|free|muft|try|sign ?up|get started|start (?:kaise|karna)|shuru|credit card"), /ٹرائل|مفت|فری(?!ز)|شروع/g],
+    links: ["demo", "pricing"], next: ["price", "demo", "import"],
+    strong: [w("trial|free|muft|try|start karna|shuru|credit card"), /ٹرائل|مفت|فری(?!ز)|شروع/g],
   },
   price: {
     ask: { en: "How much does it cost?", roman: "Nafaro kitne ka hai?", ur: "نفارو کی قیمت کیا ہے؟" },
     say: { en: priceText("en", null), roman: priceText("roman", null), ur: priceText("ur", null) },
-    links: ["pricing", "signup"], next: ["trial", "pay", "door"],
+    links: ["pricing", "demo"], next: ["trial", "pay", "door"],
     strong: [w("pric(?:e|es|ing|ey)|prize|costs?|how much|charges?|rates?|packages?|subscriptions?|[qk]ee?ma?t|kitn[aei] (?:ka|ki|ke|paise|paisay|paisa|kharcha|mahana|per|rupay|rupees)|kharcha|mehnga|expensive|cheap\\w*|sasta|fees? (?:kitni|of nafaro)|starter|standard"), /قیمت|کتن[اےی] (?:کا|کی|کے|پیسے|خرچ|میں)|پیکج|ریٹ|مہنگا|سستا|اسٹارٹر|اسٹینڈرڈ/g],
     weak: [w("kitn[aei]|plans?|month(?:ly)?|mahana|mahin[ae]|paisa|paise|paisay|rs|pkr|rupees"), /کتن|پلان|ماہانہ|روپے/g],
   },
@@ -389,11 +371,11 @@ const TOPICS = {
   },
   thanks: {
     say: {
-      en: "You're welcome. Ask me anything else about Nafaro, or start the free trial when you're ready.",
-      roman: "Shukriya! Nafaro ke baare mein aur kuch poochna ho to zaroor poochein, ya jab chahein free trial shuru kar lein.",
-      ur: "شکریہ! نفارو کے بارے میں اور کچھ پوچھنا ہو تو ضرور پوچھیں، یا جب چاہیں مفت ٹرائل شروع کر لیں۔",
+      en: "You're welcome. Ask me anything else about Nafaro, or book a demo when you're ready.",
+      roman: "Shukriya! Nafaro ke baare mein aur kuch poochna ho to zaroor poochein, ya jab chahein demo book kar lein.",
+      ur: "شکریہ! نفارو کے بارے میں اور کچھ پوچھنا ہو تو ضرور پوچھیں، یا جب چاہیں ڈیمو بک کر لیں۔",
     },
-    links: ["signup"], next: ["price", "visit"],
+    links: ["demo"], next: ["demo", "price"],
     strong: [NEVER], weak: [w("thanks|thank you|thx|shukriya|jazak\\w*|ok|okay|great|theek hai"), /شکریہ|جزاک|ٹھیک ہے/g],
   },
   hello: {
@@ -413,9 +395,9 @@ export const question = (t: Topic, lang: Lang) => all[t].ask?.[lang];
 export const written = (t: Topic, lang: Lang) => all[t].say[lang];
 
 const NOTHING: Text = {
-  en: "I don't have a written answer to that, and I'd rather not guess. Leave your question under Book a visit and our team will answer you. I can tell you about prices, the free trial, WhatsApp reminders, receipts and the fingerprint door.",
-  roman: "Is ka likha hua jawab yahan nahi hai, aur andaza lagana theek nahi. Apna sawal Book a visit mein likh dein, hamari team jawab degi. Prices, free trial, WhatsApp reminders, receipts aur fingerprint door ke baare mein yahan pooch sakte hain.",
-  ur: "اس کا لکھا ہوا جواب یہاں نہیں ہے، اور اندازہ لگانا ٹھیک نہیں۔ اپنا سوال Book a visit میں لکھ دیں، ہماری ٹیم جواب دے گی۔ قیمت، مفت ٹرائل، واٹس ایپ ریمائنڈر، رسیدوں اور فنگر پرنٹ والے دروازے کے بارے میں یہاں پوچھ سکتے ہیں۔",
+  en: "I don't have a written answer to that, and I'd rather not guess. Write your question under Book a demo and our team will answer you. I can tell you about prices, the free trial, late fees, cash, WhatsApp reminders, receipts and the fingerprint door.",
+  roman: "Is ka likha hua jawab yahan nahi hai, aur andaza lagana theek nahi. Apna sawal Book a demo mein likh dein, hamari team jawab degi. Prices, free trial, late fees, cash, WhatsApp reminders, receipts aur fingerprint door ke baare mein yahan pooch sakte hain.",
+  ur: "اس کا لکھا ہوا جواب یہاں نہیں ہے، اور اندازہ لگانا ٹھیک نہیں۔ اپنا سوال Book a demo میں لکھ دیں، ہماری ٹیم جواب دے گی۔ قیمت، مفت ٹرائل، لیٹ فیس، کیش، واٹس ایپ ریمائنڈر، رسیدوں اور فنگر پرنٹ والے دروازے کے بارے میں یہاں پوچھ سکتے ہیں۔",
 };
 
 /* ---------- reading the question ---------- */
@@ -423,7 +405,7 @@ const NOTHING: Text = {
 export const plainDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/٬/g, ",").replace(/٫/g, ".");
 const tidy = (s: string) => plainDigits(s.normalize("NFKC")).toLowerCase().replace(/[’‘`]/g, "'").replace(/[-_/]/g, " ").replace(/[ًٌٍَُِّْ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ");
 
-const ROMAN = w("kya|kia|hai|hain|kitn[aei]|kaise|kese|nahi|nahin|mera|meri|mere|mujhe|aap|ap|hum|chahiye|chahye|karta|karti|karna|karein|sakta|sakte|sakti|hoga|hogi|hota|hoti|ka|ki|ke|ko|mein|agar|aur|kab|kahan|kaun|kaunsi|batao|batayein|bataen|qeemat|keemat|salam|shukriya|bhai|yeh|ye|wala|wali|raha|rahi|ho|bhi|doge|liye|se|bata\\w*|karo|muft|kuch|sab|(?:chal|aay|aa|par|mil|kar|jay|ja|d|h|lag)eg[ai]|(?:chal|kar|mil|aay|jay)eng[ei]");
+const ROMAN = w("kya|kia|hai|hain|kitn[aei]|kaise|kese|nahi|nahin|mera|meri|mere|mujhe|aap|ap|hum|chahiye|chahye|karta|karti|karna|karein|sakta|sakte|sakti|hoga|hogi|hota|hoti|ka|ki|ke|ko|mein|agar|aur|kab|kahan|kaun|kaunsi|batao|batayein|bataen|qeemat|keemat|salam|shukriya|bhai|yeh|ye|wala|wali|raha|rahi|ho|bhi|doge|liye|se|bata\\w*|karo|muft|kuch|sab|(?:chal|aay|aa|par|mil|kar|jay|ja|d|h|lag)eg[ai]|kaam|baad|wapas|wapis|aaye|aate|mahin[ae]|apn[aei]|aadh[ia]|poor[ia]|chh?or\\w*|jaye|jayein|sirf|abhi|dete|deti|diye|mangwa\\w*|(?:chal|kar|mil|aay|jay)eng[ei]");
 export function langOf(turns: ChatTurn[]): Lang {
   for (const t of turns.filter((x) => x.role === "visitor").reverse()) {
     if (/[\u0600-\u06ff]/.test(t.text)) return "ur";
@@ -455,6 +437,7 @@ export function topicOf(text: string, members: number | null = null): Topic | nu
   for (const t of TOPIC_NAMES) {
     const d = all[t];
     const strong = kinds(s, d.strong[0]) + kinds(s, d.strong[1]), n = (strong && strong + 2) + kinds(s, d.weak?.[0]) + kinds(s, d.weak?.[1]);
+    if (!strong && t in PROBLEMS) continue; // everyday words such as "members" and "fees" don't show which trouble it is
     // One weak word is enough only for a greeting or thanks, for "what is Nafaro", and for a price
     if (n > top && (n > 1 || ["thanks", "hello", "price", "what"].includes(t))) { best = t; top = n; }
   }
@@ -473,13 +456,13 @@ export function around(r: Reading, turns: ChatTurn[]): { links: ChatLink[]; next
   const d = r.topic ? all[r.topic] : null;
   const asked = new Set(turns.map((t) => t.text.trim()));
   const next = [...new Set([...(d?.next ?? []), "price", "trial", "door"])].filter((t) => t !== r.topic).map((t) => question(t as Topic, r.lang)).filter((q): q is string => !!q && !asked.has(q));
-  const links = (r.phone || !d ? ["visit" as const] : d.links).map((l) => LINKS[l]);
+  const links = (r.phone || !d ? ["demo" as const] : d.links).map((l) => LINKS[l]);
   return { links, next: next.slice(0, 3) };
 }
 
-/** The written answer to the visitor's last message. `about: "price"` when a price has to be put right. */
+/** The written answer to the visitor's last message. `about: "price"` when the AI got a price wrong: a question about nothing we know was then about money too. */
 export function readyText(r: Reading, about?: "price"): string {
-  if (about) return r.topic === "visit" ? written("visit", r.lang) : priceText(r.lang, r.members);
+  if (about && (!r.topic || r.members)) return priceText(r.lang, r.members);
   if (r.phone) return written("contact", r.lang);
   if (!r.topic) return NOTHING[r.lang];
   return r.topic === "price" ? priceText(r.lang, r.members) : written(r.topic, r.lang);

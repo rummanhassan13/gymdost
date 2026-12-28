@@ -1,10 +1,11 @@
 import { Database, Download, Fingerprint, KeyRound, ScrollText, ServerCog } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { PageTop, Section, SitePage } from "@/components/marketing";
 import { COMPANY } from "@/lib/company";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Your data | Nafaro" };
+export const metadata = pageMeta("security");
 
 const POINTS = [
   {
@@ -47,7 +48,7 @@ const POINTS = [
 
 export default function SecurityPage() {
   return (
-    <SitePage>
+    <SitePage before={<JsonLd page="security" />}>
       <PageTop title="Your members trusted you with their numbers. We take that seriously.">Here is what we store, how it&apos;s protected, and what stays in your hands. In plain words, because you&apos;ll need to explain it to your members too.</PageTop>
         <Section className="py-12 md:py-20">
           <div className="grid gap-x-10 gap-y-10 md:grid-cols-2">
@@ -64,7 +65,7 @@ export default function SecurityPage() {
           </div>
         </Section>
 
-        <Section className="border-t border-line bg-paper py-14">
+        <Section className="bg-paper py-14 md:py-16">
           <div className="grid gap-10 md:grid-cols-2">
             <div>
               <h2 className="text-[24px] font-bold leading-tight md:text-[26px]">What we store</h2>

@@ -27,7 +27,7 @@ export default function LoginPage() {
         const r = await api.post<{ mfa: boolean; admin: boolean }>("/api/auth/login", { identifier: f.get("identifier"), password: f.get("password") });
         if (r.mfa) setMfa(true); else go(r.admin);
       }}
-      foot={<>New to Nafaro? <Link href="/signup" className="font-medium underline">Start a free trial</Link></>}>
+      foot={<>New to Nafaro? <Link href="/#demo" className="font-medium underline">Book a demo</Link></>}>
       <Field label="Phone or email"><input name="identifier" className={inputCls} autoComplete="username" placeholder="0300 1234567" required autoFocus /></Field>
       <Field label="Password"><input name="password" type="password" className={inputCls} autoComplete="current-password" required /></Field>
       <p className="text-right text-sm"><Link href="/forgot" className="text-ink-2 underline">Forgot password?</Link></p>

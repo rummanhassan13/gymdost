@@ -108,7 +108,7 @@ export const listInvoices = (status: "submitted" | "open" | "all") => withSystem
   problems: await tx`select e.provider, e.event_id, g.name as gym, i.number, e.amount, i.amount as expected, e.payment_ref, e.outcome, e.received_at from billing_events e left join gyms g on g.id = e.gym_id left join invoices i on i.id = e.invoice_id
     where e.outcome in ('no_invoice','wrong_amount','already_paid','void') and e.resolved_at is null order by e.received_at`,
 }));
-export const listLeads = () => withSystem((tx) => tx`select id, name, gym, phone, city, note, status, created_at from leads order by (status = 'new') desc, created_at desc limit 500`);
+export const listLeads = () => withSystem((tx) => tx`select id, name, gym, phone, email, city, members, note, source, status, created_at from leads order by (status = 'new') desc, created_at desc limit 500`);
 export const adminLog = () => withSystem((tx) => tx`select id, at, admin_name, gym_name, action, detail from admin_log order by at desc, id desc limit 200`);
 
 /* ---------- changing ---------- */

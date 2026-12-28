@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { LegalPage } from "@/components/marketing";
 import { COMPANY as C } from "@/lib/company";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy policy | Nafaro" };
+export const metadata = pageMeta("privacy");
 const list = (items: string[]) => <ul className="list-disc space-y-1.5 pl-5">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
 
 export default function PrivacyPage() {
   return (
+    <><JsonLd page="privacy" />
     <LegalPage
       title="Privacy policy"
       intro={`This explains what Nafaro keeps about gyms, their staff and their members, why, and what you can ask us to do with it. Nafaro is run by ${C.legalName}, ${C.address}.`}
@@ -32,7 +34,7 @@ export default function PrivacyPage() {
             "Sign-ins: time, internet address and type of browser, so people can see and end their own sign-ins",
             "What each person changed in their gym",
             "The gym's Nafaro plan, invoices and transfer IDs",
-            "People who ask for a visit on our website: name, number, gym, area and what they wrote",
+            "People who ask for a demo on our website: name, number, gym, email, city and number of members if they give them, and which ad, website or page brought them",
           ]),
           "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. There are no advertising or tracking cookies.",
         ] },
@@ -40,7 +42,7 @@ export default function PrivacyPage() {
           "To run Nafaro for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
         ] },
         { h: "The chat on our website", p: [
-          "Your messages and the answers are used to write the next answer, and we don't save them: they are not in our database or our logs. If AI answers are switched on, what you type and the earlier messages of that chat are sent to an AI company, which writes the answer. That company may keep them for a time under its own terms. [Name of the AI company, how long it keeps messages, whether it may learn from them, and whether this is on: confirm before launch.] When AI answers are off, our own software picks a written answer and nothing is sent on.",
+          "Your messages and the answers are used to write the next answer, and we don't save them: they are not in our database or our logs. When AI answers are switched on, what you type and the earlier messages of that chat are sent to Anthropic, the company that makes the AI Claude, which writes the answer. Anthropic says that it doesn't train its AI on messages sent this way unless we agree to it, and that it deletes them within 30 days, or later if the law or a check for misuse needs that. When AI answers are off, our own software picks a written answer and nothing is sent on.",
           "Please don't type names, phone numbers, payment details or anything about your members in the chat. To reach us, use the form on the homepage.",
           "To stop misuse we count messages per internet address. The address is kept only in scrambled form. The count ends after a day and is then cleared away.",
         ] },
@@ -50,9 +52,9 @@ export default function PrivacyPage() {
         ] },
         { h: "Who else handles it", p: [
           `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
-          "If email is switched on, a company that sends email gets the address and the text of messages such as password resets and invoices.",
+          "If email is switched on, a company that sends email gets the address and the text of messages such as password resets, invoices and requests for a demo.",
           "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID. [Confirm before launch whether this is on.]",
-          "If AI answers are switched on in our website's chat, the AI company described above gets what visitors type there. It gets nothing from any gym's records.",
+          "If AI answers are switched on in our website's chat, Anthropic gets what visitors type there. The chat has nothing from any gym's records to pass on.",
           "We give information to authorities only when the law requires it.",
           "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
         ] },
@@ -78,6 +80,6 @@ export default function PrivacyPage() {
           `Contact: ${C.legalName}, ${C.address}. Email ${C.email}, phone ${C.phone}.`,
         ] },
       ]}
-    />
+    /></>
   );
 }

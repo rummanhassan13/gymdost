@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { LegalPage } from "@/components/marketing";
 import { COMPANY as C } from "@/lib/company";
 import { pkr } from "@/lib/format";
 import { PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms of service | Nafaro" };
+export const metadata = pageMeta("terms");
 
 export default function TermsPage() {
   return (
+    <><JsonLd page="terms" />
     <LegalPage
       title="Terms of service"
       intro={`These are the terms between ${C.legalName} ("we") and the gym that signs up for Nafaro ("you"). The person who signs up confirms they may agree to this for the gym.`}
@@ -60,6 +62,6 @@ export default function TermsPage() {
           `Contact: ${C.legalName}, ${C.address}. Email ${C.email}, phone ${C.phone}.`,
         ] },
       ]}
-    />
+    /></>
   );
 }

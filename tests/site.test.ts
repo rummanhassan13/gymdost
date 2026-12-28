@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { deleteGym } from "../scripts/delete-gym";
+import { FAQ } from "../src/lib/faq";
+import { FILM } from "../src/lib/film";
 import { PRICE_TEXT, PRICING } from "../src/lib/pricing";
+import { SOCIAL } from "../src/lib/social";
 import { BASE, newGym, sql } from "./helpers/client";
 
 const page = async (path: string, headers: Record<string, string> = {}) => {
@@ -26,10 +30,10 @@ describe("the website", () => {
       expect(text, p).not.toMatch(/gymdost/i);
     }
   });
-  it("leads to sign-up and sign-in", async () => {
+  it("leads to the demo form and to sign-in, not to signing up alone", async () => {
     for (const p of PAGES) {
       const { html } = await page(p);
-      expect(html).toContain('href="/signup"'); expect(html).toContain('href="/login"');
+      expect(html).toContain('href="/#demo"'); expect(html).toContain('href="/login"'); expect(html, p).not.toContain('href="/signup"'); expect(html, p).not.toContain("#visit");
       expect(html).toContain('href="/privacy"'); expect(html).toContain('href="/terms"');
       expect(html).not.toContain('href="/app"');
     }
@@ -41,6 +45,76 @@ describe("the website", () => {
   });
   it("marks the privacy policy and terms as drafts", async () => {
     for (const p of ["/privacy", "/terms"]) expect((await page(p)).text).toContain("Draft, to be reviewed by a lawyer.");
+  });
+});
+
+describe("search engines and AI assistants", () => {
+  const decode = (s = "") => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const meta = (html: string, name: string) => decode(html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1]);
+  const jsonLd = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  it("get a title, a description, one address and a picture for every page", async () => {
+    const seen = new Set<string>();
+    for (const p of PAGES) {
+      const { html } = await page(p), title = decode(html.match(/<title>(.*?)<\/title>/)?.[1]), about = meta(html, "description"), url = BASE() + (p === "/" ? "" : p);
+      expect(title.length, title).toBeLessThanOrEqual(60); expect(title).toMatch(/Nafaro/);
+      expect(about.length, about).toBeGreaterThanOrEqual(120); expect(about.length, about).toBeLessThanOrEqual(155);
+      seen.add(title).add(about);
+      expect(html.match(/<link rel="canonical" href="([^"]*)"/)?.[1], p).toBe(url);
+      expect(meta(html, "robots"), p).toBe("");
+      expect(meta(html, "og:url"), p).toBe(url); expect(meta(html, "og:title"), p).toBe(title); expect(meta(html, "og:locale"), p).toBe("en_PK");
+      expect(meta(html, "twitter:card"), p).toBe("summary_large_image"); expect(meta(html, "twitter:site"), p).toBe("@nafarotech");
+      const share = meta(html, "og:image");
+      expect(share.startsWith(BASE()), share).toBe(true); expect(meta(html, "og:image:alt"), p).toMatch(/^Nafaro\./);
+      expect([meta(html, "og:image:width"), meta(html, "og:image:height")], p).toEqual(["1200", "630"]);
+      const r = await fetch(share), bytes = (await r.arrayBuffer()).byteLength;
+      expect(r.headers.get("content-type"), share).toBe("image/jpeg"); expect(bytes, share).toBeLessThan(120_000);
+    }
+    expect(seen.size).toBe(PAGES.length * 2);
+  });
+  it("find one main heading on every page, and words for every picture", async () => {
+    for (const p of [...PAGES, "/login", "/signup", "/forgot"]) {
+      const { html } = await page(p), shown = html.replace(/<script[\s\S]*?<\/script>/g, "");
+      expect(shown.match(/<h1[\s>]/g), p).toHaveLength(1);
+      for (const [img] of shown.matchAll(/<img [^>]*>/g)) expect(img, p).toMatch(/ alt="/);
+    }
+  });
+  it("are kept away from everything that isn't the public website", async () => {
+    for (const p of ["/login", "/signup", "/forgot", "/link/abc", "/no-gym", "/c/none"]) expect(meta((await page(p)).html, "robots"), p).toMatch(/noindex/);
+    const { text: robots } = await fetch(`${BASE()}/robots.txt`).then(async (r) => ({ text: await r.text() }));
+    for (const x of ["User-Agent: *", "User-Agent: OAI-SearchBot", "User-Agent: ClaudeBot", "User-Agent: PerplexityBot", "Disallow: /app/", "Disallow: /admin", "Disallow: /api/", "Disallow: /p/", "Disallow: /link/", "Disallow: /c/", "Disallow: /d/", "Disallow: /iclock", `Sitemap: ${BASE()}/sitemap.xml`]) expect(robots.split("\n"), x).toContain(x);
+    const closed = [...robots.matchAll(/Disallow: (.*)/g)].map((m) => m[1]);
+    for (const p of [...PAGES, "/apple-icon.png", "/llms.txt", "/_next/static/x.js"]) expect(closed.some((c) => (c.endsWith("$") ? p === c.slice(0, -1) : p.startsWith(c))), p).toBe(false);
+    const sitemap = await fetch(`${BASE()}/sitemap.xml`).then((r) => r.text());
+    expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.map((p) => BASE() + (p === "/" ? "" : p)));
+    for (const [, d] of sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) expect(new Date(d).getTime()).toBeGreaterThan(Date.parse("2026-12-01"));
+  });
+  it("read facts that are on the page, and nothing made up", async () => {
+    for (const p of PAGES) {
+      const { html, text } = await page(p), found = jsonLd(html);
+      expect(found, p).toHaveLength(1); expect(found[0], p).not.toContain("<");
+      const graph: any[] = JSON.parse(found[0])["@graph"], one = (t: string) => graph.find((x) => x["@type"] === t);
+      expect(found[0], p).not.toMatch(/"(aggregateRating|review|offers|price)|PKR|undefined|\[(registered|contact|company|name)/i);
+      expect(one("Organization")).toMatchObject({ name: "Nafaro", email: "info@nafaro.tech", sameAs: SOCIAL.map((x) => x.url) });
+      expect((await fetch(one("Organization").logo.url)).status).toBe(200);
+      if (p !== "/") { expect(one("BreadcrumbList").itemListElement.map((x: any) => x.item)).toEqual([BASE(), BASE() + p]); continue; }
+      expect(one("SoftwareApplication")).toMatchObject({ applicationCategory: "BusinessApplication", operatingSystem: "Web" });
+      for (const q of one("FAQPage").mainEntity) { expect(text).toContain(q.name); expect(text).toContain(q.acceptedAnswer.text); }
+      const film = one("VideoObject");
+      expect(film).toMatchObject({ duration: "PT32S", transcript: FILM.says }); expect(film.uploadDate).toMatch(/^2026-12-28T/);
+      for (const u of [film.contentUrl, film.thumbnailUrl]) expect((await fetch(u, { method: "HEAD" })).status, u).toBe(200);
+    }
+  });
+  it("get the same facts in llms.txt, with the prices marked as a draft", async () => {
+    const r = await fetch(`${BASE()}/llms.txt`), t = await r.text();
+    expect(r.headers.get("content-type")).toContain("text/plain");
+    expect(t).toMatch(/^# Nafaro\n\n> /); expect(t).toContain(PRICE_TEXT.starter); expect(t).toContain("a draft until launch"); expect(t).toContain("info@nafaro.tech");
+    for (const f of FAQ) expect(t).toContain(f.a);
+    for (const p of PAGES.slice(1)) expect(t).toContain(`(${BASE()}${p})`);
+    expect(t).not.toMatch(/undefined|\[object|\[(registered|contact|name)/);
+  });
+  it("read the words really said in the film", () => {
+    const words = readFileSync("public/film/nafaro-film.en.vtt", "utf8").split("\n").filter((l) => l && l !== "WEBVTT" && !l.includes("-->")).join(" ");
+    expect(FILM.says).toBe(words);
   });
 });
 
@@ -71,7 +145,8 @@ describe("security headers", () => {
     // Every script, style and font a page asks for must come from our own address, which is all the policy allows.
     for (const p of [...PAGES, "/login", "/signup"]) {
       const { html } = await page(p);
-      for (const [, url] of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) expect(url.startsWith("/") && !url.startsWith("//"), `${p} loads ${url}`).toBe(true);
+      // (The canonical address only names the page; nothing is loaded from it.)
+      for (const [, url] of html.replace(/<link rel="canonical"[^>]*>/, "").matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) expect(url.startsWith("/") && !url.startsWith("//"), `${p} loads ${url}`).toBe(true);
     }
   });
 });
