@@ -1,6 +1,7 @@
 /**
  * Moves the website while it is scrolled. One loop for the whole page, only transform and opacity, and it sleeps when nothing moves.
- *   data-in="x y turn size"     where a piece comes from, in pixels, degrees and scale; it settles as it reaches the middle of the screen
+ *   data-in="x y turn size tilt"  where a piece comes from, in pixels, degrees and scale; it settles as it reaches the middle of the screen.
+ *                               With data-solid (whole sections) it only moves and never fades
  *   data-out="x y turn size"    where it goes once it has passed the top
  *   data-leave="x y turn size"  the same for the first screen, which starts to come apart with the first scroll
  *   data-rise, data-draw        get data-on once they are in view; the CSS does the rest
@@ -9,7 +10,7 @@
  *   data-fill                   a color that spreads from the dot over its section
  *   data-bar                    the barbell (Barbell.tsx)
  */
-type V = { x: number; y: number; r: number; s: number };
+type V = { x: number; y: number; r: number; s: number; tilt: number };
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const out = (t: number) => 1 - (1 - t) ** 3;
 /** Goes a little too far and comes back, like something heavy put down */
@@ -17,11 +18,11 @@ const settle = (t: number) => 1 + 2.3 * (t - 1) ** 3 + 1.3 * (t - 1) ** 2;
 const io = (t: number) => t * t * (3 - 2 * t);
 const vec = (s?: string): V | null => {
   if (!s) return null;
-  const [x = 0, y = 0, r = 0, z = 1] = s.split(" ").map(Number);
-  return { x, y, r, s: z };
+  const [x = 0, y = 0, r = 0, z = 1, tilt = 0] = s.split(" ").map(Number);
+  return { x, y, r, s: z, tilt };
 };
 
-interface Piece { el: HTMLElement; top: number; h: number; in: V | null; out: V | null; leave: V | null; panelTop: number; panelH: number; was: string }
+interface Piece { el: HTMLElement; top: number; h: number; in: V | null; out: V | null; leave: V | null; solid: boolean; panelTop: number; panelH: number; was: string }
 interface Stop { el: HTMLElement | null; s: number; x: number; y: number; size: number; hide: boolean; scene?: boolean }
 
 export function startMotion(root: HTMLElement, dot: HTMLElement) {
@@ -53,7 +54,7 @@ export function startMotion(root: HTMLElement, dot: HTMLElement) {
     vw = root.clientWidth; vh = window.innerHeight; max = document.documentElement.scrollHeight - vh; k = clamp(vw / 1200, 0.34, 1);
     pieces = all("[data-in],[data-out],[data-leave]").map((el) => {
       const p = el.closest<HTMLElement>("[data-panel]");
-      return { el, top: place(el).y, h: el.offsetHeight, in: vec(el.dataset.in), out: vec(el.dataset.out), leave: vec(el.dataset.leave), panelTop: p ? place(p).y : 0, panelH: p?.offsetHeight ?? vh, was: el.style.transform + el.style.opacity };
+      return { el, top: place(el).y, h: el.offsetHeight, in: vec(el.dataset.in), out: vec(el.dataset.out), leave: vec(el.dataset.leave), solid: el.hasAttribute("data-solid"), panelTop: p ? place(p).y : 0, panelH: p?.offsetHeight ?? vh, was: el.style.transform + el.style.opacity };
     });
     once = all("[data-rise]:not([data-on]),[data-draw]:not([data-on])").map((el) => ({ el, top: place(el).y }));
     drifts = all("[data-drift]").map((el) => { const [by, turn] = el.dataset.drift!.split(" ").map(Number); return { el, mid: place(el).y + el.offsetHeight / 2, by, turn: turn ?? 0 }; });
@@ -132,20 +133,20 @@ export function startMotion(root: HTMLElement, dot: HTMLElement) {
     const s = eased;
     for (const p of pieces) {
       if (p.top > s + vh * 1.6 || p.top + p.h < s - vh * 0.8) continue;
-      let x = 0, y = 0, r = 0, z = 1, o = 1;
+      let x = 0, y = 0, r = 0, z = 1, o = 1, tilt = 0;
       if (p.in) {
-        const end = Math.min(p.top - vh * 0.6, max), t = clamp((s - (end - vh * 0.42)) / (vh * 0.42)), m = mix(p.in, 1 - settle(t), k);
-        x += m[0]; y += m[1]; r += m[2]; z *= m[3]; o *= clamp(t * 2.2);
+        const end = Math.min(p.top - vh * (p.solid ? 0.5 : 0.64), max), t = clamp((s - (end - vh * 0.4)) / (vh * 0.4)), m = mix(p.in, 1 - (p.solid ? out(t) : settle(t)), k);
+        x += m[0]; y += m[1]; r += m[2]; z *= m[3]; tilt = p.in.tilt * (1 - out(t)); if (!p.solid) o *= clamp(t * 2.4);
       }
       if (p.out) {
-        const t = clamp((s - (p.top + p.h - vh * 0.24)) / (vh * 0.3)), m = mix(p.out, t * t, k);
+        const t = clamp((s - (p.top + p.h - vh * 0.36)) / (vh * 0.36)), m = mix(p.out, t * t, k);
         x += m[0]; y += m[1]; r += m[2]; z *= m[3]; o *= 1 - t * t * 0.9;
       }
       if (p.leave) {
         const t = clamp((s - p.panelTop) / (p.panelH * 0.9)), m = mix(p.leave, t ** 1.4, k);
         x += m[0]; y += m[1]; r += m[2]; z *= m[3];
       }
-      const still = !x && !y && !r && z === 1, to = still ? "" : `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${z.toFixed(4)})`, key = to + o.toFixed(2);
+      const still = !x && !y && !r && !tilt && z === 1, to = still ? "" : `${tilt ? "perspective(1500px) " : ""}translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)${tilt ? ` rotateX(${tilt.toFixed(2)}deg)` : ""} scale(${z.toFixed(4)})`, key = to + o.toFixed(2);
       if (key === p.was) continue;
       p.was = key; p.el.style.transform = to; p.el.style.opacity = o === 1 ? "" : o.toFixed(2);
     }

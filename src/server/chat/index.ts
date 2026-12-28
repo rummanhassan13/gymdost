@@ -10,7 +10,7 @@ import { askAi, ChatAiError, provider } from "./provider";
 import { around, read, readyText } from "./ready";
 
 /**
- * The chat on the website. An AI answers when CHAT_API_KEY is set, otherwise our written answers do, and they
+ * The chat on the website. An AI answers when a key is set (provider.ts), otherwise our written answers do, and they
  * also step in whenever the AI can't. What visitors type is kept nowhere: not in the database and not in the log.
  */
 export const chatStatus = (): ChatStatus => ({ mode: provider() ? "ai" : "ready" });

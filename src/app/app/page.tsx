@@ -96,7 +96,7 @@ export default function TodayPage() {
           <p className="text-sm text-ink-2">Payment screenshots waiting</p>
           <p className="mt-1 text-[44px] font-semibold leading-none" style={big}>{num(d.inbox.pending)}</p>
           <p className="mt-2 text-sm text-ink-2">
-            {d.inbox.pending ? `${num(d.inbox.clean)} look clean, ${num(d.inbox.flagged)} need a closer look.${d.inbox.amount ? ` ${pkr(d.inbox.amount)} in total.` : ""}` : "All caught up. New ones arrive as members reply to reminders."}
+            {d.inbox.pending ? `${num(d.inbox.clean)} ${d.inbox.clean === 1 ? "looks" : "look"} clean, ${num(d.inbox.flagged)} ${d.inbox.flagged === 1 ? "needs" : "need"} a closer look.${d.inbox.amount ? ` ${pkr(d.inbox.amount)} in total.` : ""}` : "All caught up. New ones arrive as members reply to reminders."}
           </p>
           <div className="mt-auto pt-4"><Link href="/app/inbox" className={cx(linkButton, "w-full")}>Check screenshots</Link></div>
         </Panel>
@@ -104,7 +104,7 @@ export default function TodayPage() {
 
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          { label: "Active members", value: num(d.members.active), note: `${num(d.members.frozen)} frozen` },
+          { label: "Paid-up members", value: num(d.members.active), note: `${num(d.members.overdue)} more overdue, ${num(d.members.frozen)} frozen` },
           { label: "Renewals this week", value: num(d.members.dueWeek), note: `${num(d.members.dueToday)} due today` },
           { label: "Overdue", value: num(d.members.overdue), note: `${num(d.members.paused)} with door paused`, bad: d.members.overdue > 0 },
           { label: "Coming less often", value: d.members.quiet === null ? "–" : num(d.members.quiet), note: d.members.quiet === null ? "Shows after 30 days of check-ins" : "3 or fewer visits in 30 days" },

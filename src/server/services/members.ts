@@ -1,6 +1,7 @@
 import "server-only";
 import { addDays, addMonths, dayOf, diffDays } from "@/lib/dates";
 import { fmtLongDate } from "@/lib/format";
+import { cheaperPlan } from "@/lib/members";
 import { type Lang, type Member, can } from "@/lib/types";
 import { audit } from "../audit";
 import { now } from "../clock";
@@ -53,10 +54,10 @@ const samePerson = (c: Actor, name: string, phone: string, notId: string | null 
   select id, name, archived_at from members where gym_id = ${c.gymId} and phone = ${phone} and lower(name) = lower(${name}) and id is distinct from ${notId}
   order by archived_at nulls first limit 1`;
 async function checkPlan(c: Actor, id: string) {
-  const [plan] = await c.tx`select id, name, price from plans where id = ${id} and gym_id = ${c.gymId} and active`;
+  const [plan] = await c.tx`select id, name, price, months from plans where id = ${id} and gym_id = ${c.gymId} and active`;
   if (!plan) throw new AppError("bad_plan", "Choose one of your gym's plans.");
   if (plan.price === 0 && !isBoss(c)) throw new AppError("forbidden", `Only the owner or manager can put someone on ${plan.name}, because it's free.`, 403);
-  return plan as unknown as { id: string; name: string };
+  return plan as unknown as { id: string; name: string; price: number; months: number };
 }
 async function checkTrainer(c: Actor, id: string) {
   const [t] = await c.tx`select name from staff where id = ${id} and gym_id = ${c.gymId} and role = 'trainer' and active`;
@@ -124,7 +125,8 @@ export async function updateMember(c: Actor, id: string, p: MemberChanges) {
 
   if (p.planId && p.planId !== m.planId) {
     const plan = await checkPlan(c, p.planId);
-    const [old] = await c.tx`select name from plans where id = ${m.planId}`;
+    const [old] = await c.tx`select name, price, months from plans where id = ${m.planId}`;
+    if (!isBoss(c) && cheaperPlan(plan, old as unknown as typeof plan)) throw new AppError("forbidden", `Only the owner or manager can move someone to a cheaper plan. ${plan.name} costs less than ${old.name}.`, 403);
     // A special price belongs to the old plan: PKR 3,000 a month must not turn into PKR 3,000 a year.
     if (m.customPrice != null && p.customPrice === undefined) {
       if (!isBoss(c)) throw new AppError("forbidden", `${m.name} has a special price. Ask the owner or manager to change the plan.`, 403);

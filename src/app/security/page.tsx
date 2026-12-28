@@ -36,7 +36,7 @@ const POINTS = [
     icon: KeyRound,
     title: "Each staff member has their own login",
     body: "Owner, manager, receptionist and trainer each see only what their role needs. Anyone can add 2-step login to their account, and owners and managers should.",
-    ur: "ہر عملے کا اپنا لاگ اِن۔",
+    ur: "عملے کے ہر فرد کا اپنا لاگ اِن۔",
   },
   {
     icon: Download,

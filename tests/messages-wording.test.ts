@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkWording, compose, firstName, reminderFits, reminderFor, sampleFacts, TEMPLATES, waUrl, WA_URL_MAX } from "../src/lib/templates";
+import { checkWording, compose, firstName, reminderFits, reminderFor, sampleFacts, TEMPLATES, waUrl, WA_URL_MAX, withoutDoor } from "../src/lib/templates";
 import { remindedOn } from "../src/lib/members";
 import type { Lang, Member, TemplateKey } from "../src/lib/types";
 
@@ -47,6 +47,21 @@ describe("message wording", () => {
     expect(say(0, "roman")).toContain("Due date ke foran baad door access"); expect(say(0, "ur")).toContain("مقررہ تاریخ کے فوراً بعد دروازے");
     for (const lang of LANGS) { expect(say(0, lang)).not.toMatch(/\b0\b/); expect(say(4, lang)).toContain("4"); }
     expect(compose("Wait {grace} days. {amount}", "en", { ...facts, grace: 0 })).toBe("Wait 0 days. 5,000"); // a gym's own wording stays as written
+  });
+  it("leaves the door out of the late-fee message for a gym without a machine", () => {
+    for (const lang of LANGS) {
+      const text = compose(withoutDoor(TEMPLATES.overdue[lang]), lang, facts);
+      expect(text).not.toMatch(/door|دروازے/i);
+      for (const still of ["Ali", "5,000", gym.raastId, facts.link]) expect(text).toContain(still);
+      expect(TEMPLATES.overdue[lang].length - withoutDoor(TEMPLATES.overdue[lang]).length).toBeLessThan(70);
+    }
+  });
+  it("writes the Raast number in Urdu so it can't show back to front", () => {
+    const raast = (id: string, lang: Lang) => compose("{raast}", lang, { ...facts, raast: id }).replace("\u200f", "");
+    for (const id of ["0390-1234567", "0390 1234567"]) expect(raast(id, "ur")).toBe("03901234567");
+    expect(raast("+92 300 1234567", "ur")).toBe("03001234567");
+    expect(raast("gym@example", "ur")).toBe("gym@example");
+    expect(raast("0300-1234567", "en")).toBe("0300-1234567");
   });
   it("promises a reminder tomorrow only for members who owe something, like the job that makes them", () => {
     const g = { remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2 }, m = { optIn: true, phone: "+923000000001", status: "due_soon", dueDate: "2026-12-26", frozenUntil: null, price: 5000, credit: 0 } as unknown as Member;

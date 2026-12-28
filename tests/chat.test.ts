@@ -158,10 +158,13 @@ describe("settings", () => {
   it("need everything to be there, and otherwise leave the written answers on", () => {
     vi.stubEnv("ALLOW_TEST_CLOCK", "");
     expect(chatStatus()).toEqual({ mode: "ready" });
-    vi.stubEnv("ANTHROPIC_API_KEY", "receipts-key"); // that key reads receipts, it must never start the chat
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
     for (const no of [{}, { CHAT_MODEL: "m" }, { CHAT_API_KEY: "  " }, { CHAT_API_KEY: "k", CHAT_BASE_URL: "https://x.example" }, { CHAT_API_KEY: "k", CHAT_BASE_URL: "http://127.0.0.1.evil.example" }]) expect(set(no as Record<string, string>), JSON.stringify(no)).toBeNull();
     expect(set({ CHAT_API_KEY: " k " })).toEqual({ base: "https://api.anthropic.com", model: "claude-haiku-5-5", key: "k" }); // the key alone is enough
     expect(chatStatus()).toEqual({ mode: "ai" });
+    expect(set({ ANTHROPIC_API_KEY: "shared" })).toMatchObject({ key: "shared" }); // one key for receipts and chat
+    expect(set({ ANTHROPIC_API_KEY: "shared", CHAT_API_KEY: "own" })).toMatchObject({ key: "own" });
+    process.env.ANTHROPIC_API_KEY = "";
     expect(set({ CHAT_API_KEY: "k", CHAT_MODEL: "claude-sonnet-5-6" })).toMatchObject({ model: "claude-sonnet-5-6" });
   });
   it("never let a test run reach a real AI", () => {

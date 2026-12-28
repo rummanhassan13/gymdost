@@ -20,7 +20,7 @@ export function Film() {
       ) : (
         <button type="button" onClick={play} aria-label="Play the film, 32 seconds, with sound" className="group absolute inset-0 block size-full text-left">
           <img src={poster.src} width={poster.width} height={poster.height} alt="A gym owner, and the question “Hisaab kis ke paas?”" className="size-full object-cover" />
-          <span data-dot="hide" className="absolute bottom-[8%] left-[6%] block size-14 md:bottom-[calc(50%-48px)] md:left-[calc(50%-48px)] md:size-24">
+          <span data-dot="hide" className="absolute bottom-[7%] right-[4%] block size-14 md:size-28">
             <span className="mo-pop flex size-full items-center justify-center rounded-full bg-marigold text-iron shadow-[0_10px_30px_-8px_rgba(0,0,0,.6)] transition-transform duration-200 group-hover:scale-105">
               <svg viewBox="0 0 24 24" className="ml-[6%] w-[42%]" aria-hidden><path d="M6 4.2v15.6c0 .9 1 1.5 1.8 1L20.4 13c.8-.5.8-1.5 0-2L7.8 3.2C7 2.7 6 3.3 6 4.2Z" fill="currentColor" /></svg>
             </span>

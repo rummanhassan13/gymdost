@@ -2,9 +2,8 @@ import "server-only";
 import type { ChatTurn } from "@/lib/chat";
 
 /**
- * The AI behind the chat: Claude, through Anthropic's API. CHAT_API_KEY alone switches it on.
- * It has its own setting on purpose. ANTHROPIC_API_KEY switches on receipt reading, which sends members' receipts out:
- * nobody should turn that on by wanting a chat, or the other way round. The same key may be typed into both.
+ * The AI behind the chat: Claude, through Anthropic's API. ANTHROPIC_API_KEY switches it on, together with receipt reading.
+ * CHAT_API_KEY is for a key of its own, or for a chat without the receipt reading, which sends members' receipts out.
  */
 interface Provider { base: string; model: string; key: string }
 const WAIT_MS = 15_000;
@@ -13,7 +12,7 @@ const MAX_TOKENS = 1500; // the model's own thinking counts too
 /** The key and model, or null when no key is set. The chat then uses the written answers. */
 export function provider(): Provider | null {
   const env = (k: string) => process.env[k]?.trim() ?? "";
-  const key = env("CHAT_API_KEY"), standIn = env("CHAT_BASE_URL").replace(/\/+$/, "");
+  const key = env("CHAT_API_KEY") || env("ANTHROPIC_API_KEY"), standIn = env("CHAT_BASE_URL").replace(/\/+$/, "");
   // CHAT_BASE_URL is for a stand-in on this machine, so a wrong setting can't send the key elsewhere. Test runs (movable clock) may only reach that.
   const local = standIn.startsWith("http://127.0.0.1:");
   if (!key || (standIn && !local) || (!local && process.env.ALLOW_TEST_CLOCK === "1")) return null;

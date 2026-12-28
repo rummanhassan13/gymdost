@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, Printer } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { api, ApiError, refresh, useApi } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
-import { fmtDate, fmtLongDate, fmtTime, pkr } from "@/lib/format";
+import { digitsOnly, fmtDate, fmtLongDate, fmtTime, pkr } from "@/lib/format";
 import { amountDue, computeRenewal, MAX_MONTHS } from "@/lib/renewal";
 import { toast } from "@/lib/toast";
 import { type Member, METHOD_LABEL, type Payment, type PayMethod } from "@/lib/types";
@@ -116,7 +116,7 @@ function PaymentForm({ member: m, payments, onClose, onChange, onDone }: { membe
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Amount (PKR)">
-          <input className={inputCls} inputMode="numeric" value={typed ?? (due || "")} placeholder={free ? "Nothing to pay" : ""} onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, 8))} onFocus={(e) => e.target.select()} />
+          <input className={inputCls} inputMode="numeric" value={typed ?? (due || "")} placeholder={free ? "Nothing to pay" : ""} onChange={(e) => setTyped(digitsOnly(e.target.value).slice(0, 8))} onFocus={(e) => e.target.select()} />
         </Field>
         <Field label="Paid by">
           <select className={inputCls} value={method} onChange={(e) => setMethod(e.target.value as PayMethod)}>

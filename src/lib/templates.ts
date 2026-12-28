@@ -1,4 +1,4 @@
-import { fmtDate, num } from "./format";
+import { displayPhone, fmtDate, normalisePhone, num } from "./format";
 import type { Lang, TemplateKey } from "./types";
 
 export const LANG_LABEL: Record<Lang, string> = { en: "English", roman: "Roman Urdu", ur: "اردو" };
@@ -76,11 +76,18 @@ export interface Facts { name: string; gym: string; date?: string; amount: numbe
 const GRACE: Record<Lang, [find: RegExp, none: string, one: string]> = {
   en: [/\{grace\} days after/g, "right after", "1 day after"], roman: [/\{grace\} din baad/g, "foran baad", "1 din baad"], ur: [/\{grace\} دن بعد/g, "فوراً بعد", "1 دن بعد"],
 };
+/**
+ * In a right-to-left line, "0390-1234567" shows as "1234567-0390" and the money goes to a stranger. Digits without anything
+ * between them always keep their order, so an Urdu message writes the number that way.
+ */
+const raastIn = (id: string, lang: Lang) => (lang !== "ur" ? id : normalisePhone(id) ? displayPhone(normalisePhone(id)).replace(" ", "") : /^[+\d][\d\s-]*$/.test(id.trim()) ? id.replace(/\D/g, "") : id);
+/** The standard late-fee message without its sentence about the door, for gyms that have no door machine. */
+export const withoutDoor = (body: string) => body.replace(/(?<=[.۔]\s)[^.۔]*\{grace\}[^.۔]*[.۔]\s/, "");
 /** Puts the facts into the wording. */
 export function compose(body: string, lang: Lang, f: Facts) {
   const [find, none, one] = GRACE[lang];
   const text = fill(body.replace(/\r\n?/g, "\n").replace(find, (as) => (f.grace === 0 ? none : f.grace === 1 ? one : as)), {
-    name: firstName(f.name), gym: f.gym, date: f.date ? messageDate(f.date, lang) : "", amount: num(f.amount), raast: f.raast || NO_RAAST[lang], title: f.title, grace: f.grace, link: f.link,
+    name: firstName(f.name), gym: f.gym, date: f.date ? messageDate(f.date, lang) : "", amount: num(f.amount), raast: f.raast ? raastIn(f.raast, lang) : NO_RAAST[lang], title: f.title, grace: f.grace, link: f.link,
     until: f.until ? messageDate(f.until, lang, true) : "", short: num(f.short ?? 0), receipt: f.receipt ?? "",
   }).trim();
   // WhatsApp takes a line's direction from its first letter. A name in English letters would turn an Urdu line around, so mark each line.

@@ -7,7 +7,7 @@ import { useCan, useCanDo, useGym, useMe } from "@/components/session";
 import { Button, cx, Empty, Field, inputCls, Modal, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
 import type { SupportVisit } from "@/lib/admin-types";
 import { act, api, useApi } from "@/lib/api";
-import { displayPhone, fmtDateTime, pkr, timeAgo } from "@/lib/format";
+import { digitsOnly, displayPhone, fmtDateTime, pkr, timeAgo } from "@/lib/format";
 import { ROLE_LABEL, ROLES, type Gym, type Plan, type Role, type Staff } from "@/lib/types";
 
 const ROLE_RIGHTS: Record<Role, string> = {
@@ -93,7 +93,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | "new" | null; onClose: () =
       }}>
         <Field label="Name"><input className={inputCls} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="Monthly" /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Fee (PKR)"><input className={inputCls} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} /></Field>
+          <Field label="Fee (PKR)"><input className={inputCls} inputMode="numeric" value={price} onChange={(e) => setPrice(digitsOnly(e.target.value))} /></Field>
           <Field label="Covers">
             <select className={inputCls} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
               {[...new Set([...MONTHS, months])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m === 1 ? "1 month" : `${m} months`}</option>)}

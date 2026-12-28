@@ -61,7 +61,7 @@ const ALSO = [
 const away = (from: string) => { const [x, , r] = from.split(" ").map(Number); return `${x * 1.2} -90 ${-r} .9`; };
 
 const PANEL = "relative overflow-hidden rounded-panel scroll-mt-20";
-const WIDE = "relative mx-auto max-w-[1160px] px-5 py-16 md:py-28";
+const WIDE = "relative mx-auto max-w-[1160px] px-5 py-14 md:py-24";
 
 export default function Home() {
   return (
@@ -70,11 +70,11 @@ export default function Home() {
       {/* Opening: the dashboard, and an owner who has it under control. It comes apart with the first scroll. */}
       <section data-panel="" className={`${PANEL} bg-iron text-white`}>
         <Arms className="-right-[14%] top-[-6%] w-[150%] max-w-none text-iron-2 lg:w-[82%]" />
-        <Doodle name="dumbbell" className="-left-10 bottom-[7%] hidden w-[230px] text-iron-3 lg:block" drift="-0.2 -20" />
-        <div className="relative mx-auto grid max-w-[1160px] gap-x-10 px-5 lg:grid-cols-[1fr_600px]">
+        <Doodle name="dumbbell" className="-bottom-9 left-[3%] hidden w-[200px] text-iron-3 lg:block" drift="-0.2 -20" />
+        <div className="relative mx-auto grid max-w-[1160px] gap-x-10 px-5 lg:grid-cols-[1fr_570px]">
           <div data-leave="-90 30" className="pt-12 md:pt-20 lg:pb-28">
             <p className="text-[15px] font-medium text-[#c9d3d4]">AI-powered gym management software</p>
-            <h1 className="mt-3 text-[42px] font-extrabold leading-[.98] tracking-[-0.032em] md:text-[66px]">
+            <h1 className="mt-3 text-[42px] font-extrabold leading-[.98] tracking-[-0.032em] md:text-[62px]">
               Your whole gym, <span className="block whitespace-nowrap text-marigold">one dashboard<Stop /></span>
             </h1>
             <p className="mt-5 max-w-[44ch] text-pretty text-[17px] leading-relaxed text-[#c9d3d4] md:text-[18px]">Members, staff, fees and the door in one place. Nafaro keeps the records, reads the receipts, and shows you each morning what needs you.</p>
@@ -99,13 +99,13 @@ export default function Home() {
       </section>
 
       {/* The film */}
-      <section id="film" className={`${PANEL} bg-[#f6efe2]`}>
+      <section id="film" data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-[#f6efe2]`}>
         <Doodle name="stopwatch" className="-right-6 top-8 w-[96px] text-[#dccfb4] md:right-[4%] md:top-14 md:w-[150px]" />
-        <Doodle name="plate" className="-left-16 bottom-[-40px] w-[180px] text-[#dccfb4] md:w-[300px]" drift="0.14 60" />
+        <Doodle name="plate" className="-bottom-24 -right-20 w-[200px] text-[#dccfb4] md:-bottom-28 md:-right-16 md:w-[320px]" drift="0.14 60" />
         <div className={WIDE}>
           <Title className="max-w-[13ch]" stop={false}>See it in 32 seconds</Title>
           <p data-in="0 40" className="mt-4 max-w-[46ch] text-[17px] text-ink-2 md:text-[19px]">Gym aap ka. Hisaab kis ke paas? One yellow dot goes looking for the answer.</p>
-          <div data-in="0 150 0 .74" className="mt-9 md:mt-12"><Film /></div>
+          <div data-in="0 150 0 .7 16" className="mt-9 md:mt-12"><Film /></div>
           {!PRODUCT.autoMessages && <p className="mt-4 text-[13px] text-ink-2">In the film the messages leave by themselves. We are finishing that part: today your front desk sends each one with a tap.</p>}
         </div>
       </section>
@@ -113,17 +113,17 @@ export default function Home() {
       <Barbell />
 
       {/* The dashboard */}
-      <section id="dashboard" className={`${PANEL} bg-iron text-white`}>
+      <section id="dashboard" data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-iron text-white`}>
         <Doodle name="bottle" className="right-[5%] top-14 hidden w-[92px] text-iron-3 md:block" />
         <div className={WIDE}>
           <Title className="max-w-[15ch]">Everything you run, on one screen</Title>
           <p data-in="0 40" className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-[#c9d3d4] md:text-[19px]">No register, no spreadsheet, no asking the front desk. On your phone or your computer.</p>
-          <div data-in="0 170 0 .86" data-out="0 -40 0 .94" className="mt-9 md:mt-12"><Tour /></div>
+          <div data-in="0 190 0 .82 34" data-out="0 -40 0 .92" className="mt-9 md:mt-12"><Tour /></div>
         </div>
       </section>
 
       {/* How a fee is collected */}
-      <section id="how" className={`${PANEL} bg-[#f6efe2]`}>
+      <section id="how" data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-[#f6efe2]`}>
         <Doodle name="dumbbell" className="-right-14 bottom-8 w-[190px] text-[#dccfb4] md:right-[3%] md:top-14 md:bottom-auto md:w-[260px]" drift="0.16 -24" />
         <div className={WIDE}>
           <Title className="max-w-[14ch]">AI reads the receipt, you just confirm</Title>
@@ -149,12 +149,12 @@ export default function Home() {
       </section>
 
       {/* Door */}
-      <section className={`${PANEL} bg-iron text-white`}>
+      <section data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-iron text-white`}>
         <img src={gym.src} width={gym.width} height={gym.height} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-45 [filter:saturate(.5)_sepia(.12)]" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-iron via-iron/75 to-iron/60 lg:bg-gradient-to-r lg:from-iron lg:via-iron/85 lg:to-iron/30" />
         <div className="relative mx-auto grid max-w-[1160px] px-5 lg:grid-cols-[1fr_520px]">
           <div className="pt-16 md:py-32">
-            <p lang="ur" className="urdu text-[24px] font-semibold text-marigold md:text-[28px]" style={{ textAlign: "left" }}>فیس جمع، دروازہ کھلا۔</p>
+            <p lang="ur" className="urdu mo-line text-[24px] font-semibold text-marigold md:text-[28px]" style={{ textAlign: "left" }}>فیس جمع، دروازہ کھلا۔</p>
             <Title className="mt-2 max-w-[13ch]">The door knows who has paid</Title>
             <p data-in="-120 20" className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-[#c9d3d4]">Connect your fingerprint machine once. Members past the grace period are switched off on it, and switched back on when you confirm the payment. You can still let someone in for 24 hours, and that gets recorded.</p>
             <p data-in="-120 20" className="mt-5 max-w-[52ch] text-[15px] text-[#9dabaf]">On the Standard plan, for ZKTeco machines that support cloud push (ADMS). We check your model with you first.</p>
@@ -171,8 +171,8 @@ export default function Home() {
       </section>
 
       {/* What late fees cost */}
-      <section className={`${PANEL} bg-paper`}>
-        <Doodle name="plate" className="-left-20 top-10 w-[200px] text-line md:-left-10 md:w-[260px]" drift="0.2 70" />
+      <section data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-paper`}>
+        <Doodle name="plate" className="-right-20 -top-16 w-[190px] text-line-strong md:-right-14 md:w-[300px]" drift="0.2 70" />
         <div className={WIDE}>
           <Title stop={false} className="max-w-[14ch]">What do late fees cost your gym?</Title>
           <div className="mt-10 grid items-center gap-8 lg:grid-cols-[0.6fr_1.4fr]">
@@ -183,7 +183,7 @@ export default function Home() {
       </section>
 
       {/* AI: today, ready, next */}
-      <section id="ai" className={`${PANEL} bg-iron text-white`}>
+      <section id="ai" data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-iron text-white`}>
         <Arms className="-left-[40%] bottom-[-10%] w-[160%] max-w-none text-iron-2 lg:-left-[20%] lg:w-[80%]" />
         <Doodle name="stopwatch" className="right-[6%] top-16 hidden w-[130px] text-iron-3 md:block" />
         <div className={WIDE}>
@@ -222,7 +222,7 @@ export default function Home() {
       </section>
 
       {/* The rest */}
-      <section className={`${PANEL} bg-paper`}>
+      <section data-in="0 0 0 .9" data-solid="" className={`${PANEL} bg-paper`}>
         <div className={WIDE}>
           <Title>Also in every plan</Title>
           <div className="mt-10 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">

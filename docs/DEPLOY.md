@@ -2,6 +2,8 @@
 
 Nothing here has been deployed yet. Do a first run with made-up data before any real gym uses it.
 
+**If the repository is already connected to Vercel projects** (this one is, to two): decide which one stays and disconnect the other first. An older deployment that is live there gets new settings too when somebody presses Redeploy, and it would then run old code on the real database. So save the settings, but don't redeploy anything until the finished version is on the project's production branch.
+
 ## What you need
 
 | What | Free plan is enough for | Limits to know (read on 22 December 2026) |
@@ -24,7 +26,7 @@ Before gyms pay you: move off Vercel's free plan (or use your own hosting), and 
    ```
    Run this again after every update, before the new version starts.
 
-Nafaro keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas".
+Nafaro keeps its tables in their own `gymdost` schema. Don't add that schema to Supabase's "Exposed schemas". Nafaro doesn't use Supabase's Data API at all, so switching it off is safer still.
 
 ## 2. Files
 
@@ -42,9 +44,9 @@ Build it on Linux with the same kind of processor as the server. Unpack it there
 
 **Docker:** `docker build -t gymdost .`, then run it with the settings and a volume on `/data`.
 
-**Vercel:** import the repository and add the settings. `vercel.json` picks Mumbai and a daily run, which needs `CRON_SECRET`. The gateway below has to run the clock, because once a day is too seldom for reminders.
+**Vercel:** import the repository and add the settings, **for Production only**: a preview build with the live `DATABASE_URL` would work on the real data. `vercel.json` picks Mumbai and one run a day a little after 10 in the morning in Pakistan, which needs `CRON_SECRET`. That run is only a safety net: gyms that chose a later time get no reminders from it, there is no evening summary, and receipts that failed to read wait a day. So also switch on a clock that runs every 5 minutes: `CLOCK_IN_DATABASE=1` with Supabase, or the gateway below.
 
-**What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. If you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
+**What stands in front of it.** Limits on password tries count per internet address. The app takes that address from the web server in front of it (the last one in `X-Forwarded-For`), so there has to be one, and the app's own port must not be reachable from outside. On Vercel leave a Cloudflare address on "DNS only", without the proxy. On your own server, if you put Cloudflare's proxy or another CDN in front, set `CLIENT_IP_HEADER` (`cf-connecting-ip` for Cloudflare) and let only the CDN reach the server.
 
 Check it: `https://your-address/api/health` answers `{"ok":true}`.
 
@@ -75,13 +77,14 @@ It works with nothing set: it picks from our own written answers in English, Rom
 
 | Setting | What to enter |
 | --- | --- |
-| `CHAT_API_KEY` | The key. It is the only one needed |
+| `ANTHROPIC_API_KEY` | The key. It switches on two things: AI answers in this chat, and AI receipt reading in the app |
+| `CHAT_API_KEY` | Leave empty. Only for a separate key for the chat, or for AI in the chat without AI receipt reading |
 | `CHAT_MODEL` | Leave empty: `claude-haiku-5-5` |
 | `CHAT_DAILY_LIMIT` | Leave empty: 300 answers a day. `0` switches the AI off |
 
 `https://your-address/api/chat` says which it is: `{"mode":"ai"}` or `{"mode":"ready"}`.
 
-**Two settings, two switches.** `CHAT_API_KEY` switches on the chat and nothing else: visitors' questions go to Anthropic. `ANTHROPIC_API_KEY` switches on AI receipt reading and nothing else: members' receipt pictures go to Anthropic, and each picture costs money. The same key may be entered in both, but a key in one never starts the other. Two keys show in Anthropic's console what each part costs. Without `ANTHROPIC_API_KEY` receipts are read by the free text reader on our own server, so have it set before the website's words "AI reads the receipts" go out to customers.
+**One key, two things.** With `ANTHROPIC_API_KEY` set, visitors' questions and members' receipt pictures both go to Anthropic, and both cost a little. A second key in `CHAT_API_KEY` shows in Anthropic's console what each part costs. Without `ANTHROPIC_API_KEY` receipts are read by the free text reader on our own server, so have it set before the website's words "AI reads the receipts" go out to customers.
 
 - **What it knows.** All notes go with every question: `src/server/chat/facts.ts` (rules, prices, the short facts) and `knowledge.ts` (every screen, each role, a gym owner's troubles, questions before buying). There is no search and no database. When the product changes, change its line there, and the written answer in `ready.ts` or `problems.ts` in all three languages.
 - **What it costs.** The notes are about 32,000 letters, by estimate 10,000 tokens; `usage` in Anthropic's console shows the real number. They are kept warm for an hour, so most questions pay a tenth for them. At the prices of Claude Haiku 5.5 ($0.10 per million tokens in, $0.50 out) that is roughly $0.0005 an answer, 50 cents for 1,000 answers, and at most about $1.50 for the worst possible day at 300. Above 100,000 tokens a question costs five times as much, so keep the notes far below that.
@@ -89,7 +92,7 @@ It works with nothing set: it picks from our own written answers in English, Rom
 - **A spending limit at Anthropic too.** The daily limit counts answers, not money. Put a monthly limit on the workspace in the console, or use prepaid credit without automatic top-up.
 - **Privacy.** What visitors type goes to Anthropic. By its own pages it doesn't train on API messages unless the customer agrees or sends them in as feedback, and deletes them within 30 days, except where the law or a check for misuse needs longer ([retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [training](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)). `/privacy` says so. We save no conversations, so you can't read them back either. The log only says what went wrong.
 - **What is checked.** An answer with a price, discount or free period that isn't in `src/lib/pricing.ts`, a date, or part of its instructions is thrown away; web addresses, emails and phone numbers that aren't ours are taken out. It can still word something badly: try twenty questions yourself, in Roman Urdu too, before you leave it on.
-- **Switching it off.** Empty `CHAT_API_KEY`, or set `CHAT_DAILY_LIMIT=0`, and restart.
+- **Switching it off.** Set `CHAT_DAILY_LIMIT=0` and restart. Receipt reading goes on.
 - **When something changes.** Prices, questions, the company's details and the automatic-messages switch are read from `src/lib`. Set `PRICES_ARE_DRAFT` in `ready.ts` to false once the prices are final.
 
 ## 7. Backups
