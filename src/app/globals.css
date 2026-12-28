@@ -47,6 +47,15 @@
   --radius-panel: 16px;
 }
 
+/* `app:` classes only count inside the dashboard on a phone or tablet (the same line as usePhone in components/phone). */
+@custom-variant app {
+  @media (width < 64rem) {
+    :where(.nafaro-app) & {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -109,4 +118,37 @@
 /* The header logo waits until the opening animation puts its own logo down in the same place. */
 #nafaro-intro:not([hidden]) ~ header [data-intro-home] {
   visibility: hidden;
+}
+
+/* ---------- the phone app ---------- */
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+@media (width < 64rem) {
+  /* No bounce or reload by pulling: the app has its own way to refresh. Screens under an open sheet stay still. */
+  html:has(.nafaro-app) { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+  html:has([data-sheet]) { overflow: hidden; }
+  .nafaro-app button, .nafaro-app a { touch-action: manipulation; }
+}
+
+@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-come { from { background-color: transparent; } }
+@keyframes fade-leave { to { background-color: transparent; } }
+@keyframes sheet-come { from { transform: translateY(100%); } }
+@keyframes sheet-leave { from { transform: translateY(var(--from, 0)); } to { transform: translateY(100%); } }
+@keyframes push-come { from { transform: translateX(100%); } }
+@keyframes push-leave { to { transform: translateX(100%); } }
+@keyframes wait { 50% { opacity: 0.45; } }
+@keyframes dot-bounce { from { transform: translateY(-190px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 50% { transform: translateY(60px); animation-timing-function: cubic-bezier(.1, .4, .5, 1); } to { transform: translateY(-190px); } }
+.screen-in { animation: screen-in 240ms cubic-bezier(.2,.7,.2,1) backwards; }
+.fade-come { animation: fade-come 240ms ease-out backwards; }
+.fade-leave { animation: fade-leave 200ms ease-in forwards; }
+.sheet-come { animation: sheet-come 340ms cubic-bezier(.2,.9,.25,1) backwards; }
+.sheet-leave { animation: sheet-leave 200ms cubic-bezier(.4,0,1,.8) forwards; }
+.push-come { animation: push-come 320ms cubic-bezier(.2,.9,.25,1) backwards; }
+.push-leave { animation: push-leave 200ms cubic-bezier(.4,0,1,.8) forwards; }
+.wait { background: var(--color-line); animation: wait 1.3s ease-in-out infinite; }
+.dot-bounce { animation: dot-bounce 620ms infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .screen-in, .fade-come, .sheet-come, .push-come, .wait, .dot-bounce { animation: none; }
 }

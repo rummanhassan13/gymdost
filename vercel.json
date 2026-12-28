@@ -5,7 +5,8 @@
       "build/full-product": false,
       "landing/nafaro-brand": false,
       "landing/ai-chat-video": false,
-      "check/pre-launch": false
+      "check/pre-launch": false,
+      "app/phone": false
     }
   },
   "buildCommand": "npm run vercel-build",
