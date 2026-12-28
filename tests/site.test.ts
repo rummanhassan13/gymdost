@@ -98,13 +98,13 @@ describe("search engines and AI assistants", () => {
       const graph: any[] = JSON.parse(found[0])["@graph"], one = (t: string) => graph.find((x) => x["@type"] === t);
       expect(found[0], p).not.toMatch(/"(aggregateRating|review|offers|price)|PKR|undefined|\[(registered|contact|company|name)/i);
       expect(one("Organization")).toMatchObject({ name: "Nafaro", email: "info@nafaro.tech", sameAs: SOCIAL.map((x) => x.url) });
-      expect((await fetch(one("Organization").logo.url)).status).toBe(200);
+      expect((await fetch(one("Organization").logo.url.replace(SITE, BASE()))).status).toBe(200);
       if (p !== "/") { expect(one("BreadcrumbList").itemListElement.map((x: any) => x.item)).toEqual([SITE, SITE + p]); continue; }
       expect(one("SoftwareApplication")).toMatchObject({ applicationCategory: "BusinessApplication", operatingSystem: "Web" });
       for (const q of one("FAQPage").mainEntity) { expect(text).toContain(q.name); expect(text).toContain(q.acceptedAnswer.text); }
       const film = one("VideoObject");
       expect(film).toMatchObject({ duration: "PT32S", transcript: FILM.says }); expect(film.uploadDate).toMatch(/^2026-12-28T/);
-      for (const u of [film.contentUrl, film.thumbnailUrl]) expect((await fetch(u, { method: "HEAD" })).status, u).toBe(200);
+      for (const u of [film.contentUrl, film.thumbnailUrl]) expect((await fetch(u.replace(SITE, BASE()), { method: "HEAD" })).status, u).toBe(200);
     }
   });
   it("get the same facts in llms.txt, with the prices marked as a draft", async () => {
