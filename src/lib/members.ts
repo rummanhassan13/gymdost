@@ -19,6 +19,9 @@ export function matchesMember(m: Pick<Member, "name" | "code"> & { phone?: strin
 export const comingLess = (m: Pick<Member, "status" | "visits30" | "lastVisit" | "joinDate">, today: string) =>
   ["active", "due_soon", "due_today"].includes(m.status) && m.visits30 <= 3 && !!m.lastVisit && diffDays(today, m.joinDate) >= 14;
 
+/** Costs less, and less for each month too. Moving someone there is a discount, so it takes the owner or manager; going from quarterly to monthly isn't. The database checks the same (0009). */
+export const cheaperPlan = (to: { price: number; months: number }, from: { price: number; months: number }) => to.price < from.price && to.price * from.months < from.price * to.months;
+
 /** What they need to pay to renew, after any part payment. */
 export const feeDue = (m: Pick<Member, "price" | "credit">) => Math.max(0, m.price - m.credit);
 

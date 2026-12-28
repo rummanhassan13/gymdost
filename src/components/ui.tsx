@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { initials } from "@/lib/format";
 import { dismissToast, useToasts } from "@/lib/toast";
 import { STATUS_LABEL, type MemberStatus } from "@/lib/types";
@@ -165,18 +165,23 @@ export function Modal({ open, onClose, title, children, width = 520 }: { open: b
 
 export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
   useEscape(onClose);
+  const id = useId(), ref = useRef<HTMLElement>(null);
+  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-iron/35" onMouseDown={onClose}>
       <aside
+        ref={ref}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className="h-full w-full max-w-[520px] overflow-auto bg-chalk shadow-2xl"
+        aria-labelledby={id}
+        className="h-full outline-none w-full max-w-[520px] overflow-auto bg-chalk shadow-2xl"
         style={{ animation: "rise 260ms cubic-bezier(.2,.7,.2,1) both" }}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-5 py-4">
-          <div className="min-w-0">{title}</div>
+          <div id={id} className="min-w-0">{title}</div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-ink-3 hover:bg-chalk hover:text-ink" aria-label="Close">
             <X size={18} />
           </button>

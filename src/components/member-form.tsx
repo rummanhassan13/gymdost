@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { act, api, ApiError, useApi } from "@/lib/api";
 import { addMonths, diffDays, isIsoDate } from "@/lib/dates";
-import { displayPhone, fmtDate, fmtLongDate, normalisePhone, pkr } from "@/lib/format";
-import { everyMonths } from "@/lib/members";
+import { digitsOnly, displayPhone, fmtDate, fmtLongDate, normalisePhone, pkr } from "@/lib/format";
+import { cheaperPlan, everyMonths } from "@/lib/members";
 import { LANG_LABEL } from "@/lib/templates";
 import { toast } from "@/lib/toast";
 import type { Lang, Member, Plan, Staff } from "@/lib/types";
@@ -61,6 +61,8 @@ function Form({ member: m, plans, onClose, onSaved, onOpenExisting }: Parameters
   const due = paidUntil ?? (start > today && !boss ? today : start);
   const datesOk = isIsoDate(start) && isIsoDate(due);
   const planLocked = !!m && m.customPrice != null && !boss;
+  const current = m && plans.find((p) => p.id === m.planId);
+  const cheaper = (p: (typeof plans)[number]) => !boss && !!current && p.id !== current.id && cheaperPlan(p, current);
   const newTerms = !!m && (planId !== m.planId || (boss && (special ? Number(special) : null) !== m.customPrice));
 
   const choosePlan = (id: string) => {
@@ -110,12 +112,12 @@ function Form({ member: m, plans, onClose, onSaved, onOpenExisting }: Parameters
         </Field>
         <Field label="Plan" hint={planLocked ? "They have a special price, so only the owner or manager can change the plan" : undefined}>
           <select className={inputCls} value={planId} disabled={planLocked} onChange={(e) => choosePlan(e.target.value)}>
-            {plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {pkr(p.price)}{p.active ? "" : " (retired)"}</option>)}
+            {plans.map((p) => <option key={p.id} value={p.id} disabled={cheaper(p)}>{p.name} · {pkr(p.price)}{p.active ? "" : " (retired)"}{cheaper(p) ? " (owner or manager only)" : ""}</option>)}
           </select>
         </Field>
         {boss && (
           <Field label="Special price (PKR)" hint="Leave empty for the plan's price">
-            <input className={inputCls} inputMode="numeric" value={special} placeholder={String(plan.price)} onChange={(e) => setSpecial(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+            <input className={inputCls} inputMode="numeric" value={special} placeholder={String(plan.price)} onChange={(e) => setSpecial(digitsOnly(e.target.value).slice(0, 8))} />
           </Field>
         )}
         <Field label={m ? "Member since" : "Start date"}><input type="date" className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} /></Field>

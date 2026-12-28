@@ -8,7 +8,7 @@ import { useCan, useCanDo, useCanWrite, useGym, useToday } from "@/components/se
 import { Avatar, Button, Empty, Field, inputCls, Modal, PageHead, Panel, Pill, StatusBadge, Tabs, cx } from "@/components/ui";
 import { act, api, ApiError, refresh, useApi } from "@/lib/api";
 import { timeIn, todayIn, zonedInstant } from "@/lib/dates";
-import { by, displayPhone, fmtDate, fmtDateTime, pkr, timeAgo } from "@/lib/format";
+import { by, digitsOnly, displayPhone, fmtDate, fmtDateTime, pkr, timeAgo } from "@/lib/format";
 import { blocks, FLAG_TEXT, INBOX_METHODS, looksClean, REJECT_REASONS, type InboxFlag, type InboxItem, type InboxList, type InboxMethod } from "@/lib/inbox";
 import { computeRenewal } from "@/lib/renewal";
 import { TooBig, uploadForm } from "@/lib/shrink";
@@ -151,7 +151,7 @@ function Detail({ item, onDone, onBack, reload }: { item: InboxItem; onDone: () 
           {pending && canDesk ? (
             <div className="mt-3 grid gap-3 rounded-[12px] border border-line p-4 sm:grid-cols-2">
               <Field label="Amount (PKR)">
-                <input className={inputCls} inputMode="numeric" value={amount} onChange={(e) => setDraft((d) => ({ ...d, amount: e.target.value.replace(/\D/g, "").slice(0, 8) }))}
+                <input className={inputCls} inputMode="numeric" value={amount} onChange={(e) => setDraft((d) => ({ ...d, amount: digitsOnly(e.target.value).slice(0, 8) }))}
                   onBlur={() => { if (draft.amount !== undefined && Number(draft.amount || 0) !== (item.amount ?? 0)) void save({ amount: n || null }, "amount"); }} />
               </Field>
               <Field label="Paid by">

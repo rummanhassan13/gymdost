@@ -1,5 +1,5 @@
 import "server-only";
-import { isReminder, compose, reminderFits, reminderFor, REMINDERS, TEMPLATES, waUrl, type Facts } from "@/lib/templates";
+import { isReminder, compose, reminderFits, reminderFor, REMINDERS, TEMPLATES, waUrl, withoutDoor, type Facts } from "@/lib/templates";
 import { messageLabel, type AnyTemplate, type Counts, type History, type HistoryItem, type NextResult, type Preview, type Reach, type RemindResult, type SendItem, type SkipReason, type ToSend } from "@/lib/messages";
 import type { Lang, TemplateKey } from "@/lib/types";
 import { audit } from "../audit";
@@ -42,7 +42,8 @@ type Wording = (key: TemplateKey, lang: Lang) => string;
 async function gymWording({ tx, gymId }: Where): Promise<Wording> {
   const own = await tx`select key, lang, body from templates where gym_id = ${gymId}`;
   const map = new Map(own.map((t) => [`${t.key}.${t.lang}`, t.body as string]));
-  return (key, lang) => map.get(`${key}.${lang}`) ?? TEMPLATES[key][lang];
+  const [door] = await tx`select 1 from devices where gym_id = ${gymId} and active limit 1`;
+  return (key, lang) => map.get(`${key}.${lang}`) ?? (key === "overdue" && !door ? withoutDoor(TEMPLATES[key][lang]) : TEMPLATES[key][lang]);
 }
 
 async function loadMembers({ tx, gymId }: Where, ids: string[]) {

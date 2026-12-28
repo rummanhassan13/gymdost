@@ -1,4 +1,5 @@
 "use client";
+import { digitsOnly } from "@/lib/format";
 import { Ban, CheckCircle2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -37,7 +38,7 @@ export function Entrance({ slug, token, gym, known }: { slug: string; token: str
           <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); void go({ phone, code }); }}>
             <p className="text-sm text-ink-2">Check in with your mobile number and member number. This phone remembers you for next time.</p>
             <Field label="Mobile number"><input className={cx(inputCls, "h-12 text-base")} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03…" /></Field>
-            <Field label="Member number" hint="The desk can tell you. It's also your number on the door machine."><input className={cx(inputCls, "h-12 text-base")} inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 9))} /></Field>
+            <Field label="Member number" hint="The desk can tell you. It's also your number on the door machine."><input className={cx(inputCls, "h-12 text-base")} inputMode="numeric" value={code} onChange={(e) => setCode(digitsOnly(e.target.value).slice(0, 9))} /></Field>
             {error && <p className="text-sm text-overdue" role="alert">{error}</p>}
             <Button variant="dark" size="lg" className="w-full" type="submit" disabled={busy || phone.trim().length < 7 || !code}>{busy ? "Checking…" : "Check in"}</Button>
           </form>

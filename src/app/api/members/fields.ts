@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isIsoDate } from "@/lib/dates";
 import { normalisePhone } from "@/lib/format";
 import { text } from "@/server/http";
+import { cleanText } from "@/server/receipts/parse";
 
 const date = z.string().refine(isIsoDate, "use a real date like 2026-12-31");
 const phone = z.string().max(30).nullable().transform((v, ctx) => {
@@ -12,7 +13,7 @@ const phone = z.string().max(30).nullable().transform((v, ctx) => {
 });
 /** What can be typed about a member. The same rules when adding and when changing. */
 export const memberFields = z.object({
-  name: text(120, 2),
+  name: z.string().max(300).transform((v) => cleanText(v, 120) ?? "").pipe(text(120, 2)),
   phone,
   gender: z.enum(["M", "F"]).nullable(),
   planId: z.uuid("choose a plan"),

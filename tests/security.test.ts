@@ -287,6 +287,32 @@ describe("the front desk", () => {
     await manager.ok("PATCH", `/api/members/${friend}`, { planId: free.id });
     expect((await desk.ok("POST", "/api/payments", { memberId: friend, amount: 0, method: "cash" })).renewed).toBe(true);
   });
+  it("can't pocket the difference by moving someone to a cheaper plan and back", async () => {
+    const g = await newGym("Cheaper Plan Gym"), desk = await g.staff("receptionist"), manager = await g.staff("manager");
+    const plan = (name: string, price: number, months: number) => g.owner.ok("POST", "/api/plans", { name, price, months });
+    const [monthly, student, quarter] = [await plan("Full", 5000, 1), await plan("Student", 1000, 1), await plan("Three months", 12000, 3)];
+    const id = await addMember(g, { name: "Pays Full", due: "2026-12-01" });
+    await manager.ok("PATCH", `/api/members/${id}`, { planId: monthly.id });
+    expect((await desk.patch(`/api/members/${id}`, { planId: student.id })).status).toBe(403);
+    const [u] = await sql()`select user_id from gymdost.staff where gym_id = ${g.gymId} and role = 'receptionist'`;
+    await expect(sql().begin(async (tx) => {
+      await tx`select set_config('search_path', 'gymdost, pg_temp', true), set_config('app.user_id', ${u.user_id}, true), set_config('app.gym_id', ${g.gymId}, true)`;
+      await tx`set local role gymdost_app`;
+      await tx`update members set plan_id = ${student.id} where id = ${id}`;
+    })).rejects.toMatchObject({ code: "42501" });
+    // Ordinary changes at the desk still work: a longer plan, back to the monthly one, and anything the manager does.
+    await desk.ok("PATCH", `/api/members/${id}`, { planId: quarter.id });
+    await desk.ok("PATCH", `/api/members/${id}`, { planId: monthly.id });
+    await manager.ok("PATCH", `/api/members/${id}`, { planId: student.id });
+    await desk.ok("PATCH", `/api/members/${id}`, { planId: monthly.id });
+  });
+  it("gets a clear answer to odd input, never a server error", async () => {
+    const g = await newGym("Odd Input Gym");
+    const add = (name: string, phone: string | null = null) => g.owner.call("POST", "/api/members", { name, phone, planId: g.planId });
+    expect((await add("Usman\u0000  \n Khan", "۰۳۰۰۵۵۵۱۲۳۴")).data).toMatchObject({ name: "Usman Khan", phone: "+923005551234" });
+    expect((await add("\u200b\u200b\u200b")).status).toBe(422);
+    expect((await new Client().call("POST", "/api/auth/login", { identifier: "x@example.com", password: "whatever 123" }, { origin: "null" })).status).toBe(403);
+  });
 });
 
 /** Not a hole that was found: a sweep that keeps it that way. */

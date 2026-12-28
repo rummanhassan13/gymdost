@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "build/full-product": false,
-      "landing/nafaro-brand": false
+      "landing/nafaro-brand": false,
+      "check/pre-launch": false
     }
   },
   "buildCommand": "npm run vercel-build",
@@ -13,7 +14,7 @@
   "crons": [
     {
       "path": "/api/jobs/tick",
-      "schedule": "0 4 * * *"
+      "schedule": "15 5 * * *"
     }
   ]
 }

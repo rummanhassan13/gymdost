@@ -43,7 +43,7 @@ async function parse(req: Request, args: RouteArgs, max?: number): Promise<Req> 
     body: async (schema) => {
       let raw: unknown;
       const sent = await readBody(req, max);
-      try { raw = JSON.parse(sent.toString("utf8") || "{}"); } catch { throw new AppError("bad_request", "The request couldn't be read."); }
+      try { raw = JSON.parse(sent.toString("utf8") || "{}", (_, v) => (typeof v === "string" ? v.replaceAll("\0", "") : v)); /* Postgres can't store that character */ } catch { throw new AppError("bad_request", "The request couldn't be read."); }
       const r = schema.safeParse(raw);
       if (!r.success) {
         const i = r.error.issues[0];
@@ -60,7 +60,7 @@ function checkOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return; // not a browser; the SameSite cookie rule still applies
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  if (origin !== env.appUrl && new URL(origin).host !== host) throw new AppError("bad_origin", "This request came from another site.", 403);
+  if (origin !== env.appUrl && (URL.parse(origin)?.host ?? "") !== host) throw new AppError("bad_origin", "This request came from another site.", 403);
 }
 
 export function toResponse(e: unknown): Response {
