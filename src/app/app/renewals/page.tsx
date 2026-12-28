@@ -71,7 +71,7 @@ export default function RenewalsPage() {
               <div className={cx("flex items-center justify-between gap-3 border-b px-5 py-4", lane.tone === "bad" ? "border-overdue/20 bg-overdue-soft" : lane.tone === "today" ? "border-marigold/40 bg-marigold-soft" : "border-line")}>
                 <div>
                   <h2 className="text-[17px] font-bold">{lane.title} <span className="text-ink-3">{lane.items.length}</span></h2>
-                  <p className="text-xs text-ink-2">{lane.sub} · {pkr(lane.items.reduce((a, m) => a + feeDue(m), 0))}</p>
+                  <p className="text-xs text-ink-2">{lane.sub} · <span className="whitespace-nowrap">{pkr(lane.items.reduce((a, m) => a + feeDue(m), 0))}</span></p>
                 </div>
                 {lane.items.length > 0 && desk && <Button size="sm" variant="wa" disabled={!canWrite} onClick={() => setRemind(lane.items.map((m) => m.id))}><MessageCircle size={15} /> Remind all</Button>}
               </div>
@@ -87,7 +87,7 @@ export default function RenewalsPage() {
                           <Avatar name={m.name} size={32} />
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{m.name}</span>
-                            <span className="block text-xs text-ink-3">{fmtDate(m.dueDate)} · {d < 0 ? `${-d}d late` : d === 0 ? "today" : `in ${d}d`} · {pkr(feeDue(m))}{m.credit > 0 && ` left of ${pkr(m.price)}`}</span>
+                            <span className="block text-xs text-ink-3">{fmtDate(m.dueDate)} · {d < 0 ? `${-d}d late` : d === 0 ? "today" : `in ${d}d`} · <span className="whitespace-nowrap">{pkr(feeDue(m))}</span>{m.credit > 0 && ` left of ${pkr(m.price)}`}</span>
                           </span>
                         </button>
                         {desk && <>
