@@ -87,7 +87,8 @@ export async function getSession(opts: { allowMfaPending?: boolean } = {}): Prom
     if (firstUse) {
       // The phone has the new key, so from here on this is the app's sign-in. The year counts from signing in, not from today.
       await tx`update sessions set token_hash = next_token_hash, old_token_hash = token_hash, old_token_until = now() + make_interval(secs => ${OLD_KEY_SECONDS}), next_token_hash = null,
-        is_app = true, expires_at = created_at + make_interval(days => ${APP_DAYS}), last_seen_at = now() where id = ${s.id} and next_token_hash = ${hash}`;
+        is_app = true, expires_at = created_at + make_interval(days => ${APP_DAYS}), last_seen_at = now(),
+        ip = ${await clientIp()}, user_agent = ${((await headers()).get("user-agent") ?? "").slice(0, 300)} where id = ${s.id} and next_token_hash = ${hash}`;
       s.isApp = true;
     } else if (stale) await tx`update sessions set last_seen_at = now() where id = ${s.id}`;
     return s as unknown as Session;
@@ -97,8 +98,10 @@ export async function getSession(opts: { allowMfaPending?: boolean } = {}): Prom
 /**
  * The installed app asks for this once each time it opens. The answer carries a new key for the phone to keep; the session
  * becomes the app's the first time that key is used (getSession). A copy of the old key, made while this was an ordinary
- * browser, therefore stops working instead of gaining a year. The new key follows from the old one, so two windows that ask at
- * the same moment are given the same key, and asking again after a lost answer is harmless.
+ * browser, therefore stops working soon after. The server can't tell a phone from something that copied its key, so only a
+ * sign-in of the last day, made with the password, can get the long life: an older one keeps the browser's limits until the
+ * next time the person signs in. The new key follows from the old one, so two windows that ask at the same moment are given
+ * the same key, and asking again after a lost answer is harmless.
  */
 export async function keepSignedIn(s: Session): Promise<boolean> {
   if (s.isPlatformAdmin || s.mfaPending) return false;
@@ -106,10 +109,10 @@ export async function keepSignedIn(s: Session): Promise<boolean> {
   await rateLimit(`app-session:${s.userId}`, 30, 3600);
   const token = (await cookies()).get(cookieName())!.value, next = nextToken(token);
   const [r] = await withSystem((tx) => tx`
-    update sessions set next_token_hash = ${sha256(next)} where id = ${s.id} and token_hash = ${sha256(token)} and not is_app and not mfa_pending
+    update sessions set next_token_hash = ${sha256(next)} where id = ${s.id} and token_hash = ${sha256(token)} and not is_app and not mfa_pending and created_at > now() - interval '1 day'
     returning floor(extract(epoch from created_at + make_interval(days => ${APP_DAYS}) - now()))::int as seconds`);
   if (r) await setCookie(next, r.seconds);
-  return true;
+  return !!r;
 }
 
 export async function endSession() {

@@ -20,7 +20,7 @@ First open **`https://your-address/get-app`** on the phone. From a computer: sig
 
 **Add to Home Screen** is missing on an iPhone? At the bottom of that list tap **Edit Actions** and add it.
 
-On an iPhone the app may ask to sign in once more after it was added. Signing in lasts 30 days, or 14 days without opening it (`src/server/auth.ts`).
+On an iPhone the app may ask to sign in once more after it was added. After signing in inside the app it stays signed in, up to a year, as long as it is opened at least once in 60 days (`src/server/auth.ts`).
 
 ## The facts behind it
 

@@ -55,11 +55,11 @@ describe("the installed app stays signed in", () => {
 
   it("counts the year from signing in, and sends a cookie that lasts as long, only readable by the server", async () => {
     const g = await newGym("Cookie Gym");
-    await later(g.owner, { signedIn: 10 });
+    await sql()`update gymdost.sessions set created_at = created_at - interval '12 hours', expires_at = expires_at - interval '12 hours' where id = ${(await row(g.owner)).id}`;
     const r = await g.owner.raw("POST", ASK), c = r.headers.getSetCookie()[0];
     expect(c).toMatch(/HttpOnly/i); expect(c).toMatch(/SameSite=lax/i); expect(c).toMatch(/Path=\//);
     const age = Number(c.match(/Max-Age=(\d+)/i)![1]);
-    expect(age).toBeGreaterThan(355 * DAY - 120); expect(age).toBeLessThanOrEqual(355 * DAY);
+    expect(age).toBeGreaterThan(364.5 * DAY - 120); expect(age).toBeLessThanOrEqual(364.5 * DAY);
     await g.owner.ok("GET", "/api/me");
     expect((await row(g.owner)).life).toBe(365 * DAY);
     // It has what it needs now: opening again changes nothing and sends no cookie
@@ -75,6 +75,30 @@ describe("the installed app stays signed in", () => {
     await sql()`update gymdost.sessions set old_token_until = now() - interval '1 second' where user_id = (select user_id from gymdost.staff where gym_id = ${g.gymId})`;
     expect(await status(stolen)).toBe(401);
     expect(await status(g.owner)).toBe(200);
+  });
+
+  it("gives the long life only soon after the password was typed, so an old key that was copied can't get it", async () => {
+    const g = await newGym("Old Key Gym"), stolen = copy(g.owner);
+    await later(g.owner, { signedIn: 2 });
+    const r = await stolen.raw("POST", ASK);
+    expect(await r.json()).toEqual({ kept: false }); expect(r.headers.getSetCookie()).toEqual([]);
+    expect(await row(g.owner)).toMatchObject({ is_app: false, life: 30 * DAY, next_token_hash: null });
+  });
+
+  it("shows in the list of devices what took the sign-in over, not where it was made", async () => {
+    const g = await newGym("Moved Gym");
+    await sql()`update gymdost.sessions set ip = '203.0.113.9', user_agent = 'the old browser' where id = ${(await row(g.owner)).id}`;
+    await openApp(g.owner);
+    const s = await row(g.owner);
+    expect(s.is_app).toBe(true); expect(s.ip).not.toBe("203.0.113.9"); expect(s.user_agent).not.toBe("the old browser");
+  });
+
+  it("turning on 2-step login signs the other devices out", async () => {
+    const g = await newGym("Two Step Gym"), other = await openApp(await login(g.phone));
+    const { secret } = await g.owner.ok("POST", "/api/account/totp", { password: PASSWORD });
+    expect(await status(other)).toBe(200);
+    await g.owner.ok("PATCH", "/api/account/totp", { code: totpAt(secret, Math.floor(Date.now() / 30_000)) });
+    expect(await status(other)).toBe(401); expect(await status(g.owner)).toBe(200);
   });
 
   it("an answer that never arrives signs nobody out and gives no longer life", async () => {

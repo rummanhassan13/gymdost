@@ -27,6 +27,7 @@ export const PATCH = userRoute(async (r) => {
     await verifySecondStep(tx, u, code);
     const codes = Array.from({ length: 8 }, () => randomToken(8).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 8).padEnd(8, "7"));
     await tx`update users set totp_enabled = true, recovery_codes = ${codes.map((c) => sha256(c))} where id = ${u.id}`;
+    await tx`delete from sessions where user_id = ${u.id} and id <> ${r.session.id}`; // whoever was in with the password alone has to show a code now
     return { recoveryCodes: codes };
   });
 });

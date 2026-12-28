@@ -90,7 +90,7 @@ export function TwoStep({ onCodes }: { onCodes?: (open: boolean) => void } = {})
   }
   return (
     <form className={cx("flex flex-wrap items-end gap-3 p-5", phone && "flex-col items-stretch")} onSubmit={async (e) => { e.preventDefault(); const r = await act(() => api.post<{ secret: string; uri: string }>("/api/account/totp", { password })); if (r) { setSetup(r); setPassword(""); } }}>
-      <div className="min-w-[220px] flex-1"><Field label="Password" hint="We ask again before changing how you sign in."><input type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field></div>
+      <div className="min-w-[220px] flex-1"><Field label="Password" hint="We ask again before changing how you sign in. Turning it on signs you out on your other devices."><input type="password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field></div>
       <Button variant="dark" type="submit" disabled={!password}>Set up</Button>
     </form>
   );

@@ -184,6 +184,14 @@ describe("leaving the private screens", () => {
     dispatchEvent(Object.assign(new Event("pageshow"), { persisted: false })); expect(covered()).toBe(false);
     back(); expect(covered()).toBe(true); // still signed in: shown again after the answer
     await waitFor(() => expect(covered()).toBe(false));
+    routes["GET /api/me"] = me({ user: { ...me().user, id: "u2" } }); // someone else has signed in here since
+    back(); await waitFor(() => expect(went.to).toEqual(["/app"])); expect(covered()).toBe(true);
+  });
+  it("after signing out, Back shows nothing", async () => {
+    routes["GET /api/me"] = me();
+    show(<p>private</p>);
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const back = () => dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
     routes["GET /api/me"] = refused(401, "signed_out");
     back(); expect(covered()).toBe(true);
     await waitFor(() => expect(went.to[0]).toMatch(/^\/login/)); expect(covered()).toBe(true);

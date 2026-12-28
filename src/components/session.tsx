@@ -12,24 +12,24 @@ const Ctx = createContext<Me | null>(null);
  * Browsers keep the page you leave in memory and show it again, as it was, when you press Back. After signing out that would be
  * the gym's screen. So such a page stays covered until the server has said that this person is still signed in.
  */
-function useCheckOnReturn() {
+function useCheckOnReturn(initial: Me) {
   useEffect(() => {
     const back = (e: PageTransitionEvent) => {
       if (!e.persisted) return;
       cover();
       if (hasLeft()) return location.replace("/login");
-      api.get("/api/me").then(() => { uncover(); void refresh(); }, () => { if (!hasLeft()) location.reload(); }); // a 401 has already gone to the sign-in page
+      api.get<Me>("/api/me").then((me) => { if (me.user.id !== initial.user.id || me.gym?.id !== initial.gym?.id) return leave("/app"); uncover(); void refresh(); }, () => { if (!hasLeft()) location.reload(); }); // a 401 has already gone to the sign-in page
     };
     addEventListener("pageshow", back);
     return () => removeEventListener("pageshow", back);
-  }, []);
+  }, [initial]);
 }
 
 export function SessionProvider({ initial, children }: { initial: Me; children: ReactNode }) {
   const { data } = useApi<Me>("/api/me", { fallbackData: initial, refreshInterval: 60_000 });
   const me = data ?? initial;
   if (me.gym) setDisplayZone(me.gym.timezone);
-  useCheckOnReturn();
+  useCheckOnReturn(initial);
   // Access to this gym was switched off, or another window on this device signed in as someone else or changed gym: what is on screen isn't theirs to see any more.
   const lost = !!initial.gym && !me.gym && inApp(), other = me.user.id !== initial.user.id || (!!initial.gym && !!me.gym && me.gym.id !== initial.gym.id && inApp());
   useEffect(() => { if (lost) leave(me.user.isPlatformAdmin ? "/admin" : "/no-gym"); else if (other) leave("/app"); }, [lost, other, me.user.isPlatformAdmin]);

@@ -44,21 +44,21 @@ export function AppHeader({ title, sub, action, dot = true, home = false, childr
   const tab = tabsFor(me).some((t) => t.href === path);
   return (
     <>
-      <div className="sticky top-0 z-20 -mx-4 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <div className="sticky top-0 z-20 mx-[calc(50%-50vw)] bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-14 max-w-[720px] items-center gap-2 px-4">
           {home ? <Logo width={124} onDark home /> : tab ? <Link href="/app" aria-label="Nafaro, Today" className="flex h-11 items-center"><LogoMark size={34} onDark /></Link> : <Back />}
           <p aria-hidden className={cx("min-w-0 flex-1 truncate text-[17px] font-semibold transition-all duration-200", past && !home ? "opacity-100" : "translate-y-1.5 opacity-0")}>{title}</p>
           {action && <div className="-mr-2 flex items-center">{action}</div>}
         </div>
       </div>
-      <div className="-mx-4 bg-iron text-white">
+      <div className="mx-[calc(50%-50vw)] bg-iron text-white">
         <div className="mx-auto max-w-[720px] px-4 pb-10 pt-1">
           <h1 ref={big} className={cx("text-balance font-extrabold", home ? "text-[22px] leading-[1.15] tracking-[-0.02em]" : "text-[31px] leading-[1.06] tracking-[-0.03em]")}>{title}{dot && <span aria-hidden className="text-marigold">.</span>}</h1>
           {sub && <div className="mt-1.5 max-w-[46ch] text-[15px] leading-snug text-white/65">{sub}</div>}
           {children}
         </div>
       </div>
-      <div aria-hidden className="-mx-4 -mt-5 mb-1 h-5 rounded-t-[20px] bg-chalk" />
+      <div aria-hidden className="mx-[calc(50%-50vw)] -mt-5 mb-1 h-5 rounded-t-[20px] bg-chalk" />
       <Notice card />
     </>
   );
