@@ -10,6 +10,7 @@ One Next.js app, one Postgres database, one small Cloudflare Worker.
 | Database | `db/migrations` | Plain SQL. Row-level security separates the gyms |
 | Clock | `src/server/jobs` | Reminders, summaries, billing. Started by `/api/jobs/tick` |
 | Website chat | `src/server/chat` | Written answers (`ready.ts`), or an AI when one is set up. Whatever the AI writes goes through `check.ts` first |
+| Phone app | `src/components/phone` | Under 1024 px the dashboard is an app people install. How that works: `docs/PHONE-APP.md` |
 | Gateway | `gateway/` | Cloudflare Worker: takes door devices' plain-HTTP calls and starts the clock |
 
 ## Rules everyone follows

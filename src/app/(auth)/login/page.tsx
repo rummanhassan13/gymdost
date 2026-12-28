@@ -1,36 +1,24 @@
-"use client";
-import Link from "next/link";
-import { useState } from "react";
-import { AuthForm } from "@/components/AuthForm";
-import { Field, inputCls } from "@/components/ui";
-import { api } from "@/lib/api";
+import { redirect } from "next/navigation";
+import { afterSignIn } from "@/lib/after-sign-in";
+import { getSession } from "@/server/auth";
+import { loadMe } from "@/server/me";
+import { LoginForm } from "./LoginForm";
 
-function go(admin: boolean) {
-  const next = new URLSearchParams(location.search).get("next");
-  // Only paths inside this app, so a link can't send someone to another site after signing in
-  location.href = next && /^\/(app|admin)(\/[\w/-]*)?$/.test(next) ? next : admin ? "/admin" : "/app";
+export const dynamic = "force-dynamic";
+
+/** Where somebody who is signed in already belongs, or null: then the form shows. */
+async function signedInTo(next: string | undefined) {
+  try {
+    const session = await getSession();
+    if (!session) return null;
+    // Without a gym there is nowhere to go but here: /no-gym sends people to this page to use another account.
+    return session.isPlatformAdmin || (await loadMe(session)).gym ? afterSignIn(next, session.isPlatformAdmin) : null;
+  } catch { return null; } // the form says what is wrong when they try
 }
 
-export default function LoginPage() {
-  const [mfa, setMfa] = useState(false);
-  if (mfa)
-    return (
-      <AuthForm key="mfa" title="Enter your code" sub="Open your authenticator app and type the 6-digit code for Nafaro." button="Continue"
-        onSubmit={async (f) => go((await api.post<{ admin: boolean }>("/api/auth/totp", { code: String(f.get("code")) })).admin)}
-        foot="Lost your phone? Use one of your recovery codes.">
-        <Field label="Code"><input name="code" className={inputCls} autoFocus autoComplete="one-time-code" inputMode="text" required /></Field>
-      </AuthForm>
-    );
-  return (
-    <AuthForm key="login" title="Sign in" button="Sign in"
-      onSubmit={async (f) => {
-        const r = await api.post<{ mfa: boolean; admin: boolean }>("/api/auth/login", { identifier: f.get("identifier"), password: f.get("password") });
-        if (r.mfa) setMfa(true); else go(r.admin);
-      }}
-      foot={<>New to Nafaro? <Link href="/#demo" className="font-medium underline">Book a demo</Link></>}>
-      <Field label="Phone or email"><input name="identifier" className={inputCls} autoComplete="username" placeholder="0300 1234567" required autoFocus /></Field>
-      <Field label="Password"><input name="password" type="password" className={inputCls} autoComplete="current-password" required /></Field>
-      <p className="text-right text-sm"><Link href="/forgot" className="text-ink-2 underline">Forgot password?</Link></p>
-    </AuthForm>
-  );
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { next } = await searchParams;
+  const to = await signedInTo(typeof next === "string" ? next : undefined);
+  if (to) redirect(to);
+  return <LoginForm />;
 }
