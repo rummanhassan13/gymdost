@@ -165,7 +165,7 @@ describe("Renewals", () => {
     await u.click(screen.getByRole("button", { name: "Show all 90" })); expect(count()).toBe(90);
     await u.click(screen.getByRole("button", { name: "Remind all" }));
     expect(screen.getByRole("dialog", { name: "Remind" }).textContent!.split(",")).toHaveLength(90);
-    cleanup();
+    cleanup(); await mutate(() => true, undefined, { revalidate: false }); // another person opens it, with nothing left of the first one's
     show("/app/renewals", <RenewalsPage />, me("support"));
     await screen.findByRole("list", { name: "Overdue" });
     expect(screen.queryByRole("button", { name: /^(Remind|Record)/ })).toBeNull();
