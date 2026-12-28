@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Stand-ins while our own letters load: the phone's own font, stretched to the same width and height, so lines don't jump. */
+@font-face { font-family: "Text stand-in"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); font-weight: 400 500; size-adjust: 102%; ascent-override: 100.5%; descent-override: 27%; line-gap-override: 0%; }
+@font-face { font-family: "Text stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 600 800; size-adjust: 97.3%; ascent-override: 105.3%; descent-override: 28.3%; line-gap-override: 0%; }
+@font-face { font-family: "Headline stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 400 800; size-adjust: 103.1%; ascent-override: 90.2%; descent-override: 26.2%; line-gap-override: 0%; }
+
 /*
   Nafaro design tokens
   Iron: the dark of a rubber gym floor. Chalk: cool off-white, like lifting chalk.
@@ -31,13 +36,15 @@
   --color-frozen-soft: #e3eef8;
   --color-wa: #1f7a4d;
 
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Headline stand-in", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Text stand-in", ui-sans-serif, system-ui, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", "IBM Plex Sans", serif;
 
   --text-xs: 13px;
 
   --radius-card: 14px;
+  /* Sections and cards of the website */
+  --radius-panel: 16px;
 }
 
 @layer base {

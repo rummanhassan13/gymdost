@@ -106,9 +106,14 @@ async function main() {
     await pg.goto(URL_ + "/admin/leads"); await shot(pg, "admin-leads-computer");
     await pg.goto(URL_ + "/admin"); await pg.getByText("Iron Republic").first().click({ timeout: 8000 }); await shot(pg, "admin-gym-computer");
   });
-  await step("wrong address", async () => { const w = await b.newContext(PC); const pg = await w.newPage(); await pg.goto(URL_ + "/nope"); await shot(pg, "wrong-address-computer"); await pg.goto(URL_ + "/forgot"); await pg.getByLabel("Phone or email").fill("x@example.com"); await pg.getByRole("button", { name: "Send the link" }).click(); await pg.getByText("Ask for a new link").waitFor({ timeout: 8000 }); await pg.keyboard.press("Tab"); await shot(pg, "forgot-computer"); });
-  await step("import without dates", async () => { const pg = await pc.newPage(); await pg.goto(URL_ + "/app/import"); await pg.getByLabel("Member list file").setInputFiles({ name: "list.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Mobile,Package,Status\nAli Khan,03900000001,Monthly,Active\nSana Bibi,03900000002,Monthly,Left") }); await pg.getByText("no due date").waitFor({ timeout: 8000 }); await pg.waitForTimeout(1500); await shot(pg, "import-no-dates-computer"); });
-  await step("desk plan choice", async () => { const pg = await dpc.newPage(); await pg.goto(URL_ + "/app/members"); await pg.getByText(members[0].name).filter({ visible: true }).first().click(); await pg.getByRole("dialog").getByRole("button", { name: /edit/i }).first().click({ timeout: 8000 }); await pg.waitForTimeout(500); console.log("plans at the desk: " + (await pg.locator("select option").allInnerTexts()).join(" | ")); await shot(pg, "desk-edit-member-computer"); });
+  await step("website and chat", async () => {
+    for (const [o, k] of [[PC, "computer"], [PHONE, "phone"]] as const) {
+      const c = await b.newContext({ ...o, reducedMotion: "reduce" }); const pg = await c.newPage(); const errs: string[] = []; pg.on("console", (x) => { if (x.type() === "error") errs.push(x.text()); }); pg.on("pageerror", (x) => errs.push(x.message));
+      await pg.goto(URL_ + "/"); await shot(pg, `home-${k}`); await pg.screenshot({ path: `shots/home-full-${k}.png`, fullPage: true, scale: "css" });
+      console.log(`errors on home ${k}: ${errs.join(" | ") || "none"}`);
+      await step(`chat ${k}`, async () => { await pg.getByRole("button", { name: /chat|ask/i }).last().click({ timeout: 8000 }); await pg.getByRole("textbox").last().fill("How much for 180 members?"); await pg.keyboard.press("Enter"); await pg.waitForTimeout(2500); await shot(pg, `chat-${k}`); });
+    }
+  });
   await step("website", async () => { const w = await b.newContext(PC); const pg = await w.newPage(); await pg.goto(URL_ + "/"); await shot(pg, "website-computer"); });
   clearInterval(timer);
   await b.close(); process.exit(0);

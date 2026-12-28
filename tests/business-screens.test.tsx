@@ -218,8 +218,10 @@ describe("Admin", () => {
     await userEvent.click(screen.getByRole("button", { name: "The money is here" }));
     await waitFor(() => expect(sent[0]).toMatchObject({ path: "/api/admin/invoices/i1", body: { action: "paid" } }));
     cleanup(); sent = [];
-    routes["GET /api/admin/leads"] = [{ id: "l1", name: "Ali", gym: "New Gym", phone: "+923001112223", city: "", note: "", status: "new", createdAt: "2027-01-01T00:00:00Z" }]; routes["PATCH /api/admin/leads/l1"] = {};
+    routes["GET /api/admin/leads"] = [{ id: "l1", name: "Ali", gym: "New Gym", phone: "+923001112223", email: "ali@example.com", city: "", members: "100_to_250", note: "", source: "instagram / paid", status: "new", createdAt: "2027-01-01T00:00:00Z" }]; routes["PATCH /api/admin/leads/l1"] = {};
     show(<AdminLeads />, admin);
+    expect((await screen.findByText("ali@example.com")).getAttribute("href")).toBe("mailto:ali@example.com");
+    expect(screen.getByText(/100 to 250 members/)).toBeTruthy(); expect(screen.getByText("Came from: instagram / paid")).toBeTruthy();
     await userEvent.selectOptions(await screen.findByLabelText("Status of New Gym"), "contacted");
     await waitFor(() => expect(sent[0].body).toEqual({ status: "contacted" }));
     cleanup(); routes["GET /api/admin/log"] = [];
@@ -232,15 +234,24 @@ describe("the website's form", () => {
   it("really sends, keeps what was typed when it fails, and says thanks only when it worked", async () => {
     routes = { "POST /api/leads": () => Response.json({ error: { code: "x", message: "Too many tries." } }, { status: 429 }) };
     render(<ContactForm />);
-    const book = () => screen.getByRole("button", { name: "Book a setup visit" }) as HTMLButtonElement;
-    expect(book().disabled).toBe(true);
-    await userEvent.type(screen.getByLabelText("Your name"), "Ali Khan"); await userEvent.type(screen.getByLabelText("WhatsApp number"), "0300 1112223"); await userEvent.type(screen.getByLabelText("Gym name"), "New Gym");
+    const book = () => screen.getByRole("button", { name: "Book my demo" }) as HTMLButtonElement;
+    const box = (name: string | RegExp) => screen.getByLabelText(name) as HTMLInputElement;
+    await userEvent.click(book());
+    // Says what is missing, next to each box, and goes to the first one
+    expect(document.activeElement).toBe(box("Your name")); expect(sent).toEqual([]);
+    for (const b of ["Your name", "Mobile number", "Gym name"]) { expect(box(b).getAttribute("aria-invalid")).toBe("true"); expect(document.getElementById(box(b).getAttribute("aria-describedby")!)!.textContent).toMatch(/^Please/); }
+    await userEvent.type(box("Your name"), "Ali Khan"); await userEvent.type(box("Mobile number"), "12345"); await userEvent.type(box("Gym name"), "New Gym"); await userEvent.type(box(/^Email/), "ali@");
+    expect(box("Your name").getAttribute("aria-invalid")).toBe("false");
+    await userEvent.click(book());
+    expect(document.activeElement).toBe(box("Mobile number")); expect(screen.getByText(/isn't complete/)).toBeTruthy(); expect(sent).toEqual([]);
+    await userEvent.clear(box("Mobile number")); await userEvent.type(box("Mobile number"), "0300 1112223"); await userEvent.type(box(/^Email/), "example.com"); await userEvent.click(box("100 to 250"));
     await userEvent.click(book());
     expect((await screen.findByRole("alert")).textContent).toBe("Too many tries.");
-    expect((screen.getByLabelText("Gym name") as HTMLInputElement).value).toBe("New Gym");
+    expect(box("Gym name").value).toBe("New Gym");
     routes["POST /api/leads"] = {};
     await userEvent.click(book());
     expect(await screen.findByText("Thanks, Ali.")).toBeTruthy();
-    expect(sent.at(-1)!.body).toMatchObject({ gym: "New Gym", website: "" });
+    expect(document.body.textContent).toContain("Our team will call 0300 1112223 or email ali@example.com"); expect(document.body.textContent).not.toMatch(/whatsapp/i);
+    expect(sent.at(-1)!.body).toMatchObject({ gym: "New Gym", email: "ali@example.com", members: "100_to_250", website: "", visit: { source: "", click: "" } });
   });
 });

@@ -1,12 +1,13 @@
 import { Check } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PriceCalculator } from "@/components/Calculators";
+import { JsonLd } from "@/components/JsonLd";
+import { PageTop, Section, SitePage } from "@/components/marketing";
 import { pkr } from "@/lib/format";
 import { PRICING } from "@/lib/pricing";
-import { PageTop, Section, SitePage } from "@/components/marketing";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Pricing | Nafaro" };
+export const metadata = pageMeta("pricing");
 
 const PLANS = [
   {
@@ -41,12 +42,12 @@ const PLANS = [
 
 export default function PricingPage() {
   return (
-    <SitePage>
+    <SitePage before={<JsonLd page="pricing" />}>
       <PageTop title="Priced per member, so it grows with you.">Free for {PRICING.trialDays} days with every feature. Members who are frozen, or more than 30 days late, don&apos;t count. Pay monthly, stop any month, and take your members, payments and check-ins with you.</PageTop>
         <Section className="py-12 md:py-16">
           <div className="grid gap-4 lg:grid-cols-[1fr_1fr_0.9fr]">
             {PLANS.map((p) => (
-              <div key={p.name} className={`flex flex-col rounded-[20px] border p-7 ${p.featured ? "border-iron bg-iron text-white" : "border-line bg-paper"}`}>
+              <div key={p.name} className={`flex flex-col rounded-panel border p-7 ${p.featured ? "border-iron bg-iron text-white" : "border-line bg-paper"}`}>
                 <h2 className="text-[22px] font-bold">{p.name}</h2>
                 <p className={`mt-1 text-[15px] ${p.featured ? "text-white/65" : "text-ink-3"}`}>{p.for}</p>
                 <p className="mt-6 font-display text-[44px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
@@ -62,24 +63,24 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 <Link
-                  href="/signup"
+                  href="/#demo"
                   className={`mt-8 inline-flex h-11 items-center justify-center rounded-[10px] text-[16px] font-semibold ${p.featured ? "bg-marigold text-iron hover:bg-[#dda000]" : "border border-line-strong hover:bg-chalk"}`}
                 >
-                  Start free trial
+                  Book a demo
                 </Link>
               </div>
             ))}
             <div className="space-y-4">
               <PriceCalculator />
-              <div className="rounded-[20px] border border-line bg-paper p-6 text-sm text-ink-2">
+              <div className="rounded-panel border border-line bg-paper p-6 text-sm text-ink-2">
                 <p className="font-semibold text-ink">Setup visit: {pkr(PRICING.setupVisit)} once</p>
-                <p className="mt-1">Optional, and free for our first 10 gyms. Includes importing your register, connecting the machine and training staff. <Link href="/#visit" className="font-medium text-ink underline">Book a visit</Link></p>
+                <p className="mt-1">Optional, and free for our first 10 gyms. Includes importing your register, connecting the machine and training staff. <Link href="/#demo" className="font-medium text-ink underline">Ask for it in your demo</Link></p>
               </div>
             </div>
           </div>
         </Section>
 
-        <Section className="border-t border-line bg-paper py-14 md:py-16">
+        <Section className="bg-paper py-14 md:py-16">
           <div className="grid gap-10 md:grid-cols-2">
             <div>
               <h2 className="text-[24px] font-bold leading-tight md:text-[28px]">What about WhatsApp charges?</h2>

@@ -1,4 +1,5 @@
 import type { Invoice, SubscriptionStatus } from "./billing-types";
+import type { GymSize } from "./leads";
 import type { BillingPlan } from "./pricing";
 import type { Role } from "./types";
 
@@ -27,4 +28,4 @@ export interface AdminGymDetail extends AdminGym {
 }
 export interface AdminInvoice extends Invoice { gymId: string; gym: string; submittedName: string | null }
 export interface PaymentProblem { provider: string; eventId: string; gym: string | null; number: string | null; amount: number; expected: number | null; paymentRef: string; outcome: string; receivedAt: string }
-export interface Lead { id: string; name: string; gym: string; phone: string; city: string; note: string; status: "new" | "contacted" | "won" | "lost"; createdAt: string }
+export interface Lead { id: string; name: string; gym: string; phone: string; email: string; city: string; members: GymSize | ""; note: string; source: string; status: "new" | "contacted" | "won" | "lost"; createdAt: string }

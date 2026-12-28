@@ -25,7 +25,7 @@ export function LeakCalculator() {
   const leak = Math.round((billed * late) / 100);
   const price = priceFor(members);
   return (
-    <div className="grid gap-8 rounded-[20px] border border-line bg-paper p-6 md:grid-cols-[1fr_1fr] md:p-8">
+    <div className="grid gap-8 rounded-panel border border-line bg-paper p-6 md:grid-cols-[1fr_1fr] md:p-8">
       <div className="space-y-6">
         <Slider label="Active members" value={members} min={40} max={600} step={10} onChange={setMembers} fmt={(n) => num(n)} />
         <Slider label="Monthly fee" value={fee} min={2000} max={12000} step={500} onChange={setFee} fmt={(n) => `PKR ${num(n)}`} />
@@ -53,7 +53,7 @@ export function PriceCalculator() {
   const [members, setMembers] = useState(220);
   const price = priceFor(members);
   return (
-    <div className="rounded-[20px] border border-line bg-paper p-6">
+    <div className="rounded-panel border border-line bg-paper p-6">
       <Slider label="Active members" value={members} min={20} max={800} step={10} onChange={setMembers} fmt={(n) => num(n)} />
       <p className="mt-6 text-sm text-ink-2">Your monthly price</p>
       <p className="font-display text-[40px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>
