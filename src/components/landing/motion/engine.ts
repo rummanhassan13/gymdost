@@ -108,11 +108,13 @@ export function startMotion(root: HTMLElement, dot: HTMLElement) {
     if (a.scene) seen = 0;
     else if (b && s > a.s + stay) {
       resting = false;
-      const t = clamp((s - a.s - stay) / Math.max(1, gap - stay)), e = io(t), side = i % 2 ? 26 : vw - 26;
-      const cx = vw < 640 ? side : a.x + (side - a.x) * 0.85;
-      x = (1 - e) ** 2 * a.x + 2 * (1 - e) * e * cx + e * e * b.x;
-      y = a.y + (b.y - a.y) * (0.35 * e + 0.65 * t);
-      size = a.size + (b.size - a.size) * e + Math.sin(Math.PI * t) * (vw < 640 ? 9 : 16);
+      const t = clamp((s - a.s - stay) / Math.max(1, gap - stay)), e = io(t);
+      // Out to the margin, down along it, and in again, so it doesn't run over the text
+      const wide = Math.max(30, (vw - 1160) / 2 - 24), margin = vw < 640 ? vw - 17 : i % 2 ? wide : vw - wide, far = Math.min(0.42, (vh * 0.7) / Math.max(1, gap - stay));
+      const go = io(clamp(t / far)), back = io(clamp((t - 1 + far) / far));
+      x = a.x + (margin - a.x) * go + (b.x - margin) * back;
+      y = a.y + (b.y - a.y) * (0.3 * e + 0.7 * t);
+      size = a.size + (b.size - a.size) * e + Math.min(1, 6 * t, 6 * (1 - t)) * Math.max(0, (vw < 640 ? 15 : 24) - Math.min(a.size, b.size));
       if (a.hide) seen = clamp(t * 12);
     } else if (a.hide) seen = 0;
     for (const [n, q] of stops.entries()) q.el?.toggleAttribute("data-hit", n === i && resting);
