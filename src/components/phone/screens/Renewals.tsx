@@ -73,7 +73,7 @@ export function RenewalsPhone() {
       <Group title="Automatic reminders">
         {auto && members && <Row lead={<IconTile><Clock size={20} /></IconTile>} title={`${num(scheduled)} ${scheduled === 1 ? "reminder" : "reminders"} tomorrow`}
           sub={`Ready at ${clock(gym.remindTime)}, ${gym.waMode === "click" ? "for staff to send from the gym phone" : `sent from ${gym.waMode === "own" ? "your gym's number" : "the Nafaro shared number"}`}.`} />}
-        <Row href="/app/whatsapp" lead={<IconTile><SlidersHorizontal size={20} /></IconTile>} title={!owner ? "See the schedule" : auto ? "Change the schedule" : "Turn them on"} sub={auto ? `Prepared ${when} the fee date.` : "Automatic reminders are off."} />
+        <Row href="/app/whatsapp?open=schedule" lead={<IconTile><SlidersHorizontal size={20} /></IconTile>} title={!owner ? "See the schedule" : auto ? "Change the schedule" : "Turn them on"} sub={auto ? `Prepared ${when} the fee date.` : "Automatic reminders are off."} />
       </Group>
       {windows}
     </>

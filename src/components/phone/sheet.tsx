@@ -77,7 +77,7 @@ export function Sheet({ onClose, title, children, foot }: { onClose: () => void;
 }
 
 /** A whole screen that slides in over the one you were on, with a way back. */
-export function PushedScreen({ onClose, title, action, hero, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; /** Goes on the dark part and scrolls away; the title then moves into the bar */ hero?: ReactNode; children: ReactNode }) {
+export function PushedScreen({ onClose, title, action, hero, foot, children }: { onClose: () => void; title: ReactNode; action?: ReactNode; /** Goes on the dark part and scrolls away; the title then moves into the bar */ hero?: ReactNode; /** Stays in view at the bottom, above the keyboard */ foot?: ReactNode; children: ReactNode }) {
   const { leaving, leave } = useLeave(onClose);
   const id = useId(), ref = useRef<HTMLDivElement>(null), name = useRef<HTMLSpanElement>(null);
   const [past, setPast] = useState(false), withHero = !!hero;
@@ -93,8 +93,8 @@ export function PushedScreen({ onClose, title, action, hero, children }: { onClo
   return (
     <div data-sheet="" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}
       style={{ bottom: keyboard }}
-      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none [&:has([data-foot])]:scroll-pb-32 ${leaving ? "push-leave" : "push-come"}`}>
-      <div className="sticky top-0 z-10 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-chalk outline-none focus-visible:shadow-none [&:has([data-foot])]:scroll-pb-32 ${foot ? "flex flex-col" : ""} ${leaving ? "push-leave" : "push-come"}`}>
+      <div className="sticky top-0 z-10 shrink-0 bg-iron text-white" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex min-h-14 max-w-[720px] items-center gap-1 px-2">
           <button type="button" onClick={leave} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"><ChevronLeft size={26} /></button>
           <div id={id} className={`min-w-0 flex-1 text-[17px] font-semibold transition-all duration-200 [&_.text-ink-3]:text-white/65 ${hero && !past ? "translate-y-1.5 opacity-0" : ""}`}>{title}</div>
@@ -103,14 +103,15 @@ export function PushedScreen({ onClose, title, action, hero, children }: { onClo
       </div>
       {hero && (
         <>
-          <div className="relative bg-iron text-white">
+          <div className="relative shrink-0 bg-iron text-white">
             <span ref={name} aria-hidden className="absolute left-0 top-12 size-px" />
             <div className="mx-auto max-w-[720px] px-4 pb-10 pt-1">{hero}</div>
           </div>
-          <div aria-hidden className="-mt-5 h-5 rounded-t-[20px] bg-chalk" />
+          <div aria-hidden className="-mt-5 h-5 shrink-0 rounded-t-[20px] bg-chalk" />
         </>
       )}
-      <div className="mx-auto max-w-[720px]" style={{ ["--end" as string]: "calc(24px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}>{children}</div>
+      <div className={foot ? "mx-auto w-full max-w-[720px] flex-1 shrink-0 basis-auto pb-6" : "mx-auto max-w-[720px]"} style={foot ? undefined : { ["--end" as string]: "calc(24px + env(safe-area-inset-bottom))", paddingBottom: "var(--end)" }}>{children}</div>
+      {foot && <div className="sticky bottom-0 z-10 shrink-0 border-t border-line bg-paper"><div className="mx-auto max-w-[720px] px-4 pt-3" style={{ paddingBottom: keyboard ? 12 : "calc(12px + env(safe-area-inset-bottom))" }}>{foot}</div></div>}
     </div>
   );
 }

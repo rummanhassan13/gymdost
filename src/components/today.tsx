@@ -26,8 +26,8 @@ export const memberFigures = (m: Dashboard["members"]) => [
 ];
 
 export const SETUP: Record<SetupStep["key"], { title: string; body: string; href: string; go: string }> = {
-  raast: { title: "Add your Raast ID", body: "It goes into every fee message, so members know where to pay.", href: "/app/settings", go: "Open Settings" },
-  plans: { title: "Set your plans and prices", body: "We started you with one monthly plan at PKR 5,000.", href: "/app/settings", go: "Open Settings" },
+  raast: { title: "Add your Raast ID", body: "It goes into every fee message, so members know where to pay.", href: "/app/settings?open=fees", go: "Open Settings" },
+  plans: { title: "Set your plans and prices", body: "We started you with one monthly plan at PKR 5,000.", href: "/app/settings?open=plans", go: "Open Settings" },
   members: { title: "Bring in your members", body: "Import your register as a CSV file from Excel or Google Sheets, or add them one by one.", href: "/app/import", go: "Import members" },
   door: { title: "Connect the door", body: "Ticks itself when your fingerprint machine first calls in.", href: "/app/attendance", go: "Open Door & check-ins" },
   qr: { title: "Print the check-in QR code", body: "Ticks itself when the first member checks in with it.", href: "/app/attendance", go: "Open Door & check-ins" },

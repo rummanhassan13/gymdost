@@ -12,11 +12,11 @@ export function CopyLink({ url, phone, message }: { url: string; phone?: string 
   return (
     <div className="space-y-3">
       <input readOnly aria-label="Link" className={`${inputCls} font-mono text-xs`} value={url} onFocus={(e) => e.target.select()} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 app:[&>*]:flex-1">
         <Button onClick={async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* the box above can be copied by hand */ } }}>
           {copied ? <><Check size={16} /> Copied</> : <><Copy size={16} /> Copy link</>}
         </Button>
-        <a href={waLink(phone, `${message}\n${url}`)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-[10px] bg-wa px-4 text-sm font-medium text-white hover:bg-[#186b42]">Send on WhatsApp</a>
+        <a href={waLink(phone, `${message}\n${url}`)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-[10px] bg-wa px-4 text-sm font-medium text-white hover:bg-[#186b42] app:h-12 app:justify-center app:whitespace-nowrap app:rounded-[12px] app:text-[16px]">Send on WhatsApp</a>
       </div>
     </div>
   );

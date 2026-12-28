@@ -22,7 +22,7 @@ function RenewalsWide() {
     <>
       <PageHead title="Renewals" sub={<>
         {auto ? <>WhatsApp reminders are prepared {when} the fee date.</> : <>Automatic reminders are off.</>}{" "}
-        <Link href="/app/whatsapp" className="underline">{!owner ? "See the schedule" : auto ? "Change the schedule" : "Turn them on"}</Link>
+        <Link href="/app/whatsapp?open=schedule" className="underline">{!owner ? "See the schedule" : auto ? "Change the schedule" : "Turn them on"}</Link>
       </>} />
 
       {auto && members && (

@@ -1,14 +1,16 @@
 "use client";
 import { LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { signOut } from "@/components/AppShell";
 import { ChangeGymRow } from "@/components/phone/ChangeGym";
 import { InstallRow } from "@/components/phone/install";
+import { FootSheet } from "@/components/phone/form";
 import { AppHeader, Group, IconTile, Row } from "@/components/phone/kit";
 import { navFor } from "@/components/nav";
 import { tabsFor } from "@/components/phone/tabs";
 import { useMe } from "@/components/session";
-import { Avatar } from "@/components/ui";
+import { Avatar, Button } from "@/components/ui";
 import { ROLE_LABEL } from "@/lib/types";
 
 const SETUP = ["/app/import", "/app/billing", "/app/settings"];
@@ -21,7 +23,7 @@ const RUN: Record<string, (n: number) => string> = { "/app/approvals": (n) => `$
 
 /** Everything that has no place of its own in the bar at the bottom. */
 export default function MorePage() {
-  const me = useMe();
+  const me = useMe(), [leaving, setLeaving] = useState(false), [busy, setBusy] = useState(false);
   const inBar = tabsFor(me).map((t) => t.href);
   const items = navFor(me).filter((n) => !inBar.includes(n.href) && n.href !== "/app/account" && !(me.role === "trainer" && n.href === "/app"));
   const row = ({ href, label, icon: Icon, count }: (typeof items)[number]) => {
@@ -44,8 +46,13 @@ export default function MorePage() {
         <InstallRow />
         <ChangeGymRow />
         {me.user.isPlatformAdmin && <Row href="/admin" lead={<IconTile><ShieldCheck size={20} /></IconTile>} title="Nafaro admin" />}
-        <Row onClick={signOut} chevron={false} lead={<IconTile><LogOut size={20} /></IconTile>} title="Sign out" sub="On this phone only" />
+        <Row onClick={() => setLeaving(true)} chevron={false} lead={<IconTile><LogOut size={20} /></IconTile>} title="Sign out" sub="On this phone only" />
       </Group>
+      {leaving && (
+        <FootSheet title="Sign out of this phone?" onClose={() => setLeaving(false)} foot={<div className="space-y-2"><Button variant="danger" size="lg" className="w-full" disabled={busy} onClick={() => { setBusy(true); void signOut().finally(() => setBusy(false)); }}>{busy ? "Signing out…" : "Sign out"}</Button><Button className="w-full" disabled={busy} onClick={() => setLeaving(false)}>Stay signed in</Button></div>}>
+          <p className="pb-2 text-[16px] leading-snug text-ink-2">Next time, you&apos;ll need your password to open Nafaro here. Other phones and computers stay signed in.</p>
+        </FootSheet>
+      )}
     </>
   );
 }
