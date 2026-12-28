@@ -265,9 +265,9 @@ export const PROBLEMS = {
   easy: {
     ask: { en: "My staff aren't good with computers. Will they manage?", roman: "Staff ko computer nahi aata, chala lenge?", ur: "عملے کو کمپیوٹر نہیں آتا، کیا چلا لیں گے؟" },
     say: {
-      en: "It runs on an ordinary phone, and the daily work is three things: record a payment, send the ready messages, confirm a receipt. The screens are in English. Let your receptionist try it during the free days. On the optional setup visit our team trains the front desk at your gym.",
-      roman: "Yeh aam phone par chalta hai, aur roz ka kaam teen cheezein hain: payment record karna, tayyar messages bhejna, receipt confirm karna. Screens English mein hain. Free dinon mein apne receptionist se chala kar dekh lein. Setup visit lein to hamari team gym aa kar front desk ko sikhati hai.",
-      ur: "یہ عام فون پر چلتا ہے، اور روز کا کام تین چیزیں ہیں: ادائیگی درج کرنا، تیار میسج بھیجنا، رسید کی تصدیق کرنا۔ اسکرینیں انگریزی میں ہیں۔ مفت دنوں میں اپنے ریسیپشنسٹ سے چلا کر دیکھ لیں۔ سیٹ اپ وزٹ لیں تو ہماری ٹیم جم آ کر فرنٹ ڈیسک کو سکھاتی ہے۔",
+      en: "It runs on an ordinary phone, and the daily work is three things: record a payment, send the ready messages, confirm a receipt. The screens are in English. Let your receptionist try it during the free days. On the free setup visit our team trains the front desk at your gym.",
+      roman: "Yeh aam phone par chalta hai, aur roz ka kaam teen cheezein hain: payment record karna, tayyar messages bhejna, receipt confirm karna. Screens English mein hain. Free dinon mein apne receptionist se chala kar dekh lein. Free setup visit par hamari team gym aa kar front desk ko sikhati hai.",
+      ur: "یہ عام فون پر چلتا ہے، اور روز کا کام تین چیزیں ہیں: ادائیگی درج کرنا، تیار میسج بھیجنا، رسید کی تصدیق کرنا۔ اسکرینیں انگریزی میں ہیں۔ مفت دنوں میں اپنے ریسیپشنسٹ سے چلا کر دیکھ لیں۔ مفت سیٹ اپ وزٹ پر ہماری ٹیم جم آ کر فرنٹ ڈیسک کو سکھاتی ہے۔",
     },
     links: ["film", "demo"], next: ["visit", "language", "staff"],
     strong: [w("good with (?:computers?|phones?|technology)|computer nahi (?:aata|aati|chala\\w*)|easy|difficult|hard to (?:use|learn)|mushkil|aasa+n|asaa?n|parh[ae] likh[ae]|(?:kaise )?seekh\\w*|learn"), /کمپیوٹر نہیں|مشکل|آسان|سیکھ|پڑھے لکھے/g],
@@ -363,9 +363,9 @@ export const PROBLEMS = {
   setupTime: {
     ask: { en: "How long does it take to get going?", roman: "Shuru karne mein kitna waqt lagta hai?", ur: "شروع کرنے میں کتنا وقت لگتا ہے؟" },
     say: {
-      en: "It depends on your member list. A clean Excel sheet can go in on the first day. A paper register has to be typed first, by you or by us on the paid setup visit. Add your plans and Raast ID, and you can record payments. Keep the old register beside it until the numbers match.",
-      roman: "Yeh aap ki members ki list par hai. Saaf Excel sheet pehle hi din andar aa sakti hai. Kaghaz ka register pehle type karna hota hai, aap khud karein ya setup visit par hum. Phir plans aur Raast ID daalein aur payments record karna shuru. Jab tak hisaab mil na jaye, purana register saath rakhein.",
-      ur: "یہ آپ کی ممبرز کی فہرست پر ہے۔ صاف ایکسل شیٹ پہلے ہی دن اندر آ سکتی ہے۔ کاغذ کا رجسٹر پہلے ٹائپ کرنا ہوتا ہے، آپ خود کریں یا سیٹ اپ وزٹ پر ہم۔ پھر پلان اور راست آئی ڈی ڈالیں اور ادائیگیاں درج کرنا شروع۔ جب تک حساب مل نہ جائے، پرانا رجسٹر ساتھ رکھیں۔",
+      en: "It depends on your member list. A clean Excel sheet can go in on the first day. A paper register has to be typed first, by you or by us on the free setup visit. Add your plans and Raast ID, and you can record payments. Keep the old register beside it until the numbers match.",
+      roman: "Yeh aap ki members ki list par hai. Saaf Excel sheet pehle hi din andar aa sakti hai. Kaghaz ka register pehle type karna hota hai, aap khud karein ya free setup visit par hum. Phir plans aur Raast ID daalein aur payments record karna shuru. Jab tak hisaab mil na jaye, purana register saath rakhein.",
+      ur: "یہ آپ کی ممبرز کی فہرست پر ہے۔ صاف ایکسل شیٹ پہلے ہی دن اندر آ سکتی ہے۔ کاغذ کا رجسٹر پہلے ٹائپ کرنا ہوتا ہے، آپ خود کریں یا مفت سیٹ اپ وزٹ پر ہم۔ پھر پلان اور راست آئی ڈی ڈالیں اور ادائیگیاں درج کرنا شروع۔ جب تک حساب مل نہ جائے، پرانا رجسٹر ساتھ رکھیں۔",
     },
     links: ["demo"], next: ["import", "visit", "easy"],
     strong: [w("how long|how (?:much time|soon|fast|quickly)|kitn[aei] (?:waqt|time|din|der)"), /کتنا (?:وقت|ٹائم)|کتن[ےی] (?:دن|دیر)/g],

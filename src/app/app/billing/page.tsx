@@ -2,20 +2,20 @@
 
 import { Check, FileText } from "lucide-react";
 import Link from "next/link";
-import { CancelModal, headline, invoiceLabel, movedWhy, PayModal, subTone, useBilling } from "@/components/billing";
+import { CancelModal, headline, invoiceLabel, PayModal, subTone, useBilling } from "@/components/billing";
 import { BillingPhone } from "@/components/phone/screens/Billing";
 import { usePhone } from "@/components/phone/use-phone";
 import { Button, Empty, PageHead, Panel, PanelHead, Pill } from "@/components/ui";
 import { SUB_LABEL } from "@/lib/billing-types";
 import { addDays } from "@/lib/dates";
 import { fmtDate, fmtLongDate, num, pkr } from "@/lib/format";
-import { PLAN_LABEL, PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { PLAN_LABEL, PLANS, PRICE_TEXT } from "@/lib/pricing";
 
 export default function BillingPage() {
   return usePhone() ? <BillingPhone /> : <BillingWide />;
 }
 function BillingWide() {
-  const { v, error, owner, today, paying, setPaying, cancel, setCancel, busy, choose, restart, payOnline } = useBilling();
+  const { v, error, owner, today, paying, setPaying, cancel, setCancel, busy, restart, payOnline } = useBilling();
 
   if (error) return <><PageHead title="Billing" /><Panel><Empty title={error.message} /></Panel></>;
   if (!v) return <><PageHead title="Billing" /><Panel><p className="p-8 text-center text-sm text-ink-3" role="status">Loading…</p></Panel></>;
@@ -26,7 +26,7 @@ function BillingWide() {
       <PageHead title="Billing" sub="What you pay Nafaro. Your members' fees go straight to you and never pass through us." />
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Panel className="p-5">
-          <div className="flex flex-wrap items-center gap-2"><Pill tone={subTone[v.status]}>{SUB_LABEL[v.status]}</Pill>{v.nextPlan && <Pill>{PLAN_LABEL[v.nextPlan]} from the next invoice</Pill>}</div>
+          <div className="flex flex-wrap items-center gap-2"><Pill tone={subTone[v.status]}>{SUB_LABEL[v.status]}</Pill></div>
           <h2 className="mt-3 text-[22px] font-bold leading-tight">{h.title}</h2>
           <p className="mt-1 text-[15px] text-ink-2">{h.body}</p>
           {owner && !v.pausedReason && (
@@ -42,7 +42,8 @@ function BillingWide() {
             <>
               <p className="mt-1 font-display text-[34px] font-semibold leading-none" style={{ fontFamily: "var(--font-display)" }}>{pkr(v.estimate.amount)}</p>
               <p className="mt-2 text-sm text-ink-2">If you still have {num(v.activeMembers)} active {v.activeMembers === 1 ? "member" : "members"} that day. Members who left, are frozen or are over 30 days late don&apos;t count.</p>
-              {v.estimate.moved && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">{movedWhy(v.estimate)}</p>}
+              {v.estimate.doorFee > 0 && <p className="mt-2 text-sm text-ink-2">{pkr(v.estimate.doorFee)} of it is for the fingerprint door, because you have a machine switched on.</p>}
+              {v.periodEnd && v.estimate.plan !== v.plan && <p className="mt-2 rounded-[10px] bg-due-soft px-3 py-2 text-sm text-due">At this size your next invoice will be on {PLAN_LABEL[v.estimate.plan]}.</p>}
             </>
           ) : <p className="mt-1 text-[15px] text-ink-2">None. Your plan {v.status === "cancelled" ? "has ended" : "is cancelled"}.</p>}
         </Panel>
@@ -77,16 +78,14 @@ function BillingWide() {
 
       {v.status !== "cancelled" && (
         <Panel className="mt-4">
-          <PanelHead title="Plan" sub="Both plans have everything except the fingerprint door, which is on Standard." />
-          <div className="grid gap-3 p-5 md:grid-cols-2">
-            {(["starter", "standard"] as const).map((p) => {
-              const chosen = (v.nextPlan ?? v.plan) === p;
+          <PanelHead title="Plans" sub={`Your plan follows your active members on the day of each invoice. ${PRICE_TEXT.door}.`} />
+          <div className="grid gap-3 p-5 md:grid-cols-3">
+            {PLANS.map((p) => {
+              const yours = (v.periodEnd ? v.plan : v.estimate?.plan) === p;
               return (
-                <div key={p} className={`rounded-[14px] border p-4 ${chosen ? "border-iron" : "border-line"}`}>
-                  <p className="flex items-center gap-2 font-semibold">{PLAN_LABEL[p]} {chosen && <Pill tone="ok"><Check size={12} /> Yours</Pill>}</p>
+                <div key={p} className={`rounded-[14px] border p-4 ${yours ? "border-iron" : "border-line"}`}>
+                  <p className="flex items-center gap-2 font-semibold">{PLAN_LABEL[p]} {yours && <Pill tone="ok"><Check size={12} /> Yours</Pill>}</p>
                   <p className="mt-1 text-sm text-ink-2">{PRICE_TEXT[p]}</p>
-                  {owner && !chosen && !v.pausedReason && <Button size="sm" className="mt-3" disabled={busy || (p === "starter" && v.activeMembers > PRICING.starter.maxMembers)} onClick={() => choose(p)}>Change to {PLAN_LABEL[p]}</Button>}
-                  {!chosen && p === "starter" && v.activeMembers > PRICING.starter.maxMembers && <p className="mt-2 text-xs text-ink-3">You have {num(v.activeMembers)} active members.</p>}
                 </div>
               );
             })}

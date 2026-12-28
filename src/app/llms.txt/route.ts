@@ -1,6 +1,5 @@
 import { COMPANY } from "@/lib/company";
 import { FAQ } from "@/lib/faq";
-import { pkr } from "@/lib/format";
 import { PRICE_TEXT, PRICING } from "@/lib/pricing";
 import { FEATURES, PAGES } from "@/lib/seo";
 import { absolute } from "@/lib/site";
@@ -27,10 +26,14 @@ ${FEATURES.map((f) => `- ${f}`).join("\n")}
 
 ## Prices${PRICES_ARE_DRAFT ? " (a draft until launch, they can still change)" : ""}
 
-- Starter: ${PRICE_TEXT.starter}. Everything except the fingerprint door.
-- Standard: ${PRICE_TEXT.standard}. Any number of members, with the fingerprint door.
+- Flat prices by gym size, nothing per member.
+- Starter: ${PRICE_TEXT.starter}.
+- Standard: ${PRICE_TEXT.standard}.
+- Large: ${PRICE_TEXT.large}.
+- ${PRICE_TEXT.door}.
 - The first ${PRICING.trialDays} days are free with every feature. No card needed.
-- Setup visit: ${pkr(PRICING.setupVisit)} once, optional, free for the first 10 gyms.
+- After the trial a gym stays for at least ${PRICING.minMonths} months.
+- No setup fee: the visit, setting up Nafaro and training the staff are free on every plan. Connecting Nafaro to a fingerprint machine and door lock a gym already has installed costs ${PRICE_TEXT.machine}, after we check the model.
 - Members pay the gym directly. Nafaro never holds the money and takes no share.
 
 ## Questions gym owners ask

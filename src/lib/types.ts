@@ -119,7 +119,7 @@ export interface Me {
   staffId: string | null;
   today: string; // in the gym's time zone
   gyms: { id: string; name: string; role: Role }[];
-  subscription: { plan: "starter" | "standard"; status: "trialing" | "active" | "past_due" | "suspended" | "cancelled"; trialEndsAt: string } | null;
+  subscription: { plan: "starter" | "standard" | "large"; status: "trialing" | "active" | "past_due" | "suspended" | "cancelled"; trialEndsAt: string } | null;
   locked: string | null;
   pendingInbox: number;
   pendingApprovals: number;

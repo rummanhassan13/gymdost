@@ -33,6 +33,8 @@ curl -i "http://door.example.com/iclock/getrequest?SN=TEST1234"
 ```
 You want `403` and `REFUSED`. A `301` means something still redirects.
 
+Browsers open every `.app` address over https only, so test a door address such as `door.nafaro.app` with `curl`, not in a browser. Door machines aren't browsers and use plain http as before.
+
 ## Free plan
 
 100,000 calls a day, 10 ms of computing per call, 5 cron triggers per account (this uses one). Waiting for the app doesn't count as computing. That carries about 25 machines at one call per 30 seconds; see `docs/DOOR.md`.

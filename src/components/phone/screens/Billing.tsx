@@ -1,12 +1,12 @@
 "use client";
 import { Check, CircleAlert, CircleCheck, Clock, FileText } from "lucide-react";
 import Link from "next/link";
-import { CancelModal, headline, invoiceLabel, movedWhy, PayModal, useBilling } from "@/components/billing";
+import { CancelModal, estimateNotes, headline, invoiceLabel, PayModal, useBilling } from "@/components/billing";
 import { Button, cx } from "@/components/ui";
 import { SUB_LABEL, type Invoice } from "@/lib/billing-types";
 import { addDays } from "@/lib/dates";
 import { fmtDate, fmtLongDate, num, pkr } from "@/lib/format";
-import { PLAN_LABEL, PRICE_TEXT, PRICING } from "@/lib/pricing";
+import { PLAN_LABEL, PLANS, PRICE_TEXT } from "@/lib/pricing";
 import { Note } from "../form";
 import { AppHeader, Group, IconTile, Nothing, Row, Waiting } from "../kit";
 
@@ -19,16 +19,16 @@ function Label({ i, today }: { i: Invoice; today: string }) {
 
 /** What Nafaro costs this gym: what is owed first, then what comes next, then everything else. Cancelling stands apart at the end. */
 export function BillingPhone() {
-  const { v, error, reload, owner, today, paying, setPaying, cancel, setCancel, busy, choose, restart, payOnline } = useBilling();
+  const { v, error, reload, owner, today, paying, setPaying, cancel, setCancel, busy, restart, payOnline } = useBilling();
   if (!v) return <><AppHeader title="Billing" sub="What you pay Nafaro." />{error ? <Nothing title="Billing couldn't be loaded" body={error.message} action={<Button variant="dark" onClick={() => reload()}>Try again</Button>} /> : <Waiting />}</>;
-  const h = headline(v, today), mine = owner && !v.pausedReason;
+  const h = headline(v, today), notes = estimateNotes(v), mine = owner && !v.pausedReason;
   const back = mine && (v.status === "cancelled" || v.cancelAtPeriodEnd), leave = mine && v.status !== "cancelled" && !v.cancelAtPeriodEnd;
   const owed = v.invoices.filter((i) => i.status === "open"), rest = v.invoices.filter((i) => i.status !== "open");
   return (
     <>
       <AppHeader title="Billing">
         <div className="mt-4 rounded-[18px] bg-iron-2 p-4">
-          <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium text-white/75"><span aria-hidden className={cx("size-2 rounded-full", v.status === "active" ? "bg-[#4cc38a]" : v.status === "suspended" || v.status === "past_due" ? "bg-[#f0826e]" : "bg-marigold")} />{SUB_LABEL[v.status]}{v.nextPlan && <span>· {PLAN_LABEL[v.nextPlan]} from the next invoice</span>}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium text-white/75"><span aria-hidden className={cx("size-2 rounded-full", v.status === "active" ? "bg-[#4cc38a]" : v.status === "suspended" || v.status === "past_due" ? "bg-[#f0826e]" : "bg-marigold")} />{SUB_LABEL[v.status]}</p>
           <h2 className="mt-1.5 text-[22px] font-bold leading-tight">{h.title}</h2>
           {h.body && <p className="mt-1.5 text-[15px] leading-snug text-white/75">{h.body}</p>}
           {back && <Button variant="primary" size="lg" className="mt-4 w-full" disabled={busy} onClick={restart}>{v.status === "cancelled" ? "Start again" : "Keep Nafaro"}</Button>}
@@ -62,28 +62,24 @@ export function BillingPhone() {
               <p className="num font-display text-[28px] font-bold leading-none tracking-[-0.02em]">{pkr(v.estimate.amount)}</p>
               <p className="mt-1.5 text-[15px] font-medium">{fmtLongDate(v.estimate.on)}</p>
               <p className="mt-2 text-[14px] leading-snug text-ink-3">If you still have {num(v.activeMembers)} active {v.activeMembers === 1 ? "member" : "members"} that day. Members who left, are frozen or are over 30 days late don&apos;t count.</p>
+              {notes.door && <p className="mt-2 text-[14px] leading-snug text-ink-3">{notes.door}</p>}
             </>
           ) : <p className="text-[15px] text-ink-2">None. Your plan {v.status === "cancelled" ? "has ended" : "is cancelled"}.</p>}
         </div>
       </Group>
-      {v.estimate?.moved && <Note>{movedWhy(v.estimate)}</Note>}
+      {notes.moved && <Note>{notes.moved}</Note>}
 
       {v.status !== "cancelled" && (
-        <Group title="Plan">
-          {(["starter", "standard"] as const).map((p) => {
-            const chosen = (v.nextPlan ?? v.plan) === p, tooBig = p === "starter" && v.activeMembers > PRICING.starter.maxMembers;
-            return (
-              <div key={p} className="p-4">
-                <p className="flex items-center justify-between gap-3 text-[17px] font-semibold">{PLAN_LABEL[p]}{chosen && <span className="flex items-center gap-1.5 text-[14px] font-medium text-paid"><Check size={16} aria-hidden /> Yours</span>}</p>
-                <p className="mt-0.5 text-[15px] leading-snug text-ink-2">{PRICE_TEXT[p]}</p>
-                {!chosen && tooBig && <p className="mt-1.5 text-[14px] leading-snug text-ink-3">You have {num(v.activeMembers)} active members.</p>}
-                {mine && !chosen && <Button className="mt-3 w-full" disabled={busy || tooBig} onClick={() => choose(p)}>Change to {PLAN_LABEL[p]}</Button>}
-              </div>
-            );
-          })}
+        <Group title="Plans">
+          {PLANS.map((p) => (
+            <div key={p} className="p-4">
+              <p className="flex items-center justify-between gap-3 text-[17px] font-semibold">{PLAN_LABEL[p]}{(v.periodEnd ? v.plan : v.estimate?.plan) === p && <span className="flex items-center gap-1.5 text-[14px] font-medium text-paid"><Check size={16} aria-hidden /> Yours</span>}</p>
+              <p className="mt-0.5 text-[15px] leading-snug text-ink-2">{PRICE_TEXT[p]}</p>
+            </div>
+          ))}
         </Group>
       )}
-      {v.status !== "cancelled" && <p className="-mt-2 mb-6 px-1 text-[14px] leading-snug text-ink-3">Both plans have everything except the fingerprint door, which is on Standard.</p>}
+      {v.status !== "cancelled" && <p className="-mt-2 mb-6 px-1 text-[14px] leading-snug text-ink-3">Your plan follows your active members on the day of each invoice. {PRICE_TEXT.door}.</p>}
 
       {rest.length > 0 ? (
         <Group title={owed.length ? "Earlier invoices" : "Invoices"}>

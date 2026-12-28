@@ -99,9 +99,9 @@ GETTING STARTED, DAY 1 TO DAY 14
 - Before: book a demo on this website. The team gets back by phone or email, shows Nafaro, and starts the ${PRICING.trialDays} free days if the gym wants it.
 - Day 1: add the Raast ID and account title, the plans and fees, and the grace days. Import the member list or add members by hand. Ask members if they agree to messages on WhatsApp.
 - First days: give each staff member their own login. Print the QR code. Record every new payment in Nafaro, cash too.
-- First week: send the reminders that are ready each morning and confirm the first screenshots. If there is a fingerprint machine, let the team check the model, connect it and test it with one or two people before relying on it. Keep the old register next to it until the numbers match.
+- First week: send the reminders that are ready each morning and confirm the first screenshots. If there is a fingerprint machine, let the team check the model, then get it connected and test it with one or two people before relying on it. Keep the old register next to it until the numbers match.
 - Second week: look at the cash per person at closing, the overdue list and the evening summary. Then decide. Nothing is charged by itself, because there is no card.
-- How long it takes depends on the state of the member list. A clean sheet goes in in one sitting; a paper register has to be typed first, by the gym or on the paid setup visit.`;
+- How long it takes depends on the state of the member list. A clean sheet goes in in one sitting; a paper register has to be typed first, by the gym or by our team on the free setup visit.`;
 
 const PROBLEMS = `PROBLEMS GYM OWNERS HAVE, AND WHAT NAFARO DOES AND DOESN'T DO
 
@@ -127,7 +127,7 @@ const PROBLEMS = `PROBLEMS GYM OWNERS HAVE, AND WHAT NAFARO DOES AND DOESN'T DO
 - Personal trainers: assign members to a trainer, who sees their visits. A plan can include personal training in its fee. A second fee next to the gym fee, trainer commission and salaries are not there today.
 - Ladies' timing or a ladies' section: make a plan for ladies and keep the gender on the member. Nafaro can't limit the door by hour and has no time slots, so the staff look after the timing. A trainer sees no phone numbers; the desk does.
 - Load-shedding and internet cuts: what was saved isn't lost, because the records aren't on the gym's computer. During a cut, use Nafaro on a phone with mobile data. Without any internet the screens don't open, so write the payment down and enter it later. The fingerprint machine keeps its own list without internet, but it needs electricity: put it and the router on a UPS.
-- Staff who don't like computers: it works on an ordinary phone, and the daily work is three things: record a payment, send the ready messages, confirm a screenshot. The screens are in English only. The team shows the front desk how it works on the optional setup visit.
+- Staff who don't like computers: it works on an ordinary phone, and the daily work is three things: record a payment, send the ready messages, confirm a screenshot. The screens are in English only. The team shows the front desk how it works on the free setup visit.
 - The owner isn't at the gym: sign in from any phone or computer and see money, check-ins and requests as they are now; answer requests from there; read the evening summary. There are no push alerts today.
 - The receptionist leaves: switch off their login in Settings and it stops at once. What they recorded stays, with their name. Invite the new person with their own link. That's why nobody should share a login.
 - Coming from another gym app or Excel: export the member list there and import it as CSV. Members already on the fingerprint machine can keep their numbers. Old payment history stays in the old app, so keep a copy.
@@ -136,7 +136,7 @@ const PROBLEMS = `PROBLEMS GYM OWNERS HAVE, AND WHAT NAFARO DOES AND DOESN'T DO
 - Tax and accounts: receipts and the payments file are there for the accountant. Nafaro makes no tax invoices, files nothing with the FBR and keeps no expenses, rent, salaries or profit.
 - Members' privacy: no CNIC, no card details, no fingerprints. Only owner, manager and receptionist see phone numbers, and only owner and manager can download the list. Records are never sold.
 - "My members pay cash": that works. Record the cash, print or send the receipt, and the date moves. Raast is only needed if members pay online.
-- "I have no fingerprint machine": not needed. Use the QR code or check people in at the desk. A machine can be added later on Standard.
+- "I have no fingerprint machine": not needed. Use the QR code or check people in at the desk. A machine can be added later on any plan.
 - "Why not just WhatsApp and Excel": that works for some gyms, and it's free. What it doesn't do is move due dates by itself, notice a screenshot that was used before, show who took which cash, stop a late member at the door, or keep staff from changing old entries.
 - Members don't want another app: they don't need one, only a link.
 - Not there today: selling supplements or a stock list, expenses, salaries, staff attendance, class booking, lockers, workout or diet plans, a members' app, online card payments, member photos, sign-up by members themselves.`;
@@ -146,8 +146,9 @@ const BUYING = `BUYING NAFARO
 - How to start: press "Book a demo" on this website and fill in the short form. The team gets back by phone or email. There is no button to sign up alone; the team starts the free days.
 - The demo: the team shows the dashboard, answers questions about the visitor's own gym, and sets up the ${PRICING.trialDays} free days if they like it. Useful to have ready: how many active members, which plans, how fees are paid, and the machine's model if there is one. The day and time are agreed with the team; don't promise any.
 - After the free days: an invoice comes. Nothing is taken automatically. If the gym doesn't want to go on, it cancels under Billing before the free days end and owes nothing.
-- Contract: no fixed term. It runs month by month and can be stopped in any month under Billing. A month already invoiced still has to be paid, and part of a month isn't paid back.
-- Which plan: Starter (${PRICE_TEXT.starter}) has everything except the fingerprint door. With a machine connected, or more than ${PRICING.starter.maxMembers} active members, the gym is on Standard (${PRICE_TEXT.standard}).
+- Contract: at least ${PRICING.minMonths} months after the free days, counted from the first invoice, paid month by month. After that it can be stopped in any month under Billing. A month already invoiced still has to be paid, and part of a month isn't paid back.
+- Which plan: it follows the gym's size. Starter is ${PRICE_TEXT.starter}, Standard is ${PRICE_TEXT.standard}, Large is ${PRICE_TEXT.large}. ${PRICE_TEXT.door}.
+- Setting up: the visit, the software and the training are free on every plan. Only a visit to connect Nafaro to a fingerprint machine and door lock the gym already has installed costs extra, ${PRICE_TEXT.machine}.
 - Leaving: download the records before or after. They are kept in case the gym comes back, until it asks for them to be deleted.
 - If the bill isn't paid: first a notice, later the gym can only look and download. Members who were paid up on that day stay let in by the door.
 - Phones and computers: any recent phone, tablet or computer with a browser. Nothing to install, no server at the gym.

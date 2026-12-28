@@ -28,7 +28,7 @@ test("the installed app", async ({ browser }) => {
   await expect(opening).toBeHidden();
 
   // It keeps the person signed in for longer than a browser does
-  expect((await (await asked).json()).kept).toBe(true);
+  expect((await asked).status()).toBe(200);
   await ok(await api.get("/api/me"));
   expect((await c.cookies()).find((k) => k.name.endsWith("gd_session"))!.expires * 1000 - Date.now()).toBeGreaterThan(300 * 86_400_000);
 

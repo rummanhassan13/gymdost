@@ -28,7 +28,7 @@ export default function AdminGym() {
   const action = async (body: object, title: string) => { if (await act(() => api.post(`/api/admin/gyms/${id}/action`, body), { title })) close(); };
   const reset = doing && typeof doing === "object" ? doing.reset : null;
   const facts: [string, string][] = [
-    ["Plan", `${PLAN_LABEL[g.plan]}${g.nextPlan ? `, ${PLAN_LABEL[g.nextPlan]} next` : ""}`],
+    ["Plan", PLAN_LABEL[g.plan]],
     ["Active members", num(g.activeNow)],
     [g.currentPeriodEnd ? "Next invoice" : "Free trial ends", fmtLongDate(g.currentPeriodEnd ?? g.trialEndsAt)],
     ["Unpaid", g.owed ? pkr(g.owed) : "Nothing"],

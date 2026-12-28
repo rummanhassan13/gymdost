@@ -21,7 +21,7 @@ export interface AdminOverview {
 export interface AdminLogEntry { id: number; at: string; adminName: string; gymName: string | null; action: string; detail: string }
 export interface SupportVisit { id: string; adminName: string; reason: string; startedAt: string; expiresAt: string; endedAt: string | null }
 export interface AdminGymDetail extends AdminGym {
-  slug: string; timezone: string; suspendedReason: string; nextPlan: BillingPlan | null; cancelReason: string; currentPeriodStart: string | null; activeNow: number; emailReady: boolean;
+  slug: string; timezone: string; suspendedReason: string; cancelReason: string; currentPeriodStart: string | null; activeNow: number; emailReady: boolean;
   staff: { id: string; name: string; role: Role; active: boolean; joined: boolean; phone: string | null; email: string | null; twoStep: boolean; lastActive: string | null }[];
   invoices: Invoice[]; visits: SupportVisit[]; log: AdminLogEntry[];
   devices: { name: string; model: string; active: boolean; lastSeenAt: string | null }[];

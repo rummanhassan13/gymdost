@@ -85,7 +85,7 @@ export async function gymDetail(id: string): Promise<AdminGymDetail> {
   return withSystem(async (tx) => {
     const [g] = await tx`select * from (${GYM_ROWS(tx)}) r where id = ${id}`;
     if (!g) throw notFound("Gym");
-    const [x] = await tx`select g.slug, g.timezone, g.suspended_reason, b.next_plan, b.cancel_reason, b.current_period_start from gyms g join subscriptions b on b.gym_id = g.id where g.id = ${id}`;
+    const [x] = await tx`select g.slug, g.timezone, g.suspended_reason, b.cancel_reason, b.current_period_start from gyms g join subscriptions b on b.gym_id = g.id where g.id = ${id}`;
     return {
       ...g, ...x,
       activeNow: await countActive(tx, id),
