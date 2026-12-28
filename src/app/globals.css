@@ -144,6 +144,13 @@
 @keyframes push-leave { to { transform: translateX(100%); } }
 @keyframes wait { 50% { opacity: 0.45; } }
 @keyframes dot-bounce { from { transform: translateY(-190px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 50% { transform: translateY(60px); animation-timing-function: cubic-bezier(.1, .4, .5, 1); } to { transform: translateY(-190px); } }
+/* The bowl of the logo as a gauge, on Today. It waits while the opening animation is still on top. */
+@keyframes bowl-fill { from { stroke-dashoffset: var(--full); } }
+@keyframes bowl-dot { from { opacity: 0; transform: translateY(-150px); } }
+.bowl { transition: stroke-dasharray 500ms cubic-bezier(.2,.7,.2,1); }
+.bowl-fill { animation: bowl-fill 800ms cubic-bezier(.3,.6,.2,1) 120ms backwards; }
+.bowl-dot { animation: bowl-dot 340ms cubic-bezier(.3,.7,.3,1) 120ms backwards; }
+body:has(#nafaro-intro:not([hidden])) :is(.bowl-fill, .bowl-dot) { animation-play-state: paused; }
 .screen-in { animation: screen-in 240ms cubic-bezier(.2,.7,.2,1) backwards; }
 .fade-come { animation: fade-come 240ms ease-out backwards; }
 .fade-leave { animation: fade-leave 200ms ease-in forwards; }
@@ -154,5 +161,6 @@
 .wait { background: var(--color-line); animation: wait 1.3s ease-in-out infinite; }
 .dot-bounce { animation: dot-bounce 620ms infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .screen-in, .fade-come, .sheet-come, .push-come, .wait, .dot-bounce { animation: none; }
+  .screen-in, .fade-come, .sheet-come, .push-come, .wait, .dot-bounce, .bowl-fill, .bowl-dot { animation: none; }
+  .bowl { transition: none; }
 }

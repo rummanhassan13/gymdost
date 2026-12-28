@@ -28,6 +28,7 @@ export const feeDue = (m: Pick<Member, "price" | "credit">) => Math.max(0, m.pri
 const SENT: Record<MessageStatus, string> = {
   todo: "ready to send", opened: "opened in WhatsApp", queued: "waiting to go out", sending: "going out", sent: "sent", delivered: "delivered", read: "read", failed: "failed", skipped: "skipped", received: "received",
 };
+export const statusWords = (s: MessageStatus) => SENT[s];
 export const messageText = (m: { template: keyof typeof TEMPLATE_LABEL | null; status: MessageStatus }) => `${m.template ? TEMPLATE_LABEL[m.template] : "Message"} · ${SENT[m.status]}`;
 
 /** Who gets an automatic reminder on a given day. */
