@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "build/full-product": false,
-      "landing/nafaro-brand": false
+      "landing/nafaro-brand": false,
+      "landing/ai-chat-video": false
     }
   },
   "buildCommand": "npm run vercel-build",
