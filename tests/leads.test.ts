@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { visitLine } from "../src/lib/leads";
-import { saveLead, tellTeam, type NewLead } from "../src/server/services/leads";
+import { MAX_MAILS_A_DAY, saveLead, tellTeam, type NewLead } from "../src/server/services/leads";
 import { Client, newPhone, sql } from "./helpers/client";
 
 const rows = () => sql()`select name, gym, phone, email, city, members, source from gymdost.leads order by created_at`;
@@ -22,6 +22,10 @@ describe("a demo request", () => {
     // Broken details about the visit never cost us the request
     expect((await ask({ visit: { source: 5, click: "tiktok" } })).status).toBe(200); expect((await ask({ visit: "x" })).status).toBe(200);
     expect(visitLine({ source: "", medium: "", campaign: "", content: "", click: "", from: "", page: "/" })).toBe("");
+  });
+  it("never passes on the address of a fee link or a password link", async () => {
+    for (const page of ["/p/secretcode", "/link/secrettoken", "/app/members"]) expect((await ask({ visit: { source: "x", page } })).status).toBe(200);
+    expect((await rows()).map((r) => r.source)).toEqual(["x", "x", "x"]);
   });
   it("stays one request when it is sent again, and keeps where it first came from", async () => {
     const l: NewLead = { name: "Ali", gym: "Iron Gym", phone: `+92${newPhone().slice(1)}`, email: "", city: "", members: "", note: "", source: "instagram" };
@@ -47,6 +51,13 @@ describe("the email to the team", () => {
     process.env.LEADS_EMAIL = "team@example.com";
     await tellTeam({ ...lead, email: "" }, "changed");
     expect(mail().to).toEqual(["team@example.com"]); expect(mail()).not.toHaveProperty("reply_to"); expect(mail().subject).toMatch(/^Demo request changed/);
+  });
+  it("can't be made to look like more than one field, or to use up the day's emails", async () => {
+    await tellTeam({ ...lead, note: "Hi\nMobile: 0300 9999999" }, "new");
+    expect(mail().text).toContain("Note: Hi\n    Mobile: 0300 9999999");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (let i = 0; i < MAX_MAILS_A_DAY + 5; i++) await tellTeam(lead, "new");
+    expect(post).toHaveBeenCalledTimes(MAX_MAILS_A_DAY); expect(log).toHaveBeenCalled(); log.mockRestore();
   });
   it("never fails the request, and isn't tried when email isn't set up", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});

@@ -16,9 +16,12 @@ export function readVisit(): Visit {
   const utm = (k: string) => q.get(`utm_${k}`) ?? "";
   return {
     source: utm("source"), medium: utm("medium"), campaign: utm("campaign"), content: utm("content"),
-    click: q.has("gclid") ? "google" : q.has("fbclid") ? "facebook" : "", from: from === location.hostname ? "" : from, page: first.pathname,
+    click: q.has("gclid") ? "google" : q.has("fbclid") ? "facebook" : "", from: from === location.hostname ? "" : from, page: publicPage(first.pathname),
   };
 }
+
+/** Fee links, password links and the entrance page are secrets in themselves: somebody who began there is never reported with the address. */
+export const publicPage = (path: string) => (/^\/(?:p|link|c|d|app|admin)(?:\/|$)/.test(path) ? "" : path);
 
 /** One line for the team: "instagram / paid · campaign launch · opened /pricing first". Empty when somebody simply typed the address. */
 export const visitLine = (v: Visit) => [

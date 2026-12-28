@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { normalisePhone } from "@/lib/format";
-import { GYM_SIZES, visitLine } from "@/lib/leads";
+import { GYM_SIZES, publicPage, visitLine } from "@/lib/leads";
 import { clientIp, rateLimit } from "@/server/auth";
 import { AppError } from "@/server/errors";
 import { publicRoute, text } from "@/server/http";
@@ -9,7 +9,7 @@ import { saveLead, tellTeam } from "@/server/services/leads";
 
 /** One line of plain text, cut short instead of refused: a strange ad address must never cost us the request. */
 const line = (max: number) => z.string().transform((s) => s.replace(/[\p{C}\p{Z}<>]+/gu, " ").trim().slice(0, max)).catch("");
-const Visit = z.object({ source: line(60), medium: line(60), campaign: line(80), content: line(80), click: z.enum(["", "google", "facebook"]).catch(""), from: line(80), page: line(80) });
+const Visit = z.object({ source: line(60), medium: line(60), campaign: line(80), content: line(80), click: z.enum(["", "google", "facebook"]).catch(""), from: line(80), page: line(80).transform(publicPage) });
 
 /** The "Book a demo" form on the website. `website` is a hidden box: people leave it empty, form-filling bots don't. */
 export const POST = publicRoute(async (r) => {
