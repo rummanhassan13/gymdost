@@ -1,50 +1,22 @@
 "use client";
 import { Ban, CheckCheck, Clock, MessageCircle, Wallet } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { MemberDrawer } from "@/components/gym";
-import { ReminderModal } from "@/components/messages";
-import { RecordPaymentModal } from "@/components/payments";
-import { useCan, useCanWrite, useGym, useToday } from "@/components/session";
+import { useState } from "react";
+import { RenewalsPhone } from "@/components/phone/screens/Renewals";
+import { usePhone } from "@/components/phone/use-phone";
+import { clock, owedBy, useRenewals } from "@/components/renewals";
 import { Avatar, Button, cx, Empty, PageHead, Panel } from "@/components/ui";
-import { useApi } from "@/lib/api";
-import { addDays, diffDays } from "@/lib/dates";
+import { diffDays } from "@/lib/dates";
 import { fmtDate, fmtTime, pkr, timeAgo } from "@/lib/format";
-import { feeDue, messageText, nDays, remindedOn } from "@/lib/members";
-import type { Gym, Member } from "@/lib/types";
+import { feeDue, messageText } from "@/lib/members";
 
 const FIRST = 60;
-/** "10:00" as people say it, whatever zone the browser is in. */
-const clock = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 
-function schedule(g: Gym) {
-  const parts = [g.remindDaysBefore > 0 && `${nDays(g.remindDaysBefore)} before`, g.remindOnDay && "on the day", g.remindDaysAfter > 0 && `${nDays(g.remindDaysAfter)} after`].filter(Boolean) as string[];
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
-}
+export default function RenewalsPage() { return usePhone() ? <RenewalsPhone /> : <RenewalsWide />; }
 
-export default function RenewalsPage() {
-  const gym = useGym();
-  const today = useToday();
-  const desk = useCan("payments"), owner = useCan("admin");
-  const canWrite = useCanWrite();
-  const { data: members, error, reload } = useApi<Member[]>("/api/members");
-  const [drawer, setDrawer] = useState<string | null>(null);
-  const [remind, setRemind] = useState<string[] | null>(null);
-  const [pay, setPay] = useState<string | null>(null);
+function RenewalsWide() {
+  const { gym, today, desk, owner, canWrite, members, error, reload, when, auto, lanes, scheduled, openMember, remind, record, windows } = useRenewals();
   const [full, setFull] = useState<string | null>(null);
-  const when = schedule(gym);
-  const auto = gym.autoReminders && !!when;
-
-  const lanes = useMemo(() => {
-    const by = (s: Member["status"]) => (members ?? []).filter((m) => m.status === s).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.name.localeCompare(b.name));
-    return [
-      { key: "overdue", title: "Overdue", sub: gym.graceDays ? `Door pauses after ${nDays(gym.graceDays)}` : "Door pauses the day after", items: by("overdue"), tone: "bad" as const },
-      { key: "today", title: "Due today", sub: auto && gym.remindOnDay ? `Reminder is ready at ${clock(gym.remindTime)}` : "No automatic reminder on the day", items: by("due_today"), tone: "today" as const },
-      { key: "week", title: "Next 7 days", sub: auto && gym.remindDaysBefore ? `First reminder ${nDays(gym.remindDaysBefore)} before` : "No automatic reminder before", items: by("due_soon"), tone: "soon" as const },
-    ];
-  }, [members, gym, auto]);
-  const tomorrow = addDays(today, 1);
-  const scheduled = auto ? (members ?? []).filter((m) => remindedOn(m, tomorrow, gym)).length : 0;
 
   return (
     <>
@@ -71,9 +43,9 @@ export default function RenewalsPage() {
               <div className={cx("flex items-center justify-between gap-3 border-b px-5 py-4", lane.tone === "bad" ? "border-overdue/20 bg-overdue-soft" : lane.tone === "today" ? "border-marigold/40 bg-marigold-soft" : "border-line")}>
                 <div>
                   <h2 className="text-[17px] font-bold">{lane.title} <span className="text-ink-3">{lane.items.length}</span></h2>
-                  <p className="text-xs text-ink-2">{lane.sub} · <span className="whitespace-nowrap">{pkr(lane.items.reduce((a, m) => a + feeDue(m), 0))}</span></p>
+                  <p className="text-xs text-ink-2">{lane.sub} · <span className="whitespace-nowrap">{pkr(owedBy(lane.items))}</span></p>
                 </div>
-                {lane.items.length > 0 && desk && <Button size="sm" variant="wa" disabled={!canWrite} onClick={() => setRemind(lane.items.map((m) => m.id))}><MessageCircle size={15} /> Remind all</Button>}
+                {lane.items.length > 0 && desk && <Button size="sm" variant="wa" disabled={!canWrite} onClick={() => remind(lane.items.map((m) => m.id))}><MessageCircle size={15} /> Remind all</Button>}
               </div>
               <ul className="max-h-[62vh] flex-1 divide-y divide-line overflow-auto" aria-label={lane.title}>
                 {lane.items.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-3">Nobody here.</li>}
@@ -83,7 +55,7 @@ export default function RenewalsPage() {
                   return (
                     <li key={m.id} className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setDrawer(m.id)}>
+                        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => openMember(m.id)}>
                           <Avatar name={m.name} size={32} />
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{m.name}</span>
@@ -91,8 +63,8 @@ export default function RenewalsPage() {
                           </span>
                         </button>
                         {desk && <>
-                          <Button size="sm" variant="ghost" disabled={!canWrite || !m.optIn || !m.phone} onClick={() => setRemind([m.id])} aria-label={`Remind ${m.name}`}><MessageCircle size={16} /></Button>
-                          <Button size="sm" variant="ghost" disabled={!canWrite} onClick={() => setPay(m.id)} aria-label={`Record payment for ${m.name}`}><Wallet size={16} /></Button>
+                          <Button size="sm" variant="ghost" disabled={!canWrite || !m.optIn || !m.phone} onClick={() => remind([m.id])} aria-label={`Remind ${m.name}`}><MessageCircle size={16} /></Button>
+                          <Button size="sm" variant="ghost" disabled={!canWrite} onClick={() => record(m.id)} aria-label={`Record payment for ${m.name}`}><Wallet size={16} /></Button>
                         </>}
                       </div>
                       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 pl-11 text-xs text-ink-3">
@@ -110,9 +82,7 @@ export default function RenewalsPage() {
         </div>
       )}
 
-      <MemberDrawer memberId={drawer} onClose={() => setDrawer(null)} />
-      {remind && <ReminderModal open onClose={() => setRemind(null)} memberIds={remind} />}
-      {pay && <RecordPaymentModal open onClose={() => setPay(null)} memberId={pay} />}
+      {windows}
     </>
   );
 }
