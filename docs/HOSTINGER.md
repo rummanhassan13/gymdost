@@ -78,6 +78,8 @@ update gymdost.users set is_platform_admin = true where phone = '+923001234567' 
 3. Saving settings in Hostinger builds the zip you uploaded by hand again. So **after every change of settings there, press Run workflow on GitHub** to bring the newest version back.
 4. Optional settings, each explained in `.env.example`: `RESEND_API_KEY` and `EMAIL_FROM` (emails), `ANTHROPIC_API_KEY` (AI chat and receipt reading), `BILLING_…` (where gyms pay).
 
+5. Google: count visitors and get found, in [GOOGLE.md](GOOGLE.md).
+
 The rest of the launch list is at the end of [DEPLOY.md](DEPLOY.md).
 
 ## When something is wrong

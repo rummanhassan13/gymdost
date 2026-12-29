@@ -28,7 +28,7 @@ export const PAGES = {
     description: "What Nafaro stores about your gym and its members, how each gym's records are kept apart, and why fingerprints stay on your own machine.",
   },
   privacy: {
-    path: "/privacy", name: "Privacy policy", changed: "2026-12-28", share: sharePrivacy, shareAlt: "Nafaro. Privacy, in plain words.",
+    path: "/privacy", name: "Privacy policy", changed: "2026-12-29", share: sharePrivacy, shareAlt: "Nafaro. Privacy, in plain words.",
     title: "Privacy policy | Nafaro",
     description: "What Nafaro keeps about gyms, their staff, their members and visitors to this website, why we keep it, and what you can ask us to do with it.",
   },

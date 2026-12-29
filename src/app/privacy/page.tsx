@@ -36,10 +36,14 @@ export default function PrivacyPage() {
             "The gym's Nafaro plan, invoices and transfer IDs",
             "People who ask for a demo on our website: name, number, gym, email, city and number of members if they give them, and which ad, website or page brought them",
           ]),
-          "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. There are no advertising or tracking cookies.",
+          "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. The public pages of our website also have cookies from Google Analytics, explained below. There are no advertising cookies, and nothing from Google runs on the dashboard, the sign-in pages, members' fee pages or the check-in page.",
         ] },
         { h: "What we use it for", p: [
           "To run Nafaro for the gym: memberships, fees, messages, receipts and the door. To keep accounts safe, bill gyms, answer questions and fix problems. We don't sell personal information, and we don't use members' details for advertising.",
+        ] },
+        { h: "Counting visits to our website", p: [
+          "On the public pages of our website we use Google Tag Manager and Google Analytics, to see how many people visit, which pages they open, and which ad or website brought them. Google gets the address of the page, the website you came from, your type of phone or computer and browser, and your internet address, from which it works out roughly where you are. It is also told when somebody has asked for a demo, but not who. What you type in the form or the chat is not sent to it.",
+          "To tell one visitor from another, Google Analytics keeps cookies in your browser for up to 2 years. You can delete or block them in your browser's settings, and the website works the same without them. Google may keep this information outside Pakistan, and its own privacy policy applies as well. [Lawyer to confirm whether visitors have to be asked first.]",
         ] },
         { h: "The chat on our website", p: [
           "Your messages and the answers are used to write the next answer, and we don't save them: they are not in our database or our logs. When AI answers are switched on, what you type and the earlier messages of that chat are sent to Anthropic, the company that makes the AI Claude, which writes the answer. Anthropic says that it doesn't train its AI on messages sent this way unless we agree to it, and that it deletes them within 30 days, or later if the law or a check for misuse needs that. When AI answers are off, our own software picks a written answer and nothing is sent on.",
@@ -55,6 +59,7 @@ export default function PrivacyPage() {
           "If email is switched on, a company that sends email gets the address and the text of messages such as password resets, invoices and requests for a demo.",
           "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID. [Confirm before launch whether this is on.]",
           "If AI answers are switched on in our website's chat, Anthropic gets what visitors type there. The chat has nothing from any gym's records to pass on.",
+          "Google counts visits to the public pages of our website, as explained above. It gets nothing from any gym's records.",
           "We give information to authorities only when the law requires it.",
           "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
         ] },

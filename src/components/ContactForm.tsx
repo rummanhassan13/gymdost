@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { api, ApiError } from "@/lib/api";
 import { displayPhone, normalisePhone } from "@/lib/format";
+import { countDemoRequest } from "@/lib/google";
 import { GYM_SIZES, readVisit } from "@/lib/leads";
 
 type Problems = Partial<Record<"name" | "phone" | "gym" | "email", string>>;
@@ -61,7 +62,7 @@ export function ContactForm() {
         setProblems(p); setError("");
         if (first) return (form.elements.namedItem(first) as HTMLInputElement).focus();
         setBusy(true);
-        try { await api.post("/api/leads", { ...f, visit: readVisit() }); setSent({ name: f.name, phone: f.phone, email: f.email }); } catch (x) {
+        try { await api.post("/api/leads", { ...f, visit: readVisit() }); countDemoRequest(); setSent({ name: f.name, phone: f.phone, email: f.email }); } catch (x) {
           setError(x instanceof ApiError ? x.message : "Something went wrong. Try again.");
         }
         setBusy(false);
