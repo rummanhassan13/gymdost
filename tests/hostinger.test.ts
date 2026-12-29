@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { onHostinger } from "../scripts/build.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -44,6 +45,10 @@ describe("putting Nafaro on Hostinger", () => {
       rmSync(join(dir, "privacy.html")); expect(() => launchCheck({ dir, url: "https://x.example", log })).toThrow(/no page for \/privacy/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
     expect(blanksIn("<a>[Lawyer to confirm.]</a> [1] [x]")).toEqual(["[Lawyer to confirm.]"]);
+  });
+  it("does the whole live build when Hostinger picks the usual script", () => {
+    expect(["/home/u123456789/domains/nafaro.app/hbuilds/source", "/home/u1/domains/x.hostingersite.com/nodejs", "/srv/hbuilds/source"].map(onHostinger)).toEqual([true, true, true]);
+    expect(["/home/user/gymdost", "/home/runner/work/gymdost/gymdost", "/app", "/home/ubuntu/domains/x"].map(onHostinger)).toEqual([false, false, false, false]);
   });
   it("knows the launch address from a trial address", () => {
     expect(["https://nafaro.app", "https://www.nafaro.app", "https://nafaro.app.example.com", "https://green-cat.hostingersite.com", "nonsense"].map(isLaunchAddress)).toEqual([true, true, false, false, false]);

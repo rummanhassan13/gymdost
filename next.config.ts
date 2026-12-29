@@ -63,6 +63,11 @@ const nextConfig: NextConfig = {
       ...["/link/:path*", "/p/:path*"].map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
     ];
   },
+  /*
+   * Turbopack runs Tailwind in separate programs and talks to them over 127.0.0.1, which Hostinger blocks. Threads need no connection.
+   * "force", because plain "workerThreads" quietly goes back to separate programs on newer versions of Node 24.
+   */
+  experimental: process.env.BUILD_STANDALONE === "1" ? { turbopackPluginRuntimeStrategy: "forceWorkerThreads" } : {},
   turbopack: {
     rules: {
       "*.css": {

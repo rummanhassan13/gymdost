@@ -29,7 +29,7 @@ There are no tables to make: the first deployment makes them.
    - **Trying it first:** press **Continue with temporary domain**.
 
    Then press **Upload your files** and choose the zip.
-3. Build settings: framework **Next.js**, Node **22**, package manager **npm**, output folder `.next`, build script **`build:hostinger`**. The last one matters: the usual `build` leaves the database empty.
+3. Build settings: framework **Next.js**, Node **22**, package manager **npm**, output folder `.next`, build script `build` or `build:hostinger`: on Hostinger both do the same, which is set up the database, build the site and check it.
 4. Environment variables: fill in these eight. Remove any other name that Hostinger adds by itself.
 
 | Name | Value |
@@ -97,7 +97,9 @@ The rest of the launch list is at the end of [DEPLOY.md](DEPLOY.md).
 | "The old version still answers" | In hPanel open the menu next to Redeploy and press **Restart** |
 | The new version is broken | In hPanel press **Redeploy** with the previous files. It builds the version you uploaded by hand |
 | FTP doesn't work at all | Download the zip as in step 3 and upload it in hPanel: **Deployments → Redeploy → Upload new files** |
-| 403 on every page | The build script wasn't `build:hostinger`. Change it and deploy again |
+| The build failed | Read the last lines of its log. For a new zip: **Deployments → Redeploy** (or **Deployment settings**) **→ Upload new files → Save and redeploy**. *Use previous files* builds the old zip again. The settings stay |
+| "could not connect to Turbopack" in the log | That zip is from before 30 December 2026, 3 AM. Take the newest one |
+| 403 on every page | The output folder isn't `.next`, or the build script is neither `build` nor `build:hostinger`. Change it and deploy again |
 
 ## What to know about FTP here
 
