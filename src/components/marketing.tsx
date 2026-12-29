@@ -94,7 +94,7 @@ function SiteFooter() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-white/10 px-5 py-4 text-center text-[13px] text-[#9dabaf] sm:pr-44">© {new Date().getFullYear()} {COMPANY.legalName} · Prices and policies are drafts until launch.</p>
+      <p className="border-t border-white/10 px-5 py-4 text-center text-[13px] text-[#9dabaf] sm:pr-44">© {new Date().getFullYear()} {COMPANY.legalName}</p>
     </footer>
   );
 }
@@ -107,17 +107,14 @@ export function Section({ id, children, className = "" }: { id?: string; childre
   );
 }
 
-/** A long document such as the privacy policy, with its "still a draft" note always in view at the top. */
+/** A long document such as the privacy policy. */
 export function LegalPage({ title, intro, sections }: { title: string; intro: string; sections: { h: string; p: ReactNode[] }[] }) {
   return (
     <SitePage>
       <PageTop title={title}>{intro}</PageTop>
         <Section className="py-12 md:py-16">
           <div className="max-w-[760px]">
-            <p role="note" className="rounded-[14px] border border-marigold bg-marigold-soft px-5 py-4 text-[15px] text-due">
-              <span className="font-semibold">Draft, to be reviewed by a lawyer.</span> Parts in [square brackets] still have to be filled in by the company.
-            </p>
-            <p className="mt-6 text-[15px] text-ink-3">Takes effect: {COMPANY.policyDate}</p>
+            <p className="text-[15px] text-ink-3">Takes effect: {COMPANY.policyDate}</p>
             {sections.map((s) => (
               <section key={s.h} className="mt-9">
                 <h2 className="text-[22px] font-bold">{s.h}</h2>

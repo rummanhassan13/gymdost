@@ -35,7 +35,7 @@ describe("putting Nafaro on Hostinger", () => {
   it("doesn't let blanks out on nafaro.app without somebody knowing", () => {
     const dir = mkdtempSync(join(tmpdir(), "pages-")), said: string[] = [], log = (s: string) => { said.push(s); };
     try {
-      for (const f of ["index", "pricing", "security", "privacy", "terms"]) writeFileSync(join(dir, `${f}.html`), "<p>All filled in</p><script>var a=[\"not a blank\"]</script>");
+      for (const f of ["index", "pricing", "security", "privacy", "terms", "get-app"]) writeFileSync(join(dir, `${f}.html`), "<p>All filled in</p><script>var a=[\"not a blank\"]</script>");
       launchCheck({ dir, url: "https://nafaro.app", allow: false, log }); expect(said.pop()).toMatch(/no blanks/);
       writeFileSync(join(dir, "terms.html"), "<p>Contact: <!-- -->[registered address]<!-- -->, phone [contact phone]</p>");
       expect(() => launchCheck({ dir, url: "https://nafaro.app", allow: false, log })).toThrow(/build stops/);

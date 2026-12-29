@@ -4,7 +4,7 @@ The app runs on Hostinger, the data is in Supabase, pictures are in Cloudflare R
 
 Keep the values from steps 1 and 2 in a private note. Never put them in this repository, a chat or an email: the repository is public.
 
-**Before the launch use Hostinger's temporary address.** Search engines are asked to stay away from every address except nafaro.app.
+**Going straight to nafaro.app?** Follow the steps as they are, and wherever they say *your address*, use `https://nafaro.app`. Step 3 says how to choose the domain. **Want to try it quietly first?** Use Hostinger's temporary address, and move later with step 6. Search engines are asked to stay away from every address except nafaro.app, and Google Analytics counts only there.
 
 ## 1. Supabase: the database
 
@@ -24,14 +24,18 @@ There are no tables to make: the first deployment makes them.
 ## 3. Hostinger: make the app once
 
 1. Get the zip. On GitHub: **Actions → Hostinger →** the newest run **→ Artifacts → nafaro-for-hostinger**.
-2. In hPanel: **Websites → Add website → Web app → Upload your files**. Take the temporary address and choose the zip.
+2. In hPanel: **Websites → Add website → I need a new site → Web app**. Choose the address:
+   - **nafaro.app:** pick it from the list of your domains. If Hostinger says the domain is already connected to a site, an empty or older website holds it. Look at what is in that website and download anything you need, then remove the website in **Websites** and leave **Delete email service** *unticked*, so mailboxes stay. Then add the web app again.
+   - **Trying it first:** press **Continue with temporary domain**.
+
+   Then press **Upload your files** and choose the zip.
 3. Build settings: framework **Next.js**, Node **22**, package manager **npm**, output folder `.next`, build script **`build:hostinger`**. The last one matters: the usual `build` leaves the database empty.
 4. Environment variables: fill in these eight. Remove any other name that Hostinger adds by itself.
 
 | Name | Value |
 | --- | --- |
 | `DATABASE_URL` | From step 1 |
-| `APP_URL` | The temporary address with `https://`, nothing after the name |
+| `APP_URL` | `https://nafaro.app`, or the temporary address with `https://`. Nothing after the name, not even a slash |
 | `APP_SECRET` | A new random text of 48 letters and numbers, from any password maker. **Note it and never change it** |
 | `GATEWAY_SECRET` | Another random text of 48 letters and numbers |
 | `R2_ACCOUNT_ID` | From step 2 |
@@ -40,6 +44,7 @@ There are no tables to make: the first deployment makes them.
 | `R2_SECRET_ACCESS_KEY` | From step 2 |
 
 5. Press **Deploy**. Then open `https://your-address/api/health`. `{"ok":true}` means the app runs and reaches its database.
+6. On nafaro.app only: a domain that was just connected can take up to 24 hours to work everywhere. Browsers open `.app` addresses only over https, so the page stays closed until Hostinger has put the SSL certificate on. It does that by itself; see **Security → SSL** if it takes long.
 
 If the build stops, its log says why in plain words, for example which setting is missing.
 
@@ -71,14 +76,16 @@ update gymdost.users set is_platform_admin = true where phone = '+923001234567' 
 
 3. Open `https://your-address/admin` and turn on 2-step login when it asks.
 
-## 6. The launch on nafaro.app
+## 6. Moving from the temporary address to nafaro.app
 
-1. Fill in the company details in `src/lib/company.ts` and the notes in square brackets on `/privacy` and `/terms`. On nafaro.app the build stops while any are left and lists them. (`PUBLISH_WITH_BLANKS` set to `1`, in Hostinger and as a repository **variable** on GitHub, publishes anyway.)
-2. Connect the domain in hPanel. Change `APP_URL` to `https://nafaro.app` in Hostinger **and** in the GitHub secret.
+Skip 1 and 2 if you chose nafaro.app in step 3.
+
+1. In hPanel: **Websites**, the **⋮** beside the app, **Connect domain**, nafaro.app.
+2. Change `APP_URL` to `https://nafaro.app` in Hostinger **and** in the GitHub secret.
 3. Saving settings in Hostinger builds the zip you uploaded by hand again. So **after every change of settings there, press Run workflow on GitHub** to bring the newest version back.
-4. Optional settings, each explained in `.env.example`: `RESEND_API_KEY` and `EMAIL_FROM` (emails), `ANTHROPIC_API_KEY` (AI chat and receipt reading), `BILLING_…` (where gyms pay).
-
-5. Google: count visitors and get found, in [GOOGLE.md](GOOGLE.md).
+4. The address, phone and tax number of the company are empty in `src/lib/company.ts` and show nowhere. Fill them in there when you have them. A build for nafaro.app stops if a note in [square brackets] is left on a public page.
+5. Optional settings, each explained in `.env.example`: `RESEND_API_KEY` and `EMAIL_FROM` (emails), `ANTHROPIC_API_KEY` (AI chat and receipt reading), `BILLING_…` (where gyms pay).
+6. Google: count visitors and get found, in [GOOGLE.md](GOOGLE.md).
 
 The rest of the launch list is at the end of [DEPLOY.md](DEPLOY.md).
 

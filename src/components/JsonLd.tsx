@@ -18,7 +18,7 @@ const ORGANIZATION = {
 };
 const WEBSITE = { "@type": "WebSite", "@id": id("website"), name: "Nafaro", url: absolute("/"), inLanguage: "en", publisher: { "@id": id("organization") } };
 
-/* No ratings or reviews: there are none yet. No prices either, because they are a draft until launch; add `offers` when they are final. */
+/* No ratings or reviews: there are none yet. No prices yet either: they can go in as `offers`. */
 const HOME = [
   {
     "@type": "SoftwareApplication", "@id": id("software"), name: "Nafaro", url: absolute("/"), description: PAGES.home.description,

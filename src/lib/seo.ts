@@ -9,7 +9,7 @@ import { PRODUCT } from "./product";
 
 /**
  * The public pages as search engines and link previews see them. Titles up to 60 characters, descriptions 120 to 155.
- * No prices in here while they are a draft. `changed` is the day the page last said something new: update it by hand, it goes into the sitemap.
+ * No prices in here, so a price change needs no new texts. `changed` is the day the page last said something new: update it by hand, it goes into the sitemap.
  */
 export const PAGES = {
   home: {
@@ -23,17 +23,17 @@ export const PAGES = {
     description: `What Nafaro costs: one flat monthly price for your gym's size, nothing per member and no setup fee. ${PRICING.trialDays} days free with every feature, no card needed.`,
   },
   security: {
-    path: "/security", name: "How we protect your data", changed: "2026-12-24", share: shareSecurity, shareAlt: "Nafaro. Your members' data stays yours.",
+    path: "/security", name: "How we protect your data", changed: "2026-12-30", share: shareSecurity, shareAlt: "Nafaro. Your members' data stays yours.",
     title: "How we protect your gym's data | Nafaro",
     description: "What Nafaro stores about your gym and its members, how each gym's records are kept apart, and why fingerprints stay on your own machine.",
   },
   privacy: {
-    path: "/privacy", name: "Privacy policy", changed: "2026-12-29", share: sharePrivacy, shareAlt: "Nafaro. Privacy, in plain words.",
+    path: "/privacy", name: "Privacy policy", changed: "2026-12-30", share: sharePrivacy, shareAlt: "Nafaro. Privacy, in plain words.",
     title: "Privacy policy | Nafaro",
     description: "What Nafaro keeps about gyms, their staff, their members and visitors to this website, why we keep it, and what you can ask us to do with it.",
   },
   terms: {
-    path: "/terms", name: "Terms of service", changed: "2026-12-29", share: shareTerms, shareAlt: "Nafaro. The terms, in plain words.",
+    path: "/terms", name: "Terms of service", changed: "2026-12-30", share: shareTerms, shareAlt: "Nafaro. The terms, in plain words.",
     title: "Terms of service | Nafaro",
     description: "The terms between Nafaro and your gym in plain words: the free trial, invoices, how to cancel, and what happens to your records when you leave.",
   },

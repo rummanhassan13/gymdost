@@ -85,7 +85,7 @@ export default function SecurityPage() {
               <h2 className="mt-8 text-[24px] font-bold leading-tight md:text-[26px]">When our team looks at your gym</h2>
               <p className="mt-3 text-ink-2">To help you, someone at Nafaro can look inside your gym for an hour at a time, after writing down why. They can&apos;t change anything. You see every visit in Settings and can end one yourself.</p>
               <h2 className="mt-8 text-[24px] font-bold leading-tight md:text-[26px]">Privacy policy and terms</h2>
-              <p className="mt-3 text-ink-2">Read the <Link href="/privacy" className="font-medium text-ink underline">privacy policy</Link> and the <Link href="/terms" className="font-medium text-ink underline">terms of service</Link>. Both are drafts until a lawyer has reviewed them.</p>
+              <p className="mt-3 text-ink-2">Read the <Link href="/privacy" className="font-medium text-ink underline">privacy policy</Link> and the <Link href="/terms" className="font-medium text-ink underline">terms of service</Link>.</p>
             </div>
           </div>
         </Section>

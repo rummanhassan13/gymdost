@@ -76,4 +76,4 @@ Never commit real settings, people or phone numbers: this repository is public. 
 
 - **Automatic WhatsApp.** Staff send each message with one tap. The place for a provider is `delivery()` in `src/server/services/messages.ts`.
 - **Online card payments from gyms.** Owners pay by transfer. The place for a payment company is `src/server/billing/provider.ts`.
-- **Company details.** `src/lib/company.ts` still has blanks. The build for nafaro.app stops until they are filled in.
+- **Address, phone and tax number.** They are empty in `src/lib/company.ts`, so they show nowhere. Fill them in there and they appear on the policies and invoices.

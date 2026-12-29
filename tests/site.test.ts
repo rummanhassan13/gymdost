@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { deleteGym } from "../scripts/delete-gym";
+import { COMPANY } from "../src/lib/company";
 import { FAQ } from "../src/lib/faq";
 import { FILM } from "../src/lib/film";
 import { PLANS, PRICE_TEXT, PRICING } from "../src/lib/pricing";
@@ -43,8 +44,12 @@ describe("the website", () => {
     for (const p of PLANS) { expect(terms).toContain(PRICE_TEXT[p]); expect(pricing).toContain(`PKR ${PRICING[p].monthly.toLocaleString("en-PK")}`); }
     expect(pricing).toContain(PRICE_TEXT.machine); expect(pricing).toContain("no setup fee"); expect(pricing).not.toMatch(/install (?:and set up )?a fingerprint/);
   });
-  it("marks the privacy policy and terms as drafts", async () => {
-    for (const p of ["/privacy", "/terms"]) expect((await page(p)).text).toContain("Draft, to be reviewed by a lawyer.");
+  it("shows finished policies: no notes, no blanks, and nothing left hanging where a detail is missing", async () => {
+    for (const p of [...PAGES, "/get-app"]) {
+      const { text } = await page(p);
+      for (const bad of [/\[[A-Za-z][^\][]{3,}\]/, /lawyer|\bdraft/i, /undefined|\bnull\b/]) expect(text, `${p} ${bad}`).not.toMatch(bad);
+    }
+    for (const p of ["/privacy", "/terms"]) { const { text } = await page(p); expect(text).toContain(`Takes effect: ${COMPANY.policyDate}`); expect(text).toContain("Contact: Nexify Ventures. Email info@nafaro.app."); expect(text).not.toMatch(/,\s*[.,]|\.\.|\(\s*\)|: \.|phone\s*\./i); }
   });
 });
 
@@ -107,10 +112,10 @@ describe("search engines and AI assistants", () => {
       for (const u of [film.contentUrl, film.thumbnailUrl]) expect((await fetch(u.replace(SITE, BASE()), { method: "HEAD" })).status, u).toBe(200);
     }
   });
-  it("get the same facts in llms.txt, with the prices marked as a draft", async () => {
+  it("get the same facts in llms.txt, with the prices", async () => {
     const r = await fetch(`${BASE()}/llms.txt`), t = await r.text();
     expect(r.headers.get("content-type")).toContain("text/plain");
-    expect(t).toMatch(/^# Nafaro\n\n> /); expect(t).toContain(PRICE_TEXT.starter); expect(t).toContain("a draft until launch"); expect(t).toContain("info@nafaro.app");
+    expect(t).toMatch(/^# Nafaro\n\n> /); expect(t).toContain(PRICE_TEXT.starter); expect(t).not.toMatch(/draft/i); expect(t).toContain("info@nafaro.app");
     for (const f of FAQ) expect(t).toContain(f.a);
     for (const p of PAGES.slice(1)) expect(t).toContain(`(${SITE}${p})`);
     expect(t).not.toMatch(/undefined|\[object|\[(registered|contact|name)/);

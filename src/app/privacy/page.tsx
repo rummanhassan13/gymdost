@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/JsonLd";
 import { LegalPage } from "@/components/marketing";
-import { COMPANY as C } from "@/lib/company";
+import { COMPANY as C, CONTACT, said } from "@/lib/company";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta("privacy");
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <><JsonLd page="privacy" />
     <LegalPage
       title="Privacy policy"
-      intro={`This explains what Nafaro keeps about gyms, their staff and their members, why, and what you can ask us to do with it. Nafaro is run by ${C.legalName}, ${C.address}.`}
+      intro={`This explains what Nafaro keeps about gyms, their staff and their members, why, and what you can ask us to do with it. Nafaro is run by ${said(C.legalName, C.address)}.`}
       sections={[
         { h: "Who decides what", p: [
           "Each gym decides which members it records in Nafaro and why. For member records the gym is in charge, and we keep and process them only to run Nafaro for that gym.",
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         ] },
         { h: "Counting visits to our website", p: [
           "On the public pages of our website we use Google Tag Manager and Google Analytics, to see how many people visit, which pages they open, and which ad or website brought them. Google gets the address of the page, the website you came from, your type of phone or computer and browser, and your internet address, from which it works out roughly where you are. It is also told when somebody has asked for a demo, but not who. What you type in the form or the chat is not sent to it.",
-          "To tell one visitor from another, Google Analytics keeps cookies in your browser for up to 2 years. You can delete or block them in your browser's settings, and the website works the same without them. Google may keep this information outside Pakistan, and its own privacy policy applies as well. [Lawyer to confirm whether visitors have to be asked first.]",
+          "To tell one visitor from another, Google Analytics keeps cookies in your browser for up to 2 years. You can delete or block them in your browser's settings, and the website works the same without them. Google may keep this information outside Pakistan, and its own privacy policy applies as well.",
         ] },
         { h: "The chat on our website", p: [
           "Your messages and the answers are used to write the next answer, and we don't save them: they are not in our database or our logs. When AI answers are switched on, what you type and the earlier messages of that chat are sent to Anthropic, the company that makes the AI Claude, which writes the answer. Anthropic says that it doesn't train its AI on messages sent this way unless we agree to it, and that it deletes them within 30 days, or later if the law or a check for misuse needs that. When AI answers are off, our own software picks a written answer and nothing is sent on.",
@@ -57,32 +57,32 @@ export default function PrivacyPage() {
         { h: "Who else handles it", p: [
           `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
           "If email is switched on, a company that sends email gets the address and the text of messages such as password resets, invoices and requests for a demo.",
-          "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID. [Confirm before launch whether this is on.]",
+          "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID.",
           "If AI answers are switched on in our website's chat, Anthropic gets what visitors type there. The chat has nothing from any gym's records to pass on.",
           "Google counts visits to the public pages of our website, as explained above. It gets nothing from any gym's records.",
           "We give information to authorities only when the law requires it.",
-          "Some of these companies keep data outside Pakistan. [Lawyer to confirm what has to be said about this.]",
+          "Some of these companies keep data outside Pakistan.",
         ] },
         { h: "How it is protected", p: [
           `The database keeps each gym's records apart. Connections to Nafaro are encrypted, passwords are stored scrambled, and each role sees only what it needs. The company that hosts our database encrypts it on disk.${C.backupsOn ? " A backup is made every night." : ""}`,
           "One connection is weaker: fingerprint machines can only talk to our gateway over an unencrypted connection. It carries member numbers, names and scan times.",
           "Our own team can look inside a gym for an hour at a time, after writing a reason, and can't change anything. The owner sees every visit.",
-          "No system is perfectly safe. If something goes wrong that affects your information, we'll tell the gyms involved [and the authorities, within the time the law sets].",
+          "No system is perfectly safe. If something goes wrong that affects your information, we'll tell the gyms involved.",
         ] },
         { h: "How long we keep it", p: [
           "Gym and member records stay while the gym uses Nafaro, and after its plan ends, so it can come back or export them. When the owner asks us to delete the gym, we delete its records, receipt pictures and the accounts of people who only worked there.",
-          "We keep our own invoices for as long as tax and company law requires [number of years].",
-          C.backupsOn ? "Deleted records can stay in backups for a short time until those are replaced [number of days]." : "[If backups are kept: how long deleted records stay in them.]",
-          "Requests from our website form are kept for [number of months].",
+          "We keep our own invoices for as long as tax and company law requires.",
+          ...(C.backupsOn ? ["Deleted records can stay in backups for a short time, until those are replaced."] : []),
+          "Requests from our website form stay until we delete them. Write to us if you want yours deleted sooner.",
         ] },
         { h: "What you can ask for", p: [
           "If you are a gym member, ask your gym to see, correct or delete what it has about you. If it doesn't answer, write to us and we'll pass it on.",
-          `Owners can download the gym's records at any time under Settings. Owners, staff and people who used our website form can write to ${C.privacyContact} at ${C.email} to see, correct or delete their information.`,
+          `Owners can download the gym's records at any time under Settings. Owners, staff and people who used our website form can write to us at ${C.email} to see, correct or delete their information.`,
         ] },
-        { h: "Children", p: ["Some gyms have members under 18. The gym is responsible for having a parent's or guardian's agreement. [Lawyer to confirm.]"] },
+        { h: "Children", p: ["Some gyms have members under 18. The gym is responsible for having a parent's or guardian's agreement."] },
         { h: "Changes and contact", p: [
           "If we change this policy in a way that matters, we'll tell gym owners before it takes effect.",
-          `Contact: ${C.legalName}, ${C.address}. Email ${C.email}, phone ${C.phone}.`,
+          CONTACT,
         ] },
       ]}
     /></>

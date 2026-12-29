@@ -17,14 +17,12 @@ import { type Lang, LINKS, NEVER, type Text, type TopicDef, w } from "./topic";
 export type { Lang } from "./topic";
 export type Topic = keyof typeof TOPICS;
 
-/** Turn off once the owner of the business has confirmed the prices in pricing.ts. */
-export const PRICES_ARE_DRAFT = true as boolean;
+/** On while the prices in pricing.ts may still change before gyms pay them. The owner of the business settled them on 29 December 2026. */
+export const PRICES_ARE_DRAFT = false as boolean;
 
 const faq = (q: RegExp) => FAQ.find((f) => q.test(f.q))?.a ?? "";
 /** The same without its opening "No." or "Yes.": people ask about one thing in many ways, and it would answer the wrong one. */
 const fact = (q: RegExp) => faq(q).replace(/^(?:No|Yes)\. /, "");
-/** Company details still in [square brackets] haven't been filled in, so nobody is told them. */
-export const filled = (v: string) => (v.startsWith("[") ? "" : v);
 const { starter, standard, large, machineSetup, trialDays, payWithinDays, suspendAfterDays } = PRICING;
 const auto = PRODUCT.autoMessages;
 
@@ -322,9 +320,9 @@ const TOPICS = {
   },
   contact: {
     say: {
-      en: `Fill in the Book a demo form and our team will get back to you by phone or email.${filled(COMPANY.phone) ? ` You can also reach us on ${COMPANY.phone}.` : ""}${filled(COMPANY.email) ? ` Our email is ${COMPANY.email}.` : ""} Please don't type your number in this chat: we don't save what's written here.`,
-      roman: `Book a demo ka form bhar dein, hamari team phone ya email par rabta karegi.${filled(COMPANY.phone) ? ` Hamara number ${COMPANY.phone} hai.` : ""}${filled(COMPANY.email) ? ` Email ${COMPANY.email} par bhi likh sakte hain.` : ""} Apna number is chat mein na likhein, yahan likhi baatein hum save nahi karte.`,
-      ur: `Book a demo کا فارم بھر دیں، ہماری ٹیم فون یا ای میل پر رابطہ کرے گی۔${filled(COMPANY.phone) ? ` ہمارا نمبر ${COMPANY.phone} ہے۔` : ""}${filled(COMPANY.email) ? ` ای میل ${COMPANY.email} پر بھی لکھ سکتے ہیں۔` : ""} اپنا نمبر اس چیٹ میں نہ لکھیں، یہاں لکھی باتیں ہم محفوظ نہیں کرتے۔`,
+      en: `Fill in the Book a demo form and our team will get back to you by phone or email.${COMPANY.phone ? ` You can also reach us on ${COMPANY.phone}.` : ""}${COMPANY.email ? ` Our email is ${COMPANY.email}.` : ""} Please don't type your number in this chat: we don't save what's written here.`,
+      roman: `Book a demo ka form bhar dein, hamari team phone ya email par rabta karegi.${COMPANY.phone ? ` Hamara number ${COMPANY.phone} hai.` : ""}${COMPANY.email ? ` Email ${COMPANY.email} par bhi likh sakte hain.` : ""} Apna number is chat mein na likhein, yahan likhi baatein hum save nahi karte.`,
+      ur: `Book a demo کا فارم بھر دیں، ہماری ٹیم فون یا ای میل پر رابطہ کرے گی۔${COMPANY.phone ? ` ہمارا نمبر ${COMPANY.phone} ہے۔` : ""}${COMPANY.email ? ` ای میل ${COMPANY.email} پر بھی لکھ سکتے ہیں۔` : ""} اپنا نمبر اس چیٹ میں نہ لکھیں، یہاں لکھی باتیں ہم محفوظ نہیں کرتے۔`,
     },
     links: ["demo"], next: ["demo", "price", "trial"],
     strong: [w("contact|call me|(?:aap|ap) ka number|apna number|number (?:do|de|dein|dedo|bhej\\w*|dain)|whats ?app number|phone number|your number|email|talk to|speak to|raa?bta|baat karni|human|team|address|office|support|helpline"), /رابطہ|فون نمبر|بات کرنی|آپ کا نمبر|واٹس ?ایپ نمبر|ای میل|دفتر/g],

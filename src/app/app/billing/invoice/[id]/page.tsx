@@ -35,7 +35,7 @@ export default function InvoicePage() {
       </div>}
       <div id="invoice" className="mx-auto max-w-[720px] rounded-[var(--radius-card)] border border-line bg-paper p-6 max-sm:p-5 md:p-10">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div><Logo /><p className="mt-2 text-sm text-ink-3">{COMPANY.legalName}<br />{COMPANY.address}<br />{COMPANY.taxNumber}</p></div>
+          <div><Logo /><p className="mt-2 text-sm text-ink-3">{[COMPANY.legalName, COMPANY.address, COMPANY.taxNumber, COMPANY.email].filter(Boolean).map((x) => <span key={x} className="block">{x}</span>)}</p></div>
           <div className="text-right max-sm:w-full max-sm:text-left"><p className="font-display text-[24px] font-extrabold tracking-[-0.028em]" role="heading" aria-level={phone ? 2 : 1}>Invoice</p><p className="text-sm text-ink-2">{i.number}<br />{fmtLongDate(i.issuedAt)}</p><p className="mt-1 text-sm font-semibold">{INVOICE_LABEL[i.status]}</p></div>
         </div>
         {i.testMoney && <p className="mt-6 rounded-[10px] bg-iron px-4 py-2 text-center text-sm font-semibold text-white">Test money. No real payment was made.</p>}

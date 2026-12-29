@@ -5,7 +5,7 @@ import { num } from "@/lib/format";
 import { PRICE_TEXT, PRICING } from "@/lib/pricing";
 import { PRODUCT } from "@/lib/product";
 import { KNOWLEDGE } from "./knowledge";
-import { filled, PRICES_ARE_DRAFT, priceText } from "./ready";
+import { PRICES_ARE_DRAFT, priceText } from "./ready";
 
 /**
  * What the AI is told, all of it with every question. RULES are how it should behave: a wish, not a lock, so everything that
@@ -70,7 +70,7 @@ DATA
 - This chat: Nafaro doesn't save it. The words go to an AI company, Anthropic, so it can answer.
 
 COMPANY
-- Run by ${COMPANY.brand}. To talk to the team: "Book a demo" on this website. They get back by phone or email.${filled(COMPANY.email) ? ` Email: ${COMPANY.email}.` : ""}${filled(COMPANY.phone) ? ` Phone: ${COMPANY.phone}.` : " There is no phone or WhatsApp number to give out."}
+- Run by ${COMPANY.brand}. To talk to the team: "Book a demo" on this website. They get back by phone or email.${COMPANY.email ? ` Email: ${COMPANY.email}.` : ""}${COMPANY.phone ? ` Phone: ${COMPANY.phone}.` : " There is no phone or WhatsApp number to give out."}
 
 ${KNOWLEDGE}
 

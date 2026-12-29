@@ -1,20 +1,23 @@
 /**
  * Who runs Nafaro, as shown on the website, invoices, the privacy policy and the terms.
- * Everything in [square brackets] is a gap the owner of the business has to fill in before selling.
- * The company name is the one the demo used and also has to be confirmed.
+ * A detail that is left empty ("") isn't mentioned anywhere. Never put a guess or a note here: these words go straight to the public.
  */
 export const COMPANY = {
   brand: "Nexify Ventures",
-  legalName: "Nexify Ventures (Private) Limited",
-  address: "[registered address]",
-  taxNumber: "[company registration and tax numbers]",
+  /** The registered name, for example with "(Private) Limited", once the owner has confirmed how the business is registered. */
+  legalName: "Nexify Ventures",
+  address: "",
+  taxNumber: "",
   email: "info@nafaro.app",
-  phone: "[contact phone and WhatsApp]",
-  privacyContact: "[name or role responsible for privacy]",
-  courts: "Lahore",
-  /** Where the database, the app and the files are kept. Fill in when hosting is chosen. */
-  hosting: "[hosting companies and the countries they keep data in]",
+  phone: "",
+  /** Where the app, the database and the files are kept. */
+  hosting: "Hostinger for the app, Supabase for the database, which is in Mumbai, India, and Cloudflare for files such as receipt pictures",
   /** Turn this on only once the nightly backup job is running and a restore has been tried. Until then the website doesn't mention backups. */
   backupsOn: false as boolean,
-  policyDate: "[date these take effect]",
-} as const;
+  policyDate: "30 December 2026",
+} as const satisfies Record<string, string | boolean>;
+
+/** The parts that are filled in, for a line such as "Name, address". */
+export const said = (...parts: string[]) => parts.filter(Boolean).join(", ");
+/** The last line of the privacy policy and the terms. */
+export const CONTACT = `Contact: ${said(COMPANY.legalName, COMPANY.address)}. Email ${said(COMPANY.email, COMPANY.phone && `phone ${COMPANY.phone}`)}.`;

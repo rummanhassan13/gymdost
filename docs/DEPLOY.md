@@ -95,7 +95,7 @@ It works with nothing set: it picks from our own written answers in English, Rom
 - **Privacy.** What visitors type goes to Anthropic. By its own pages it doesn't train on API messages unless the customer agrees or sends them in as feedback, and deletes them within 30 days, except where the law or a check for misuse needs longer ([retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [training](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)). `/privacy` says so. We save no conversations, so you can't read them back either. The log only says what went wrong.
 - **What is checked.** An answer with a price, discount or free period that isn't in `src/lib/pricing.ts`, a date, or part of its instructions is thrown away; web addresses, emails and phone numbers that aren't ours are taken out. It can still word something badly: try twenty questions yourself, in Roman Urdu too, before you leave it on.
 - **Switching it off.** Set `CHAT_DAILY_LIMIT=0` and restart. Receipt reading goes on.
-- **When something changes.** Prices, questions, the company's details and the automatic-messages switch are read from `src/lib`. Set `PRICES_ARE_DRAFT` in `ready.ts` to false once the prices are final.
+- **When something changes.** Prices, questions, the company's details and the automatic-messages switch are read from `src/lib`. `PRICES_ARE_DRAFT` in `ready.ts` makes the chat add that prices may still change; it is off.
 
 ## 7. Backups
 
@@ -135,11 +135,11 @@ The public pages, `/sitemap.xml`, `/robots.txt` and `/llms.txt` are made when th
 
 1. Google Search Console, Analytics and Tag Manager: the steps are in [GOOGLE.md](GOOGLE.md). Bing Webmaster Tools can copy the site from Search Console.
 2. Check the homepage in Google's Rich Results Test, and send a link to yourself on WhatsApp and Facebook to see the preview picture.
-3. Titles, descriptions and the date of each page's last change are in `src/lib/seo.ts`. Change the date when you change a page. When prices are final, add them to `src/components/JsonLd.tsx` as well.
+3. Titles, descriptions and the date of each page's last change are in `src/lib/seo.ts`. Change the date when you change a page. Prices can also go into `src/components/JsonLd.tsx`.
 
 ## Before the first real gym
 
-- [ ] Company details in `src/lib/company.ts`, and a lawyer's look at `/privacy` and `/terms`
+- [ ] Address, phone and tax number in `src/lib/company.ts` (empty ones aren't shown), and a lawyer's look at `/privacy` and `/terms`
 - [ ] `BILLING_*` settings, so owners know where to pay
 - [ ] `RESEND_API_KEY` and `EMAIL_FROM`, or accept that owners without email get password links from you and that somebody looks at `/admin/leads` every day
 - [ ] A test request through "Book a demo" arrived in the mailbox, and a reply to it reached the visitor
