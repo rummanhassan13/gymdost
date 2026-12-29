@@ -12,8 +12,8 @@ export const COMPANY = {
   phone: "[contact phone and WhatsApp]",
   privacyContact: "[name or role responsible for privacy]",
   courts: "Lahore",
-  /** Where the database, the app and the files are kept. Fill in when hosting is chosen. */
-  hosting: "[hosting companies and the countries they keep data in]",
+  /** Where the app, the database and the files are kept. The two places in brackets follow what is chosen in Hostinger and Supabase: check them there. */
+  hosting: "Hostinger for the app [country of the server], Supabase for the database [Mumbai, India, if that region was picked] and Cloudflare for receipt pictures and photos",
   /** Turn this on only once the nightly backup job is running and a restore has been tried. Until then the website doesn't mention backups. */
   backupsOn: false as boolean,
   policyDate: "[date these take effect]",
