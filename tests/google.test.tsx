@@ -38,9 +38,9 @@ describe("Google's tag", () => {
     for (const p of [...TAG_PAGES, "/login"]) expect(await (await fetch(BASE() + p)).text(), p).not.toContain("googletagmanager.com/gtm.js");
   });
   it("hears that a demo was asked for, and nothing about who asked", () => {
-    const dataLayer: unknown[] = [];
-    vi.stubGlobal("window", { dataLayer }); countDemoRequest();
-    expect(dataLayer).toEqual([{ event: "generate_lead" }]);
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag }); countDemoRequest();
+    expect(gtag.mock.calls).toEqual([["event", "generate_lead"]]);
     vi.stubGlobal("window", {}); expect(() => countDemoRequest()).not.toThrow();
   });
   it("can't be carried into the rest of Nafaro by a link that doesn't load the page again", () => {
