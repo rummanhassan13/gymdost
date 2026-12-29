@@ -65,6 +65,7 @@ Never commit real settings, people or phone numbers: this repository is public. 
 | --- | --- |
 | [HOSTINGER](docs/HOSTINGER.md) | Going online, updates, and what to do when something is wrong |
 | [DEPLOY](docs/DEPLOY.md) | Other hosting, the chat, emails, backups, and the list before the first real gym |
+| [GOOGLE](docs/GOOGLE.md) | Google Analytics, Tag Manager and Search Console |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How it is built, and the rules for changing it |
 | [PHONE-APP](docs/PHONE-APP.md) | Installing the phone app, and how it works |
 | [DOOR](docs/DOOR.md) | Fingerprint machines: what is proven and what still needs a real one |

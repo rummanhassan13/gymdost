@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Arms, Logo } from "@/components/Logo";
 import { Opening } from "@/components/phone/AppStart";
 import { IRON, PHONE_APP } from "@/lib/phone-app";
@@ -15,10 +14,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Opening />
       <div className="nafaro-app relative flex min-h-screen flex-col items-center overflow-hidden bg-iron px-4 py-10 app:min-h-[100dvh] app:px-6 app:pb-[calc(16px+env(safe-area-inset-bottom))] app:pt-[calc(24px+env(safe-area-inset-top))]">
         <Arms className="left-1/2 top-[-12%] w-[260%] max-w-none -translate-x-1/2 text-iron-2 md:w-[110%]" />
-        {/* In the installed app there is no website to go home to */}
-        <Link href="/" aria-label="Nafaro home" className="relative mb-8 [@media(display-mode:standalone)]:pointer-events-none app:self-start app:sm:self-center"><Logo onDark home width={148} /></Link>
+        {/* In the installed app there is no website to go home to. Plain links: see SitePage */}
+        <a href="/" aria-label="Nafaro home" className="relative mb-8 [@media(display-mode:standalone)]:pointer-events-none app:self-start app:sm:self-center"><Logo onDark home width={148} /></a>
         <main className={`relative w-full max-w-[440px] rounded-panel bg-paper p-6 md:p-8 ${ON_DARK}`}>{children}</main>
-        <p className="relative mt-6 text-[13px] text-[#c9d3d4] app:mt-1 app:flex app:gap-2 app:[&>a]:inline-flex app:[&>a]:min-h-11 app:[&>a]:items-center app:leading-[44px]"><Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms</Link></p>
+        <p className="relative mt-6 text-[13px] text-[#c9d3d4] app:mt-1 app:flex app:gap-2 app:[&>a]:inline-flex app:[&>a]:min-h-11 app:[&>a]:items-center app:leading-[44px]"><a href="/privacy" className="underline">Privacy</a> · <a href="/terms" className="underline">Terms</a></p>
       </div>
     </>
   );

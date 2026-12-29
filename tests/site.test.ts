@@ -128,7 +128,7 @@ describe("security headers", () => {
       expect(h.get("content-security-policy"), p).toContain("frame-ancestors 'none'");
       expect(h.get("x-content-type-options"), p).toBe("nosniff");
       expect(h.get("permissions-policy"), p).toContain("camera=(self)");
-      expect(h.get("referrer-policy"), p).toBe("strict-origin-when-cross-origin");
+      expect(h.get("referrer-policy"), p).toBe("strict-origin");
       expect(h.get("x-powered-by"), p).toBeNull();
     }
   });

@@ -4,13 +4,19 @@ import { COMPANY } from "@/lib/company";
 import { SOCIAL } from "@/lib/social";
 import { ChatWidget } from "./landing/chat/ChatWidget";
 import { DemoBar } from "./landing/DemoBar";
+import { GoogleTag } from "./GoogleTag";
 import { Arms, Logo } from "./Logo";
 
-/** Every page of the website: header, the page, footer, chat. `before` comes first, for the opening animation. Sections are panels with small gaps between them. */
+/**
+ * Every page of the website: header, the page, footer, chat. `before` comes first, for the opening animation. Sections are panels with small gaps between them.
+ * Google's tag stays for as long as the page isn't loaded again. So links between the website and the rest of Nafaro are plain <a>, never <Link>, in both
+ * directions (tests/google.test.tsx looks for this).
+ */
 export function SitePage({ before, children }: { before?: ReactNode; children: ReactNode }) {
   return (
     <div className="relative overflow-x-clip">
       {before}
+      <GoogleTag />
       <SiteHeader />
       <main className="space-y-2 p-2 md:space-y-3 md:px-3">{children}</main>
       <SiteFooter />
@@ -45,9 +51,9 @@ function SiteHeader() {
         <nav className="ml-auto hidden items-center gap-7 text-[15px] text-[#c9d3d4] md:flex" aria-label="Site">
           {NAV.map(([name, href]) => <Link key={href} href={href} className="hover:text-white">{name}</Link>)}
         </nav>
-        <Link href="/login" className="ml-auto whitespace-nowrap text-[15px] font-medium text-[#c9d3d4] hover:text-white md:ml-0">
+        <a href="/login" className="ml-auto whitespace-nowrap text-[15px] font-medium text-[#c9d3d4] hover:text-white md:ml-0">
           Sign in
-        </Link>
+        </a>
         <Link href="/#demo" className="inline-flex h-10 items-center whitespace-nowrap rounded-[10px] bg-marigold px-4 text-[15px] font-semibold text-iron hover:bg-[#dda000]">
           Book a demo
         </Link>

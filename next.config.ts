@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { GOOGLE_MAY, googleTagOn, TAG_PAGES } from "./src/lib/google";
 import { isLaunchAddress, SITE_URL } from "./src/lib/site";
 
 /* The receipt reader starts its own worker file and loads its model from disk, which the build can't see by itself. */
@@ -11,17 +12,17 @@ const READER = [
 
 const dev = process.env.NODE_ENV === "development";
 /*
- * What pages may load and who may show them. Everything comes from our own address; pictures can also be made
+ * What pages may load and who may show them. Everything comes from our own address, apart from Google's tag on the website's own pages; pictures can also be made
  * on the page itself (QR codes, a receipt before upload). Next puts small scripts in its pages, and the website's pages
  * are made at build time so they can't carry a one-time code, which is why inline scripts are allowed.
  */
-const CSP = [
+const csp = (more: { script: string[]; img: string[]; connect: string[] } = { script: [], img: [], connect: [] }) => [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  ["script-src 'self' 'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...more.script].join(" "),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  ["img-src 'self' data: blob:", ...more.img].join(" "),
   "font-src 'self' data:",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  ["connect-src 'self'", ...(dev ? ["ws:"] : []), ...more.connect].join(" "),
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -29,10 +30,11 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 const SECURITY = [
-  { key: "Content-Security-Policy", value: CSP },
+  { key: "Content-Security-Policy", value: csp() },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The next page learns which site somebody came from, never which page: the website's pages report to Google.
+  { key: "Referrer-Policy", value: "strict-origin" },
   // The camera is for scanning and for photographing receipts, on our own pages only.
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
 ];
@@ -51,6 +53,8 @@ const nextConfig: NextConfig = {
     const pages = "/((?!iclock/|d/[^/]+/iclock/|api/files/).*)";
     return [
       { source: pages, headers: SECURITY },
+      // The website's own pages may also load Google's tag and report to it. The dashboard and members' pages may not.
+      ...(googleTagOn() ? TAG_PAGES.map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp(GOOGLE_MAY) }] })) : []),
       // A trial address must not turn up in Google before the launch, or beside the real one afterwards.
       ...(isLaunchAddress(SITE_URL) ? [] : [{ source: pages, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]),
       // Only once a visitor really came over https. Not for subdomains: the door gateway has to stay on plain http.

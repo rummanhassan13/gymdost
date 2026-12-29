@@ -133,7 +133,7 @@ Every "Book a demo" request is saved and shown at `/admin/leads`, whatever happe
 
 The public pages, `/sitemap.xml`, `/robots.txt` and `/llms.txt` are made when the site is built, with `APP_URL` in every address. Set it before building, or leave it empty for `https://nafaro.app`; a build made with another address would tell Google to look there. After going live:
 
-1. In Google Search Console add the domain, prove it is yours with the DNS record it gives, and send it `https://nafaro.app/sitemap.xml`. Then do the same in Bing Webmaster Tools, which can copy it from Google.
+1. Google Search Console, Analytics and Tag Manager: the steps are in [GOOGLE.md](GOOGLE.md). Bing Webmaster Tools can copy the site from Search Console.
 2. Check the homepage in Google's Rich Results Test, and send a link to yourself on WhatsApp and Facebook to see the preview picture.
 3. Titles, descriptions and the date of each page's last change are in `src/lib/seo.ts`. Change the date when you change a page. When prices are final, add them to `src/components/JsonLd.tsx` as well.
 

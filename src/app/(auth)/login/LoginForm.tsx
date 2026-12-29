@@ -25,7 +25,7 @@ export function LoginForm() {
         const r = await api.post<{ mfa: boolean; admin: boolean }>("/api/auth/login", { identifier: f.get("identifier"), password: f.get("password") });
         if (r.mfa) setMfa(true); else go(r.admin);
       }}
-      foot={<>New to Nafaro? <Link href="/#demo" className="font-medium underline">Book a demo</Link></>}>
+      foot={<>New to Nafaro? <a href="/#demo" className="font-medium underline">Book a demo</a></>}>
       <Field label="Phone or email"><input name="identifier" className={inputCls} autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="0300 1234567" required autoFocus /></Field>
       <Field label="Password"><PasswordInput name="password" autoComplete="current-password" enterKeyHint="go" required /></Field>
       <p className="text-right text-sm app:-mt-3 app:mb-1 app:text-[15px]"><Link href="/forgot" className="text-ink-2 underline app:inline-flex app:min-h-11 app:items-center">Forgot password?</Link></p>
