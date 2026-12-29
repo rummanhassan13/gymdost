@@ -1,0 +1,110 @@
+[
+ {
+  "name": "computer",
+  "path": "/pricing",
+  "status": 200,
+  "wide": 0,
+  "cut": [],
+  "sliders": 1,
+  "calc": {
+   "20": "Active members 20 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "150": "Active members 150 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "160": "Active members 160 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "300": "Active members 300 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "310": "Active members 310 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "1000": "Active members 1,000 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count."
+  },
+  "demo": "http://127.0.0.1:4300/#demo",
+  "formSeen": true
+ },
+ {
+  "name": "computer",
+  "path": "/terms",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "computer",
+  "path": "/privacy",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "computer",
+  "errs": []
+ },
+ {
+  "name": "tablet",
+  "path": "/pricing",
+  "status": 200,
+  "wide": 0,
+  "cut": [],
+  "sliders": 1,
+  "calc": {
+   "20": "Active members 20 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "150": "Active members 150 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "160": "Active members 160 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "300": "Active members 300 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "310": "Active members 310 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "1000": "Active members 1,000 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count."
+  },
+  "demo": "http://127.0.0.1:4300/#demo",
+  "formSeen": true
+ },
+ {
+  "name": "tablet",
+  "path": "/terms",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "tablet",
+  "path": "/privacy",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "tablet",
+  "errs": []
+ },
+ {
+  "name": "phone",
+  "path": "/pricing",
+  "status": 200,
+  "wide": 0,
+  "cut": [],
+  "sliders": 1,
+  "calc": {
+   "20": "Active members 20 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "150": "Active members 150 Your monthly price PKR 4,500 Starter: one flat price up to 150 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "160": "Active members 160 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "300": "Active members 300 Your monthly price PKR 8,500 Standard: one flat price up to 300 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "310": "Active members 310 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count.",
+   "1000": "Active members 1,000 Your monthly price PKR 13,500 Large: one flat price up to 1,000 active members, fingerprint door included. Frozen and lapsed members don't count."
+  },
+  "demo": "http://127.0.0.1:4300/#demo",
+  "formSeen": true
+ },
+ {
+  "name": "phone",
+  "path": "/terms",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "phone",
+  "path": "/privacy",
+  "status": 200,
+  "wide": 0,
+  "cut": []
+ },
+ {
+  "name": "phone",
+  "errs": []
+ }
+]
