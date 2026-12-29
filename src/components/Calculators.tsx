@@ -60,7 +60,7 @@ export function PriceCalculator() {
         PKR {num(amount)}
       </p>
       <p className="mt-2 text-sm text-ink-3">
-        {PLAN_LABEL[plan]}: one flat price up to {num(PRICING[plan].maxMembers)} active members, fingerprint door included. Frozen and lapsed members don&apos;t count.
+        {PLAN_LABEL[plan]}: one flat price up to {num(PRICING[plan].maxMembers)} active members, and it works with your fingerprint door. Frozen and lapsed members don&apos;t count.
       </p>
     </div>
   );
