@@ -188,7 +188,7 @@ export default function Home() {
         <Doodle name="stopwatch" className="right-[6%] top-16 hidden w-[130px] text-iron-3 md:block" />
         <div className={WIDE}>
           <Title className="max-w-[15ch]">AI-powered today, ready for AI agents tomorrow</Title>
-          <p data-in="0 40" className="mt-5 max-w-[58ch] text-[17px] leading-relaxed text-[#c9d3d4] md:text-[19px]">Nafaro comes from {COMPANY.brand}, an AI-powered product studio in Lahore. AI is part of how it works, not a sticker on top.</p>
+          <p data-in="0 40" className="mt-5 max-w-[58ch] text-[17px] leading-relaxed text-[#c9d3d4] md:text-[19px]">Nafaro is made in Lahore by <a href={COMPANY.site} target="_blank" rel="noopener" className="font-medium text-white underline underline-offset-4">{COMPANY.brand}</a>, an {COMPANY.role}. AI is part of how it works, not a sticker on top.</p>
           <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-14">
             {([["Working for you today", AI_NOW, -1], ["Built ready for agents", AI_READY, 1]] as const).map(([name, items, side]) => (
               <div key={name}>

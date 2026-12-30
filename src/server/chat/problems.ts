@@ -352,9 +352,9 @@ export const PROBLEMS = {
   who: {
     ask: { en: "Who is behind Nafaro?", roman: "Nafaro kis ne banaya hai?", ur: "نفارو کس نے بنایا ہے؟" },
     say: {
-      en: `${COMPANY.brand}, a product studio in Lahore. Nafaro is new, and built for gyms in Pakistan. Write to ${COMPANY.email}, or book a demo and talk to the team. We're also on Instagram, Facebook, TikTok, YouTube, LinkedIn, X and Pinterest: the links are at the bottom of the page.`,
-      roman: `${COMPANY.brand} ne, jo Lahore ka product studio hai. Nafaro naya hai aur Pakistan ke gyms ke liye bana hai. ${COMPANY.email} par likhein, ya demo book kar ke team se baat karein. Instagram, Facebook, TikTok, YouTube, LinkedIn, X aur Pinterest ke links page ke neeche hain.`,
-      ur: `${COMPANY.brand} نے، جو لاہور کا پروڈکٹ اسٹوڈیو ہے۔ نفارو نیا ہے اور پاکستان کے جمز کے لیے بنا ہے۔ ${COMPANY.email} پر لکھیں، یا ڈیمو بک کر کے ٹیم سے بات کریں۔ انسٹاگرام، فیس بک، ٹک ٹاک، یوٹیوب، لنکڈ اِن، ایکس اور پنٹرسٹ کے لنک صفحے کے نیچے ہیں۔`,
+      en: `${COMPANY.brand}, an ${COMPANY.role} in Lahore. Nafaro is new, and built for gyms in Pakistan. Write to ${COMPANY.email}, or book a demo and talk to the team. We're also on Instagram, Facebook, TikTok, YouTube, LinkedIn, X and Pinterest: the links are at the bottom of the page.`,
+      roman: `${COMPANY.brand} ne, Lahore mein, as an ${COMPANY.role}. Nafaro naya hai aur Pakistan ke gyms ke liye bana hai. ${COMPANY.email} par likhein, ya demo book kar ke team se baat karein. Instagram, Facebook, TikTok, YouTube, LinkedIn, X aur Pinterest ke links page ke neeche hain.`,
+      ur: `${COMPANY.brand} نے، لاہور میں، بطور اے آئی پروڈکٹ ڈویلپر۔ نفارو نیا ہے اور پاکستان کے جمز کے لیے بنا ہے۔ ${COMPANY.email} پر لکھیں، یا ڈیمو بک کر کے ٹیم سے بات کریں۔ انسٹاگرام، فیس بک، ٹک ٹاک، یوٹیوب، لنکڈ اِن، ایکس اور پنٹرسٹ کے لنک صفحے کے نیچے ہیں۔`,
     },
     links: ["demo"], next: ["demo", "price", "security"],
     strong: [w("who (?:is behind|made|makes|built|owns|runs)|company|kis ne ban\\w*|kis ki (?:company|app)|instagram|facebook|linkedin|tiktok|youtube|pinterest|social media|(?:which|how many|kitne|kaun ?se) gyms|customers in|reviews?"), /کس نے بنا|کمپنی|انسٹاگرام|فیس بک/g],

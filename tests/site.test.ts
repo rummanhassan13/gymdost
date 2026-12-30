@@ -44,12 +44,18 @@ describe("the website", () => {
     for (const p of PLANS) { expect(terms).toContain(PRICE_TEXT[p]); expect(pricing).toContain(`PKR ${PRICING[p].monthly.toLocaleString("en-PK")}`); }
     expect(pricing).toContain(PRICE_TEXT.machine); expect(pricing).toContain("no setup fee"); expect(pricing).not.toMatch(/install (?:and set up )?a fingerprint/);
   });
+  it("says who made it, with a link that opens beside the site", async () => {
+    for (const p of PAGES) {
+      const { html, text } = await page(p);
+      expect(text, p).toMatch(/in Lahore by\s+Rumman Hassan\s*, an\s+AI-enabled product developer/); expect(html, p).toContain('<a href="https://rummanhassan.dev" target="_blank" rel="noopener"'); expect(text, p).not.toMatch(/nexify|product studio/i);
+    }
+  });
   it("shows finished policies: no notes, no blanks, and nothing left hanging where a detail is missing", async () => {
     for (const p of [...PAGES, "/get-app"]) {
       const { text } = await page(p);
       for (const bad of [/\[[A-Za-z][^\][]{3,}\]/, /lawyer|\bdraft/i, /undefined|\bnull\b/]) expect(text, `${p} ${bad}`).not.toMatch(bad);
     }
-    for (const p of ["/privacy", "/terms"]) { const { text } = await page(p); expect(text).toContain(`Takes effect: ${COMPANY.policyDate}`); expect(text).toContain("Contact: Nexify Ventures. Email info@nafaro.app."); expect(text).not.toMatch(/,\s*[.,]|\.\.|\(\s*\)|: \.|phone\s*\./i); }
+    for (const p of ["/privacy", "/terms"]) { const { text } = await page(p); expect(text).toContain(`Takes effect: ${COMPANY.policyDate}`); expect(text).toContain("Contact: Rumman Hassan. Email info@nafaro.app."); expect(text).not.toMatch(/,\s*[.,]|\.\.|\(\s*\)|: \.|phone\s*\./i); }
   });
 });
 

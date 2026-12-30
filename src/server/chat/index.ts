@@ -4,6 +4,7 @@ import { todayIn } from "@/lib/dates";
 import { rateLimit } from "../auth";
 import { now } from "../clock";
 import { AppError } from "../errors";
+import { noteCall } from "../outside";
 import { check } from "./check";
 import { SYSTEM } from "./facts";
 import { askAi, ChatAiError, provider } from "./provider";
@@ -45,12 +46,15 @@ export async function answer(turns: ChatTurn[], wait?: number): Promise<ChatRepl
   if (p && (await mayCall())) {
     try {
       const said = await askAi(p, SYSTEM, turns, wait);
+      noteCall("chat", true);
       const c = check(said.text, turns, said.cut);
       if (c.ok) return { text: c.text, mode: "ai", ...more };
       console.error("[chat] answer not used:", c.why);
       if (c.why === "price") about = "price";
     } catch (e) {
-      console.error("[chat] AI", e instanceof ChatAiError ? e.message : (e as Error).name);
+      const why = e instanceof ChatAiError ? e.message : (e as Error).name;
+      noteCall("chat", false, why);
+      console.error("[chat] AI", why);
     }
   }
   return { text: readyText(r, about), mode: "ready", ...(about && (!r.topic || r.members) ? around({ ...r, topic: "price", phone: false }, turns) : more) };

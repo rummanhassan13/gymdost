@@ -1,4 +1,5 @@
 import "server-only";
+import { noteCall } from "../outside";
 
 /**
  * Email goes through Resend's HTTP API when RESEND_API_KEY and EMAIL_FROM are set.
@@ -12,12 +13,14 @@ export async function sendEmail(m: { to: string; subject: string; text: string; 
     console.warn(process.env.NODE_ENV === "production" ? `[email] not set up; skipped "${m.subject}"` : `[email] to ${m.to}: ${m.subject}\n${m.text}`);
     return false;
   }
-  const r = await fetch("https://api.resend.com/emails", {
+  let r: Response;
+  try { r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json", "user-agent": "nafaro/1.0" }, // Resend turns away calls without a user-agent
     body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [m.to], subject: oneLine(m.subject), text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
     signal: AbortSignal.timeout(10_000),
-  });
+  }); } catch (e) { noteCall("email", false, "couldn't be reached"); throw e; }
+  noteCall("email", r.ok, r.ok ? "" : `answered ${r.status}`);
   if (!r.ok) console.error("[email]", r.status, (await r.text()).slice(0, 300));
   return r.ok;
 }

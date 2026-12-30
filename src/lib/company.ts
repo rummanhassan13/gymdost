@@ -3,9 +3,12 @@
  * A detail that is left empty ("") isn't mentioned anywhere. Never put a guess or a note here: these words go straight to the public.
  */
 export const COMPANY = {
-  brand: "Nexify Ventures",
-  /** The registered name, for example with "(Private) Limited", once the owner has confirmed how the business is registered. */
-  legalName: "Nexify Ventures",
+  brand: "Rumman Hassan",
+  /** Follows the name in "… by Rumman Hassan, …" */
+  role: "AI-enabled product developer",
+  site: "https://rummanhassan.dev",
+  /** Who invoices and policies name. A company's registered name goes here once there is one. */
+  legalName: "Rumman Hassan",
   address: "",
   taxNumber: "",
   email: "info@nafaro.app",

@@ -1,3 +1,4 @@
+import { lastCall } from "../src/server/outside";
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -221,6 +222,7 @@ describe("the AI answering", () => {
     const r = await answer(ask("an old answer", "Hello", "Welcome", "What does it do?").map((t, i) => (i ? t : { ...t, role: "nafaro" as const })));
     expect(r).toMatchObject({ mode: "ai", text: say, links: [{ href: "/#film" }, { href: "/#dashboard" }] });
     const [h] = hits;
+    expect(lastCall("chat")).toMatchObject({ ok: true });
     expect(h.path).toBe("/v1/messages");
     expect(h.headers).toMatchObject({ "x-api-key": "test-key", "anthropic-version": "2026-10-21" });
     expect(h.body.system).toEqual([{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral", ttl: "1h" } }]);
@@ -233,7 +235,8 @@ describe("the AI answering", () => {
       const r = await answer(ask(secret), wait);
       expect(r).toMatchObject({ mode: "ready" }); expect(r.text).toContain(pk(PRICING.starter.monthly));
     };
-    for (const s of [500, 429, 401, 302]) { status = s; await fallback(); }
+    for (const s of [500, 429, 302, 401]) { status = s; await fallback(); }
+    expect(lastCall("chat")).toMatchObject({ ok: false, why: "answered 401" });
     status = 200;
     for (const s of ["refusal", "pause_turn", null]) { stop = s; await fallback(); }
     stop = "end_turn";

@@ -17,6 +17,8 @@ export interface JobHealth {
 export interface AdminOverview {
   gyms: number; trials: number; trialsEnding: number; paying: number; pastDue: number; stopped: number; paused: number; mrr: number;
   waitingInvoices: number; newLeads: number; paymentProblems: number; health: JobHealth;
+  /** Claude and Resend: switched on or not, and how the last call since the last restart went. */
+  services: { id: "chat" | "receipts" | "email"; on: boolean; last: { at: string; ok: boolean; why: string } | null }[];
 }
 export interface AdminLogEntry { id: number; at: string; adminName: string; gymName: string | null; action: string; detail: string }
 export interface SupportVisit { id: string; adminName: string; reason: string; startedAt: string; expiresAt: string; endedAt: string | null }

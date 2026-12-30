@@ -1,0 +1,5 @@
+# Left out of the zip that is uploaded to Hostinger ("git archive"): the live site doesn't need them.
+/tests export-ignore
+/e2e export-ignore
+/playwright.config.ts export-ignore
+/vitest.config.mts export-ignore

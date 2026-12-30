@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   // Which version is running, for /api/health. The deployment sets it to the commit.
   env: { BUILD_VERSION: process.env.BUILD_VERSION || "" },
+  // The live build checks only what goes online. The tests are checked on GitHub.
+  typescript: { tsconfigPath: process.env.BUILD_STANDALONE === "1" ? "tsconfig.build.json" : "tsconfig.json" },
   serverExternalPackages: ["tesseract.js"],
   outputFileTracingIncludes: { "/api/inbox": READER, "/api/pay/*": READER, "/api/jobs/tick": READER },
   poweredByHeader: false,

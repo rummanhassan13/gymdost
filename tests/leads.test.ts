@@ -1,3 +1,4 @@
+import { lastCall } from "../src/server/outside";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { visitLine } from "../src/lib/leads";
 import { MAX_MAILS_A_DAY, saveLead, tellTeam, type NewLead } from "../src/server/services/leads";
@@ -44,6 +45,7 @@ describe("the email to the team", () => {
   const mail = () => JSON.parse(post.mock.calls[0][1].body);
   it("has every field, answers to the visitor, and a name can't break the subject", async () => {
     await tellTeam(lead, "new");
+    expect(post.mock.calls[0][1].headers["user-agent"]).toBe("nafaro/1.0"); expect(lastCall("email")).toMatchObject({ ok: true });
     expect(mail()).toMatchObject({ to: ["info@nafaro.app"], reply_to: "ali@example.com", subject: "Demo request: Iron Gym (Ali Bcc: all@example.com)" });
     for (const x of ["0300 1112223", "ali@example.com", "Lahore", "Under 100", "instagram / paid", "/admin/leads"]) expect(mail().text).toContain(x);
   });

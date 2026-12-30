@@ -179,7 +179,8 @@ describe("Settings", () => {
 
 describe("Admin", () => {
   const health = { lastTick: null, clockStopped: true, jobs: [{ job: "billing", startedAt: "2027-01-01T00:00:00Z", finishedAt: null, ok: false, lastOk: null, failures24: 2, error: "boom" }] };
-  const over = { gyms: 1, trials: 1, trialsEnding: 0, paying: 0, pastDue: 0, stopped: 0, paused: 0, mrr: 0, waitingInvoices: 1, newLeads: 1, paymentProblems: 0, health };
+  const over = { gyms: 1, trials: 1, trialsEnding: 0, paying: 0, pastDue: 0, stopped: 0, paused: 0, mrr: 0, waitingInvoices: 1, newLeads: 1, paymentProblems: 0, health,
+    services: [{ id: "chat", on: true, last: { at: "2027-01-01T00:00:00Z", ok: false, why: "answered 401" } }, { id: "receipts", on: true, last: null }, { id: "email", on: false, last: null }] };
   const g = { id: "g1", name: "Iron Gym", area: "", city: "Lahore", createdAt: "2027-01-01T00:00:00Z", paused: false, plan: "standard", status: "trialing", trialEndsAt: "2027-01-15T00:00:00Z", currentPeriodEnd: null, cancelAtPeriodEnd: false, members: 5, activeMembers: 4, ownerName: "Olive", ownerPhone: "+923001234567", ownerEmail: null, lastActivity: null, owed: 0, lastAmount: null, paidEver: false };
   const detail = { ...g, slug: "g", timezone: "Asia/Karachi", suspendedReason: "", cancelReason: "", currentPeriodStart: null, activeNow: 4, emailReady: false, staff: [{ id: "s1", name: "Olive", role: "owner", active: true, joined: true, phone: "+923001234567", email: null, twoStep: false, lastActive: null }], invoices: [], visits: [], log: [], devices: [] };
   const admin = me({ gym: null, role: null, user: { ...me().user, isPlatformAdmin: true } });
@@ -226,7 +227,8 @@ describe("Admin", () => {
     await waitFor(() => expect(sent[0].body).toEqual({ status: "contacted" }));
     cleanup(); routes["GET /api/admin/log"] = [];
     show(<AdminHealth />, admin);
-    expect(await screen.findByText("boom")).toBeTruthy(); expect(screen.getByText("Failed")).toBeTruthy();
+    expect(await screen.findByText("boom")).toBeTruthy(); expect(screen.getAllByText("Failed")).toHaveLength(2);
+    expect(screen.getByText(/key isn't accepted/)).toBeTruthy(); expect(screen.getByText("Not used yet")).toBeTruthy(); expect(screen.getByText(/nothing is sent/)).toBeTruthy();
   });
 });
 

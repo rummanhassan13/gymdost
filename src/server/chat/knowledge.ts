@@ -153,7 +153,7 @@ const BUYING = `BUYING NAFARO
 - If the bill isn't paid: first a notice, later the gym can only look and download. Members who were paid up on that day stay let in by the door.
 - Phones and computers: any recent phone, tablet or computer with a browser. Nothing to install, no server at the gym.
 - Several people can work at the same time, each with their own login. Number of staff logins: no limit, no extra price.
-- Who is behind it: ${COMPANY.brand}, a product studio in Lahore that builds with AI. Nafaro is new. Don't name customers or say how many gyms use it: the team can answer that.
+- Who is behind it: ${COMPANY.brand}, an ${COMPANY.role} in Lahore. The website links the name at the bottom of the page. Say "Rumman Hassan", never "he" or "she", and don't call it a company. Nafaro is new. Don't name customers or say how many gyms use it: the team can answer that.
 - Following Nafaro: it is on ${SOCIAL.map((s) => s.name).join(", ")}. The links are at the bottom of the website.
 - AI today and next: today AI reads receipts and answers in this chat. Next, with no date: agents inside the dashboard that look things up and write for the owner, who still decides.
 - Compared with other gym software: say what Nafaro does and suggest that they try both with their own members. Good things to compare: fees in rupees and Raast, reminders in Urdu and Roman Urdu, checking of payment screenshots, the machine they already have, the price for their size, and getting their data out. Say nothing bad about any other product and don't guess what it can do.

@@ -125,7 +125,7 @@ Every "Book a demo" request is saved and shown at `/admin/leads`, whatever happe
    LEADS_EMAIL=info@nafaro.app
    ```
    `LEADS_EMAIL` can be left out; it is then the email in `src/lib/company.ts`.
-5. **Try it:** fill in the form on the homepage. The email has every field, and where the visitor came from. Replying to it writes to the visitor if they gave an email. No mail? Look in spam, then in Resend's log, then in the app's log for `[email]`.
+5. **Try it:** fill in the form on the homepage. The email has every field, and where the visitor came from. Replying to it writes to the visitor if they gave an email. No mail? Look in spam, then in Resend's log, then at `/admin/health`, which says whether the last email and the last AI answer worked and why not.
 
 **Ads.** Give each ad its own address, and the request says which one worked: `https://nafaro.app/?utm_source=instagram&utm_medium=paid&utm_campaign=launch&utm_content=video-1`. Nothing about visitors is stored for this until they send the form.
 

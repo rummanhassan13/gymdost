@@ -69,7 +69,7 @@ function SiteFooter() {
       <div className="mx-auto grid max-w-[1160px] gap-8 px-5 py-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           <Logo onDark width={132} />
-          <p className="mt-4 max-w-[36ch] text-[15px]">AI-powered gym management software. Designed and built in Lahore by {COMPANY.brand}, an AI-powered product studio.</p>
+          <p className="mt-4 max-w-[36ch] text-[15px]">AI-powered gym management software. Designed and built in Lahore by <a href={COMPANY.site} target="_blank" rel="noopener" className="font-medium text-white underline underline-offset-4">{COMPANY.brand}</a>, an {COMPANY.role}.</p>
           <p className="mt-3 text-[15px]"><a href={`mailto:${COMPANY.email}`} className="font-medium text-white underline underline-offset-4">{COMPANY.email}</a></p>
         </div>
         <div className="text-[15px]">

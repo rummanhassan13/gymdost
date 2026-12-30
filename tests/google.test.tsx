@@ -1,3 +1,4 @@
+import type { NextConfig } from "next";
 import { readdirSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +12,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetModules(); 
 const built = async (address: string) => {
   vi.stubEnv("APP_URL", address); vi.resetModules();
   const { GoogleTag } = await import("../src/components/GoogleTag");
-  const rules = await (await import("../next.config")).default.headers!();
+  const config = ((await import("../next.config")) as unknown as { default: NextConfig }).default, rules = await config.headers!();
   const find = (path: string, key: string) => rules.filter((r) => r.source === path || (path !== "/iclock/x" && r.source.startsWith("/((?!") && !r.has)).flatMap((r) => r.headers).filter((h) => h.key === key).at(-1)?.value ?? "";
   return { html: renderToStaticMarkup(<GoogleTag />), csp: (path: string) => find(path, "Content-Security-Policy") };
 };

@@ -13,7 +13,7 @@ const TEXT = `# Nafaro
 
 > Nafaro is AI-powered gym management software for gyms in Pakistan. Members, fees, attendance, staff and the fingerprint door are on one dashboard, on a phone or computer.
 
-Designed and built in Lahore by ${COMPANY.brand}, an AI-powered product studio.
+Designed and built in Lahore by ${COMPANY.brand} (${COMPANY.site}), an ${COMPANY.role}.
 
 ## What it does today
 

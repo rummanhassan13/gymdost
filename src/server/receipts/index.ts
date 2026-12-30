@@ -1,5 +1,6 @@
 import "server-only";
 import { rateLimit } from "../auth";
+import { noteCall } from "../outside";
 import { aiConfigured, readWithAi } from "./ai";
 import { prepare, readText } from "./ocr";
 import { parseReceipt, type ReceiptValues } from "./parse";
@@ -22,7 +23,11 @@ const ai: ReceiptReader = {
     if (!aiConfigured()) return null;
     // A cap per gym and day, so nobody can run up the bill by uploading pictures.
     try { await rateLimit(`ai-read:${c.gymId}:${c.today}`, Number(process.env.AI_DAILY_LIMIT || 100), 86_400); } catch { return null; }
-    return readWithAi(await prepare(bytes, { format: "jpeg" }), c);
+    const picture = await prepare(bytes, { format: "jpeg" });
+    try { const v = await readWithAi(picture, c); noteCall("receipts", true); return v; } catch (e) {
+      noteCall("receipts", false, /^AI reader (answered \d{3})$/.exec((e as Error).message)?.[1] ?? "gave no usable answer");
+      throw e;
+    }
   },
 };
 

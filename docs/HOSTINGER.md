@@ -84,7 +84,7 @@ Skip 1 and 2 if you chose nafaro.app in step 3.
 2. Change `APP_URL` to `https://nafaro.app` in Hostinger **and** in the GitHub secret.
 3. Saving settings in Hostinger builds the zip you uploaded by hand again. So **after every change of settings there, press Run workflow on GitHub** to bring the newest version back.
 4. The address, phone and tax number of the company are empty in `src/lib/company.ts` and show nowhere. Fill them in there when you have them. A build for nafaro.app stops if a note in [square brackets] is left on a public page.
-5. Optional settings, each explained in `.env.example`: `RESEND_API_KEY` and `EMAIL_FROM` (emails), `ANTHROPIC_API_KEY` (AI chat and receipt reading), `BILLING_…` (where gyms pay).
+5. Optional settings, each explained in `.env.example`: `RESEND_API_KEY` and `EMAIL_FROM` (emails; the sender's domain has to be verified at Resend), `ANTHROPIC_API_KEY` (AI chat and receipt reading; the account needs credit), `BILLING_…` (where gyms pay). `/admin/health` shows whether they work.
 6. Google: count visitors and get found, in [GOOGLE.md](GOOGLE.md).
 
 The rest of the launch list is at the end of [DEPLOY.md](DEPLOY.md).

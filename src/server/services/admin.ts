@@ -6,6 +6,9 @@ import { now } from "../clock";
 import { withSystem, type Tx } from "../db";
 import { AppError, forbidden, notFound } from "../errors";
 import { issueLink } from "./accounts";
+import { chatStatus } from "../chat";
+import { lastCall, type OutsideService } from "../outside";
+import { aiConfigured } from "../receipts/ai";
 import { countActive, deliver, extendTrial, markPaid, pauseGym, sendBack, unpauseGym, voidInvoice } from "./billing";
 import { emailReady } from "./email";
 
@@ -77,7 +80,8 @@ export async function overview(): Promise<AdminOverview> {
       from (${GYM_ROWS(tx)}) r`;
     const [w] = await tx`select (select count(*)::int from invoices where status = 'submitted') as invoices, (select count(*)::int from leads where status = 'new') as leads,
       (select count(*)::int from billing_events where outcome in ('no_invoice','wrong_amount','already_paid','void') and resolved_at is null) as problems`;
-    return { ...n, waitingInvoices: w.invoices, newLeads: w.leads, paymentProblems: w.problems, health: await jobHealth(tx) } as unknown as AdminOverview;
+    return { ...n, waitingInvoices: w.invoices, newLeads: w.leads, paymentProblems: w.problems, health: await jobHealth(tx),
+      services: [{ id: "chat", on: chatStatus().mode === "ai" }, { id: "receipts", on: aiConfigured() }, { id: "email", on: emailReady() }].map((s) => ({ ...s, last: lastCall(s.id as OutsideService) })) } as unknown as AdminOverview;
   });
 }
 
