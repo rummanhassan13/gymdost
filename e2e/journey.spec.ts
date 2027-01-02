@@ -41,6 +41,7 @@ test("a gym's first day", async ({ page, browser, baseURL }) => {
     from generate_series(0, 20) d, (values ('/', 5), ('/pricing', 2), ('/signup', 1)) p(page, share), (values ('instagram', 'phone', 3), ('google', 'phone', 2), ('direct', 'computer', 1), ('tiktok', 'phone', 1)) s(source, device, share)`; // made-up numbers, for the picture
   await db.end();
   const team = await adminWindow(browser, baseURL!), a = await team.newPage(); watch(a);
+  await a.request.post("/api/jobs/tick", { headers: { "x-gateway-secret": "e2e-gateway" } });
   await a.goto("/admin/signups");
   await expect(a.getByText("Example Fitness").first()).toBeVisible();
   await shot(a, "admin-signups");

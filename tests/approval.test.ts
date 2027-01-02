@@ -85,7 +85,7 @@ describe("a new account waits", () => {
 
 describe("the admin", () => {
   it("sees who waits, and where they came from", async () => {
-    const { id, phone } = await signUp("Seen Gym", { email: `seen${Date.now()}@example.com`, visit: { ...visit, source: "instagram", medium: "paid", campaign: "launch" } });
+    const { id, phone } = await signUp("Seen Gym", { email: `seen${Date.now()}@example.com`, visit: { ...visit, source: "instagram", medium: "paid", campaign: "launch", page: "/signup" } });
     await sql()`insert into gymdost.leads (name, gym, phone) values ('Olive', 'Seen Gym', ${`+92${phone.slice(1)}`})`;
     const mine = (await list()).waiting.find((s: any) => s.id === id);
     expect(mine).toMatchObject({ name: "Seen Gym", city: "Lahore", ownerName: "Olive Owner", ownerPhone: `+92${phone.slice(1)}`, source: "instagram / paid · campaign launch", askedDemoAt: expect.any(String) });

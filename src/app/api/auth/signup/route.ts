@@ -14,7 +14,7 @@ export const POST = publicRoute(async (r) => {
     visit: Visit.optional().catch(undefined), acceptTerms: z.literal(true, { error: "Please accept the terms to continue." }),
   }));
   await rateLimit(`signup:${await clientIp()}`, 10, 3600);
-  const sent = { ...b, email: b.email || null, source: b.visit ? visitLine(b.visit) : "" };
+  const sent = { ...b, email: b.email || null, source: b.visit ? visitLine({ ...b.visit, page: b.visit.page === "/signup" ? "" : b.visit.page }) : "" };
   const gym = await signUp(sent);
   after(() => tellTeamOfSignUp(sent)); // the list in the admin area is what counts; nobody waits for the email
   return gym;
