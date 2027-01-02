@@ -17,6 +17,7 @@ test("the installed app", async ({ browser, baseURL }) => {
   await ok(await api.post("/api/auth/signup", { data: { name: "Kashif Example", gymName: "Pocket Fitness", area: "Johar Town", city: "Lahore", phone: phone(0), email: "", password: PASSWORD, acceptTerms: true } }));
   await p.goto("/app");
   await expect(p.getByText("Pocket Fitness is waiting for our team")).toBeVisible();
+  await expect(p.locator("#nafaro-opening")).toBeHidden({ timeout: 15_000 });
   await p.screenshot({ path: "test-results/screens/phone-waiting.png" });
   await activateFor(browser, baseURL!, api);
   await p.getByRole("button", { name: "Check again" }).tap();

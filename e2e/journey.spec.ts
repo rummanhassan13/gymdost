@@ -42,7 +42,7 @@ test("a gym's first day", async ({ page, browser, baseURL }) => {
   await db.end();
   const team = await adminWindow(browser, baseURL!), a = await team.newPage(); watch(a);
   await a.goto("/admin/signups");
-  await expect(a.getByText("Example Fitness")).toBeVisible();
+  await expect(a.getByText("Example Fitness").first()).toBeVisible();
   await shot(a, "admin-signups");
   await a.getByRole("button", { name: "Activate Example Fitness" }).click();
   await a.screenshot({ path: "test-results/screens/admin-activate.png" });

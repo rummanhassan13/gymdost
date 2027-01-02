@@ -8,7 +8,7 @@ let signedIn: Awaited<ReturnType<BrowserContext["storageState"]>> | undefined;
 /** A browser window signed in as Nafaro's own admin. */
 export async function adminWindow(browser: Browser, baseURL: string, options: object = {}) {
   if (!signedIn) {
-    const r = await makeAdmin(DATABASE, { who: "team@example.com", name: "Team Member", appUrl: baseURL });
+    const r = await makeAdmin(DATABASE, { who: `team${Date.now()}@example.com`, name: "Team Member", appUrl: baseURL });
     const c = await browser.newContext({ baseURL });
     const done = await c.request.post("/api/auth/link", { data: { token: r.link!.split("/link/")[1], password: "strong horse 42" } });
     if (!done.ok()) throw new Error(await done.text());
