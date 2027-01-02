@@ -1,0 +1,43 @@
+name: Website pictures
+on: { push: { branches: ["pictures/website-source"] } }
+permissions: { contents: write }
+env: { NEXT_TELEMETRY_DISABLED: 1, PG_ADMIN_URL: "postgres://postgres:postgres@127.0.0.1:5432/postgres" }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4] } }
+    services: &pg
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx next build
+      - run: npm run typecheck
+      - run: TEST_BUILT=1 npx vitest run --shard=${{ matrix.shard }}/4
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services: *pg
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium & npx next build & wait
+      - run: npx playwright test --reporter=github,list 2>&1 | tee /tmp/e2e.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+      - if: always()
+        run: |
+          mkdir -p /tmp/out/shots && cp -r test-results/screens/. /tmp/out/shots/ || true
+          cp /tmp/e2e.txt /tmp/out/shots/notes.txt && cd /tmp/out
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b pictures/website-output && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "Pictures of the website"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pictures/website-output
