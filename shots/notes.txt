@@ -1,0 +1,18 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 e2e/journey.spec.ts:22:1 › a gym's first day (40.6s)
+  ✓   2 e2e/landing.spec.ts:7:1 › the opening animation plays once, by itself, and leaves the page as it is (3.4s)
+  ✓   3 e2e/landing.spec.ts:29:3 › a tap closes the animation at once (606ms)
+  ✓   4 e2e/landing.spec.ts:29:3 › the Skip button closes the animation at once (703ms)
+  ✓   5 e2e/landing.spec.ts:29:3 › a key closes the animation at once (606ms)
+  ✓   6 e2e/landing.spec.ts:29:3 › scrolling closes the animation at once (610ms)
+  ✓   7 e2e/landing.spec.ts:37:1 › no animation for reduced motion, for a link to a section, or without JavaScript (1.1s)
+  ✓   8 e2e/landing.spec.ts:47:1 › every public page fits a small phone and says Nafaro (1.0s)
+  ✓   9 e2e/landing.spec.ts:58:1 › the demo form says what is missing, works from the keyboard and keeps the ad's name (660ms)
+  ✓  10 e2e/landing.spec.ts:73:1 › our own count hears of each page once, and who only moves around hasn't arrived again (663ms)
+  ✓  11 e2e/landing.spec.ts:90:1 › the door section, on a phone and on a computer (5.5s)
+  ✓  12 e2e/phone.spec.ts:9:1 › the installed app (8.1s)
+::notice title=🎭 Playwright Run Summary::  12 passed (1.1m)
+
+  12 passed (1.1m)
