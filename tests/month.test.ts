@@ -308,6 +308,8 @@ beforeAll(async () => {
   gateway = `http://127.0.0.1:${(server.address() as any).port}`;
   await go("08:00", FIRST);
   A = house(await newGym("Iron House Fitness")); B = house(await newGym("Power Zone Gym"));
+  // Our team gave both 11 more free days, so their first invoice comes on 4 December
+  await sql()`update gymdost.subscriptions set trial_ends_at = trial_ends_at + interval '11 days' where gym_id in (${A.g.gymId}, ${B.g.gymId})`;
   const link = (await makeAdmin(process.env.DATABASE_URL!, { who: `clerk${Date.now()}@example.com`, name: "Clerk", appUrl: BASE() })).link!;
   admin = new Client("admin");
   await admin.ok(POST, "/api/auth/link", { token: link.split("/link/")[1], password: PASSWORD });

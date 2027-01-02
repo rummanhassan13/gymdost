@@ -12,7 +12,8 @@ async function signedInTo(next: string | undefined) {
     const session = await getSession();
     if (!session) return null;
     // Without a gym there is nowhere to go but here: /no-gym sends people to this page to use another account.
-    return session.isPlatformAdmin || (await loadMe(session)).gym ? afterSignIn(next, session.isPlatformAdmin) : null;
+    const me = session.isPlatformAdmin ? null : await loadMe(session);
+    return me?.waiting ? "/waiting" : !me || me.gym ? afterSignIn(next, session.isPlatformAdmin) : null;
   } catch { return null; } // the form says what is wrong when they try
 }
 

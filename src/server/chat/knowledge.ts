@@ -95,12 +95,12 @@ WHO CAN DO WHAT
 - Trainer: only the clients assigned to them: name, plan, visits, notes. No phone numbers and no fees.
 - These limits are in the database too, not only in the buttons.
 
-GETTING STARTED, DAY 1 TO DAY 14
-- Before: book a demo on this website. The team gets back by phone or email, shows Nafaro, and starts the ${PRICING.trialDays} free days if the gym wants it.
-- Day 1: add the Raast ID and account title, the plans and fees, and the grace days. Import the member list or add members by hand. Ask members if they agree to messages on WhatsApp.
-- First days: give each staff member their own login. Print the QR code. Record every new payment in Nafaro, cash too.
-- First week: send the reminders that are ready each morning and confirm the first screenshots. If there is a fingerprint machine, let the team check the model, then get it connected and test it with one or two people before relying on it. Keep the old register next to it until the numbers match.
-- Second week: look at the cash per person at closing, the overdue list and the evening summary. Then decide. Nothing is charged by itself, because there is no card.
+GETTING STARTED
+- Before: book a demo on this website. The team gets back by phone or email, shows Nafaro, and starts the ${PRICING.trialDays} free days if the gym wants it. The dashboard opens, and the free days count, from the moment the team activates the gym's account. Have the member list ready by then, because the free days are short.
+- Free day 1: add the Raast ID and account title, the plans and fees, and the grace days. Import the member list or add members by hand. Ask members if they agree to messages on WhatsApp.
+- Free day 2: give each staff member their own login. Print the QR code. Record every new payment in Nafaro, cash too.
+- Free day 3: send the reminders that are ready in the morning, confirm the first screenshots, and look at the cash per person at closing and the evening summary. Then decide. Nothing is charged by itself, because there is no card.
+- After that: if there is a fingerprint machine, let the team check the model, then get it connected and test it with one or two people before relying on it. Keep the old register next to it until the numbers match.
 - How long it takes depends on the state of the member list. A clean sheet goes in in one sitting; a paper register has to be typed first, by the gym or by our team on the free setup visit.`;
 
 const PROBLEMS = `PROBLEMS GYM OWNERS HAVE, AND WHAT NAFARO DOES AND DOESN'T DO

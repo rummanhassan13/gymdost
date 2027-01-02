@@ -1,5 +1,5 @@
 import type { Invoice, SubscriptionStatus } from "./billing-types";
-import type { GymSize } from "./leads";
+import type { GymSize, VisitSource } from "./leads";
 import type { BillingPlan } from "./pricing";
 import type { Role } from "./types";
 
@@ -16,9 +16,21 @@ export interface JobHealth {
 }
 export interface AdminOverview {
   gyms: number; trials: number; trialsEnding: number; paying: number; pastDue: number; stopped: number; paused: number; mrr: number;
-  waitingInvoices: number; newLeads: number; paymentProblems: number; health: JobHealth;
+  waitingInvoices: number; newLeads: number; waitingSignUps: number; paymentProblems: number; health: JobHealth;
   /** Claude and Resend: switched on or not, and how the last call since the last restart went. */
   services: { id: "chat" | "receipts" | "email"; on: boolean; last: { at: string; ok: boolean; why: string } | null }[];
+}
+export interface SignUp {
+  id: string; name: string; area: string; city: string; createdAt: string; approval: "waiting" | "open" | "declined"; approvedAt: string | null; declinedReason: string;
+  ownerName: string; ownerPhone: string | null; ownerEmail: string | null; /** Which ad, website or page brought them */ source: string; askedDemoAt: string | null;
+}
+export interface AdminSignUps { waiting: SignUp[]; declined: SignUp[]; opened: SignUp[]; emailReady: boolean }
+export interface AdminUsage {
+  days: number; /** The first day something was counted; null before that. */ since: { site: string | null; gyms: string | null };
+  byDay: { day: string; visits: number; views: number; signUps: number; demos: number }[];
+  activated: number; firstPaid: number; phoneShare: number | null; openedToday: number; openedThisWeek: number;
+  sources: { source: VisitSource; n: number }[]; pages: { page: string; n: number }[];
+  gyms: { id: string; name: string; city: string; status: SubscriptionStatus; paused: boolean; days: number; people: number; last: string | null; members: number; payments: number; checkIns: number; messages: number }[];
 }
 export interface AdminLogEntry { id: number; at: string; adminName: string; gymName: string | null; action: string; detail: string }
 export interface SupportVisit { id: string; adminName: string; reason: string; startedAt: string; expiresAt: string; endedAt: string | null }

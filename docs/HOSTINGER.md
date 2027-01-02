@@ -75,6 +75,7 @@ update gymdost.users set is_platform_admin = true where phone = '+923001234567' 
 ```
 
 3. Open `https://your-address/admin` and turn on 2-step login when it asks.
+4. Open **Sign-ups** there and press **Activate** on your own gym. Every new gym waits on that list until you do this.
 
 ## 6. Moving from the temporary address to nafaro.app
 

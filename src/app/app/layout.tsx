@@ -19,7 +19,7 @@ export default async function Layout({ children }: LayoutProps<"/app">) {
   const session = await getSession();
   if (!session) redirect("/login");
   const me = await loadMe(session);
-  if (!me.gym) redirect(session.isPlatformAdmin ? "/admin" : "/no-gym");
+  if (!me.gym) redirect(session.isPlatformAdmin ? "/admin" : me.waiting ? "/waiting" : "/no-gym");
   const h = await headers();
   const phone = h.get("sec-ch-ua-mobile") === "?1" || /Mobi|Android|iPhone|iPad/i.test(h.get("user-agent") ?? "");
   return (

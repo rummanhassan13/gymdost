@@ -1,4 +1,6 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
+import postgres from "postgres";
+import { adminWindow, DATABASE } from "./admin";
 
 /** A new gym's first day in a real browser: sign up, add a member, take money, remind, receive a screenshot. Pictures of every page go to test-results/screens. */
 const PASSWORD = "strong horse 42";
@@ -17,7 +19,7 @@ const ok = async <T,>(r: { ok(): boolean; text(): Promise<string>; json(): Promi
 
 const PAGES = ["", "/inbox", "/renewals", "/members", "/payments", "/approvals", "/attendance", "/whatsapp", "/import", "/billing", "/settings", "/account"];
 
-test("a gym's first day", async ({ page, browser }) => {
+test("a gym's first day", async ({ page, browser, baseURL }) => {
   watch(page);
   await page.goto("/signup");
   await page.getByLabel("Your name").fill("Kashif Example");
@@ -29,7 +31,30 @@ test("a gym's first day", async ({ page, browser }) => {
   await page.getByRole("checkbox").check();
   await shot(page, "signup");
   await page.getByRole("button", { name: "Create my gym" }).click();
+  await page.waitForURL("**/waiting");
+  await expect(page.getByText("Example Fitness is waiting for our team")).toBeVisible();
+  await shot(page, "waiting");
+
+  // Nafaro's own team sees them and lets them in; the waiting page opens the dashboard by itself
+  const db = postgres(DATABASE, { max: 1 });
+  await db`insert into gymdost.site_visits (day, page, source, device, visits, views) select (now() at time zone 'Asia/Karachi')::date - d, p.page, s.source, s.device, (p.share * s.share * (40 - d) / 12)::int, (p.share * s.share * (40 - d) / 8)::int
+    from generate_series(0, 20) d, (values ('/', 5), ('/pricing', 2), ('/signup', 1)) p(page, share), (values ('instagram', 'phone', 3), ('google', 'phone', 2), ('direct', 'computer', 1), ('tiktok', 'phone', 1)) s(source, device, share)`; // made-up numbers, for the picture
+  await db.end();
+  const team = await adminWindow(browser, baseURL!), a = await team.newPage(); watch(a);
+  await a.goto("/admin/signups");
+  await expect(a.getByText("Example Fitness")).toBeVisible();
+  await shot(a, "admin-signups");
+  await a.getByRole("button", { name: "Activate Example Fitness" }).click();
+  await a.screenshot({ path: "test-results/screens/admin-activate.png" });
+  await a.getByRole("button", { name: "Start the free days" }).click();
+  await expect(a.getByRole("link", { name: "Send on WhatsApp" })).toBeVisible();
+  await a.screenshot({ path: "test-results/screens/admin-tell.png" });
+  await page.getByRole("button", { name: "Check again" }).click();
   await page.waitForURL("**/app");
+  for (const [p, name] of [["/admin", "admin-gyms"], ["/admin/usage", "admin-usage"]]) { await a.goto(p); await expect(a.locator("main h1")).toBeVisible(); await shot(a, name); }
+  const pocket = await adminWindow(browser, baseURL!, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), q = await pocket.newPage(); watch(q);
+  for (const p of ["/admin/signups", "/admin/usage"]) { await q.goto(p); await expect(q.locator("main h1")).toBeVisible(); await shot(q, `phone${p.replaceAll("/", "-")}`); await fits(q, p); }
+  await pocket.close(); await team.close();
   await expect(page.getByText("Example Fitness").first()).toBeVisible();
   await shot(page, "today-new-gym");
 

@@ -17,7 +17,7 @@ export const COMPANY = {
   hosting: "Hostinger for the app, Supabase for the database, which is in Mumbai, India, and Cloudflare for files such as receipt pictures",
   /** Turn this on only once the nightly backup job is running and a restore has been tried. Until then the website doesn't mention backups. */
   backupsOn: false as boolean,
-  policyDate: "30 December 2026",
+  policyDate: "3 January 2027",
 } as const satisfies Record<string, string | boolean>;
 
 /** The parts that are filled in, for a line such as "Name, address". */

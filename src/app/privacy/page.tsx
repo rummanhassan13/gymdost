@@ -35,6 +35,8 @@ export default function PrivacyPage() {
             "What each person changed in their gym",
             "The gym's Nafaro plan, invoices and transfer IDs",
             "People who ask for a demo on our website: name, number, gym, email, city and number of members if they give them, and which ad, website or page brought them",
+            "People who sign up: what they typed on the sign-up page, and which ad, website or page brought them",
+            "On which days each person opened their gym's dashboard, so we can see whether Nafaro is being used",
           ]),
           "For owners and staff we use one cookie, to keep you signed in. A member who checks in with the gym's QR code gets one that remembers them on that phone for 180 days, so they don't type their number again. The public pages of our website also have cookies from Google Analytics, explained below. There are no advertising cookies, and nothing from Google runs on the dashboard, the sign-in pages, members' fee pages or the check-in page.",
         ] },
@@ -43,6 +45,7 @@ export default function PrivacyPage() {
         ] },
         { h: "Counting visits to our website", p: [
           "On the public pages of our website we use Google Tag Manager and Google Analytics, to see how many people visit, which pages they open, and which ad or website brought them. Google gets the address of the page, the website you came from, your type of phone or computer and browser, and your internet address, from which it works out roughly where you are. It is also told when somebody has asked for a demo, but not who. What you type in the form or the chat is not sent to it.",
+          "We also count visits ourselves: how many times each public page and the sign-up page was opened that day, on a phone or a computer, and from which kind of place, such as Google, Instagram or a typed address. We keep only these totals. They hold no internet address, name or anything else about one person, and this count puts no cookie in your browser. To stop misuse we count requests per internet address in scrambled form, which is cleared away after a day.",
           "To tell one visitor from another, Google Analytics keeps cookies in your browser for up to 2 years. You can delete or block them in your browser's settings, and the website works the same without them. Google may keep this information outside Pakistan, and its own privacy policy applies as well.",
         ] },
         { h: "The chat on our website", p: [
@@ -56,7 +59,7 @@ export default function PrivacyPage() {
         ] },
         { h: "Who else handles it", p: [
           `We use companies to host the app, the database and the files: ${C.hosting}. They act on our instructions.`,
-          "If email is switched on, a company that sends email gets the address and the text of messages such as password resets, invoices and requests for a demo.",
+          "If email is switched on, a company that sends email gets the address and the text of messages such as password resets, invoices, sign-ups and requests for a demo.",
           "Receipt pictures are read by software on our own server. If we switch on an AI reader, the picture is also sent to the AI company, Anthropic, to read the amount, date and transaction ID.",
           "If AI answers are switched on in our website's chat, Anthropic gets what visitors type there. The chat has nothing from any gym's records to pass on.",
           "Google counts visits to the public pages of our website, as explained above. It gets nothing from any gym's records.",
@@ -73,7 +76,7 @@ export default function PrivacyPage() {
           "Gym and member records stay while the gym uses Nafaro, and after its plan ends, so it can come back or export them. When the owner asks us to delete the gym, we delete its records, receipt pictures and the accounts of people who only worked there.",
           "We keep our own invoices for as long as tax and company law requires.",
           ...(C.backupsOn ? ["Deleted records can stay in backups for a short time, until those are replaced."] : []),
-          "Requests from our website form stay until we delete them. Write to us if you want yours deleted sooner.",
+          "Requests from our website form, and sign-ups we haven't opened or have turned down, stay until we delete them. Write to us if you want yours deleted sooner.",
         ] },
         { h: "What you can ask for", p: [
           "If you are a gym member, ask your gym to see, correct or delete what it has about you. If it doesn't answer, write to us and we'll pass it on.",

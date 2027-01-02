@@ -14,8 +14,10 @@ import { Button, cx, Panel, PanelHead, Toaster } from "./ui";
 
 const NAV: { href: string; label: string; count?: (o: AdminOverview) => number }[] = [
   { href: "/admin", label: "Gyms" },
+  { href: "/admin/signups", label: "Sign-ups", count: (o) => o.waitingSignUps },
   { href: "/admin/invoices", label: "Invoices", count: (o) => o.waitingInvoices + o.paymentProblems },
   { href: "/admin/leads", label: "Leads", count: (o) => o.newLeads },
+  { href: "/admin/usage", label: "Visits and usage" },
   { href: "/admin/health", label: "Jobs and record", count: (o) => o.health.jobs.filter((j) => j.ok === false).length },
 ];
 

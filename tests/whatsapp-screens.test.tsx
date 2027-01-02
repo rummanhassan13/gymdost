@@ -10,7 +10,7 @@ import { TEMPLATES, waUrl } from "../src/lib/templates";
 import type { Lang, Me, TemplateKey } from "../src/lib/types";
 
 const me: Me = {
-  user: { id: "u", name: "Sana", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role: "owner", staffId: "s", today: "2026-12-22", gyms: [], subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 2,
+  user: { id: "u", name: "Sana", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role: "owner", staffId: "s", today: "2026-12-22", gyms: [], waiting: null, subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 2,
   gym: { id: "g", slug: "g", name: "Test Gym", area: "", city: "", timezone: "Asia/Karachi", ownerPhone: "+923000000001", raastId: "03000000000", accountTitle: "Test", defaultLang: "roman", graceDays: 3, remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2, remindTime: "10:00", autoReminders: true, waMode: "click", dailySummary: true, dailySummaryTime: "22:00" },
 };
 const item = (id: string, name: string, x: Partial<SendItem> = {}): SendItem => {

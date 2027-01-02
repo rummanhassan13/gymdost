@@ -7,6 +7,8 @@ import AdminGym from "../src/app/admin/gyms/[id]/page";
 import AdminHealth from "../src/app/admin/health/page";
 import AdminInvoices from "../src/app/admin/invoices/page";
 import AdminLeads from "../src/app/admin/leads/page";
+import AdminSignUpsPage from "../src/app/admin/signups/page";
+import AdminUsagePage from "../src/app/admin/usage/page";
 import AdminGyms from "../src/app/admin/page";
 import BillingPage from "../src/app/app/billing/page";
 import InvoicePage from "../src/app/app/billing/invoice/[id]/page";
@@ -40,7 +42,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const gym = { id: "g1", slug: "g", name: "Iron Gym", area: "Johar Town", city: "Lahore", timezone: "Asia/Karachi", ownerPhone: null, raastId: "", accountTitle: "", defaultLang: "roman", graceDays: 3, remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2, remindTime: "10:00", autoReminders: true, waMode: "click", dailySummary: true, dailySummaryTime: "22:00" } as const;
-const me = (over: Partial<Me> = {}): Me => ({ user: { id: "u1", name: "Olive Owner", email: null, phone: "+923001234567", totpEnabled: true, isPlatformAdmin: false }, gym: { ...gym }, role: "owner", staffId: "s1", today: "2027-01-20", gyms: [], subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0, ...over });
+const me = (over: Partial<Me> = {}): Me => ({ user: { id: "u1", name: "Olive Owner", email: null, phone: "+923001234567", totpEnabled: true, isPlatformAdmin: false }, gym: { ...gym }, role: "owner", staffId: "s1", today: "2027-01-20", gyms: [], waiting: null, subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0, ...over });
 function show(ui: React.ReactNode, m = me()) {
   routes["GET /api/me"] = m;
   return render(<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}><SessionProvider initial={m}>{ui}</SessionProvider></SWRConfig>);
@@ -179,7 +181,7 @@ describe("Settings", () => {
 
 describe("Admin", () => {
   const health = { lastTick: null, clockStopped: true, jobs: [{ job: "billing", startedAt: "2027-01-01T00:00:00Z", finishedAt: null, ok: false, lastOk: null, failures24: 2, error: "boom" }] };
-  const over = { gyms: 1, trials: 1, trialsEnding: 0, paying: 0, pastDue: 0, stopped: 0, paused: 0, mrr: 0, waitingInvoices: 1, newLeads: 1, paymentProblems: 0, health,
+  const over = { gyms: 1, trials: 1, trialsEnding: 0, paying: 0, pastDue: 0, stopped: 0, paused: 0, mrr: 0, waitingInvoices: 1, newLeads: 1, waitingSignUps: 1, paymentProblems: 0, health,
     services: [{ id: "chat", on: true, last: { at: "2027-01-01T00:00:00Z", ok: false, why: "answered 401" } }, { id: "receipts", on: true, last: null }, { id: "email", on: false, last: null }] };
   const g = { id: "g1", name: "Iron Gym", area: "", city: "Lahore", createdAt: "2027-01-01T00:00:00Z", paused: false, plan: "standard", status: "trialing", trialEndsAt: "2027-01-15T00:00:00Z", currentPeriodEnd: null, cancelAtPeriodEnd: false, members: 5, activeMembers: 4, ownerName: "Olive", ownerPhone: "+923001234567", ownerEmail: null, lastActivity: null, owed: 0, lastAmount: null, paidEver: false };
   const detail = { ...g, slug: "g", timezone: "Asia/Karachi", suspendedReason: "", cancelReason: "", currentPeriodStart: null, activeNow: 4, emailReady: false, staff: [{ id: "s1", name: "Olive", role: "owner", active: true, joined: true, phone: "+923001234567", email: null, twoStep: false, lastActive: null }], invoices: [], visits: [], log: [], devices: [] };
@@ -192,6 +194,25 @@ describe("Admin", () => {
     routes["GET /api/admin/gyms?status=trialing&q="] = [];
     await userEvent.click(screen.getByRole("button", { name: "Free trial" }));
     expect(await screen.findByText("No gyms match")).toBeTruthy();
+  });
+  it("activates a new gym only after asking, and then offers the words to tell them", async () => {
+    const s = { id: "s1", name: "Fresh Gym", area: "", city: "Lahore", createdAt: "2027-01-02T00:00:00Z", approval: "waiting", approvedAt: null, declinedReason: "", ownerName: "Sara", ownerPhone: "+923001234567", ownerEmail: null, source: "", askedDemoAt: null };
+    routes["GET /api/admin/signups"] = { waiting: [s], declined: [], opened: [], emailReady: false }; routes["POST /api/admin/signups/s1"] = {};
+    show(<AdminSignUpsPage />, admin);
+    await userEvent.click(await screen.findByRole("button", { name: "Activate Fresh Gym" }));
+    expect(sent).toHaveLength(0);
+    await userEvent.click(screen.getByRole("button", { name: "Start the free days" }));
+    await waitFor(() => expect(sent[0]).toMatchObject({ path: "/api/admin/signups/s1", body: { action: "activate" } }));
+    expect(decodeURIComponent((await screen.findByRole("link", { name: "Send on WhatsApp" })).getAttribute("href")!)).toContain("Your 3 free days start today");
+  });
+  it("shows visits, sign-ups and use, also before there is any", async () => {
+    const u = { days: 7, since: { site: null, gyms: null }, byDay: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ day: `2027-01-0${i + 1}`, visits: 0, views: 0, signUps: 0, demos: 0 })), activated: 0, firstPaid: 0, phoneShare: null, openedToday: 0, openedThisWeek: 0, sources: [], pages: [], gyms: [] };
+    routes["GET /api/admin/usage?days=30"] = u;
+    show(<AdminUsagePage />, admin);
+    expect(await screen.findAllByText("No visits yet")).toHaveLength(2); expect(document.body.textContent).not.toMatch(/NaN|null|undefined/);
+    routes["GET /api/admin/usage?days=7"] = { ...u, since: { site: "2027-01-03", gyms: "2027-01-03" }, byDay: u.byDay.map((d) => ({ ...d, visits: 2, views: 3, signUps: 1 })), phoneShare: 80, sources: [{ source: "instagram", n: 14 }], pages: [{ page: "/", n: 21 }], gyms: [{ id: "g1", name: "Iron Gym", city: "Lahore", status: "trialing", paused: false, days: 2, people: 1, last: "2027-01-07", members: 5, payments: 4, checkIns: 3, messages: 2 }] };
+    await userEvent.click(screen.getByRole("tab", { name: "7 days" }));
+    expect(await screen.findByText("Instagram")).toBeTruthy(); expect(screen.getByText("21 pages opened, 80% on a phone")).toBeTruthy(); expect(screen.getByText("2 of 7")).toBeTruthy();
   });
   it("shows nothing but 2-step set-up until it is on", () => {
     show(<AdminShell needsTwoStep><p>secret</p></AdminShell>, { ...admin, user: { ...admin.user, totpEnabled: false } });

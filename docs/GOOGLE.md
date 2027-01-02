@@ -8,6 +8,8 @@
 
 **The tag works only on nafaro.app.** On Hostinger's temporary address, in tests and on your own computer it isn't in the page, so trial visits are never counted. It is switched on by building with `APP_URL=https://nafaro.app`. No other setting is needed.
 
+Nafaro also keeps its own count, which needs nothing from Google: visits, sign-ups and how much gyms use the dashboard are under **Admin → Visits and usage** (`src/server/visits.ts`). It stores daily totals only. The two counts differ, because Google recognises a returning visitor and ad blockers hide some visits from it.
+
 ## Search Console: prove the domain is yours (can be done before the launch)
 
 1. On [search.google.com/search-console](https://search.google.com/search-console) press **Add property**, choose **Domain** and enter `nafaro.app`. Copy the text it gives, which starts with `google-site-verification=`.

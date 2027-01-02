@@ -123,7 +123,7 @@ export interface GymAccess { gymId: string; staffId: string | null; staffName: s
 export async function gymAccess(session: Session): Promise<GymAccess> {
   if (!session.gymId) throw new AppError("no_gym", "This account isn't in a gym yet.", 403);
   const [r] = await withSystem((tx) => tx`
-    select g.id, g.timezone, g.suspended, s.id as staff_id, s.name as staff_name, s.role,
+    select g.id, g.timezone, g.suspended, g.approval, s.id as staff_id, s.name as staff_name, s.role,
       exists (select 1 from support_access a where a.gym_id = g.id and a.admin_user_id = ${session.userId} and a.ended_at is null and a.expires_at > now()) as visiting,
       b.status as sub
     from gyms g left join staff s on s.gym_id = g.id and s.user_id = ${session.userId} and s.active
@@ -131,6 +131,8 @@ export async function gymAccess(session: Session): Promise<GymAccess> {
     where g.id = ${session.gymId}`);
   const role = r?.role ?? (session.isPlatformAdmin && r?.visiting ? "support" : null);
   if (!role) throw new AppError("no_gym", "You no longer have access to this gym.", 403);
+  // The database refuses too (my_role in 0013); this says why.
+  if (r.approval !== "open") throw new AppError("not_activated", r.approval === "declined" ? "Nafaro hasn't opened this account. Write to us if you think that's a mistake." : "This account is waiting for Nafaro to activate it.", 403);
   const locked = r.suspended
     ? "Nafaro has paused this gym. You can still see and export everything. Contact us to sort it out."
     : r.sub === "suspended" || r.sub === "cancelled"

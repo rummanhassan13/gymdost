@@ -13,7 +13,7 @@ import { useToasts } from "@/lib/toast";
 import type { Me } from "@/lib/types";
 
 const me = (o: Partial<Me> = {}): Me => ({
-  user: { id: "u", name: "Front Desk", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role: "receptionist", staffId: "s", today: "2026-12-22", gyms: [], subscription: null, locked: null, pendingInbox: 1, pendingApprovals: 0, toSend: 0,
+  user: { id: "u", name: "Front Desk", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role: "receptionist", staffId: "s", today: "2026-12-22", gyms: [], waiting: null, subscription: null, locked: null, pendingInbox: 1, pendingApprovals: 0, toSend: 0,
   gym: { id: "g", slug: "iron", name: "Iron House", area: "", city: "", timezone: "Asia/Karachi", ownerPhone: null, raastId: "03001112233", accountTitle: "Iron House", defaultLang: "roman", graceDays: 3, remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2, remindTime: "10:00", autoReminders: true, waMode: "click", dailySummary: true, dailySummaryTime: "22:00" }, ...o,
 });
 const member = (o: Partial<InboxMember> = {}): InboxMember => ({ id: "11111111-1111-4111-8111-111111111111", name: "Bilal Ahmed", code: 1001, planName: "Monthly", months: 1, price: 5000, credit: 0, due: 5000, dueDate: "2026-12-22", anchorDay: 22, status: "due_today", lang: "ur", optIn: true, archived: false, ...o });

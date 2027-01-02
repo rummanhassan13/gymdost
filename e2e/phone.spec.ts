@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { activateFor } from "./admin";
 
 /** The phone app in a real browser: opening it, moving around, taking a payment, staying signed in and signing out. */
 const PASSWORD = "strong horse 42";
 const phone = (n: number) => `0300 ${String(2_000_000 + ((Date.now() % 800_000) + n))}`;
 const ok = async <T,>(r: { ok(): boolean; text(): Promise<string>; json(): Promise<T> }) => { if (!r.ok()) throw new Error(await r.text()); return r.json(); };
 
-test("the installed app", async ({ browser }) => {
+test("the installed app", async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const c = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, timezoneId: "Asia/Karachi" });
   // As if it was opened from the home screen
@@ -14,6 +15,13 @@ test("the installed app", async ({ browser }) => {
   p.on("console", (m) => { if (m.type() === "error" && !/status of 40[139]/.test(m.text())) problems.push(m.text()); });
   p.on("pageerror", (e) => problems.push(e.message));
   await ok(await api.post("/api/auth/signup", { data: { name: "Kashif Example", gymName: "Pocket Fitness", area: "Johar Town", city: "Lahore", phone: phone(0), email: "", password: PASSWORD, acceptTerms: true } }));
+  await p.goto("/app");
+  await expect(p.getByText("Pocket Fitness is waiting for our team")).toBeVisible();
+  await p.screenshot({ path: "test-results/screens/phone-waiting.png" });
+  await activateFor(browser, baseURL!, api);
+  await p.getByRole("button", { name: "Check again" }).tap();
+  await p.waitForURL("**/app");
+  await p.evaluate(() => sessionStorage.clear()); // as if it is opened for the first time again
   const [plan] = await ok<any[]>(await api.get("/api/plans"));
   const { today } = await ok<any>(await api.get("/api/me")), lately = new Date(Date.parse(today) - 5 * 86_400_000).toISOString().slice(0, 10);
   await ok(await api.post("/api/members", { data: { name: "Hamza Sample", phone: phone(1).replace(/^0/, "+92").replace(" ", ""), planId: plan.id, joinDate: lately, dueDate: lately, optIn: true } }));

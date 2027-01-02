@@ -50,7 +50,7 @@ export async function startSession(tx: Tx, userId: string, opts: { mfaPending?: 
   const h = await headers();
   let gymId = opts.gymId ?? null;
   if (!gymId) {
-    const [s] = await tx`select gym_id from staff where user_id = ${userId} and active order by created_at limit 1`;
+    const [s] = await tx`select f.gym_id from staff f join gyms g on g.id = f.gym_id where f.user_id = ${userId} and f.active order by (g.approval = 'open') desc, f.created_at limit 1`;
     gymId = s?.gymId ?? null;
   }
   const app = !!opts.app && !opts.mfaPending;

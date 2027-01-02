@@ -3,7 +3,8 @@
  * so a price change is made here and nowhere else. Invoices already sent keep their amount.
  */
 export const PRICING = {
-  trialDays: 14,
+  /** Counted from the moment Nafaro's team activates a new gym, not from sign-up. */
+  trialDays: 3,
   /** Flat prices a month. A gym is on the smallest plan its active members fit in. Above `large` the team agrees a price; until then Large is billed. */
   starter: { monthly: 4500, maxMembers: 150 },
   standard: { monthly: 8500, maxMembers: 300 },

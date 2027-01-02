@@ -45,7 +45,7 @@ describe("who gets in", () => {
     const id = a.gymId;
     const routes: ["GET" | "POST" | "PATCH" | "DELETE", string][] = [
       [GET, "/api/admin/overview"], [GET, "/api/admin/gyms"], [GET, `/api/admin/gyms/${id}`], [POST, `/api/admin/gyms/${id}/action`], [POST, `/api/admin/gyms/${id}/visit`], [POST, `/api/admin/gyms/${id}/reset-link`],
-      ["DELETE", "/api/admin/visit"], [GET, "/api/admin/invoices"], [POST, `/api/admin/invoices/${id}`], [POST, "/api/admin/payment-problems"], [GET, "/api/admin/leads"], ["PATCH", `/api/admin/leads/${id}`], [GET, "/api/admin/log"],
+      ["DELETE", "/api/admin/visit"], [GET, "/api/admin/signups"], [POST, `/api/admin/signups/${id}`], [GET, "/api/admin/usage"], [GET, "/api/admin/invoices"], [POST, `/api/admin/invoices/${id}`], [POST, "/api/admin/payment-problems"], [GET, "/api/admin/leads"], ["PATCH", `/api/admin/leads/${id}`], [GET, "/api/admin/log"],
     ];
     for (const [m, p] of routes) {
       expect((await a.owner.call(m, p, m === "GET" ? undefined : {})).status, `owner ${m} ${p}`).toBe(404);
@@ -56,7 +56,7 @@ describe("who gets in", () => {
 
 describe("pages", () => {
   it("open for the right people only", async () => {
-    for (const p of ["/admin", "/admin/invoices", "/admin/leads", "/admin/health", `/admin/gyms/${a.gymId}`]) {
+    for (const p of ["/admin", "/admin/invoices", "/admin/leads", "/admin/health", "/admin/signups", "/admin/usage", `/admin/gyms/${a.gymId}`]) {
       const mine = await admin.raw("GET", p);
       expect(mine.status, p).toBe(200); expect(await mine.text(), p).toContain("Jobs and record");
       const theirs = await (await a.owner.raw("GET", p)).text(); // streamed, so what matters is what it holds

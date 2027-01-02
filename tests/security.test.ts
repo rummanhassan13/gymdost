@@ -168,7 +168,7 @@ describe("who has an account", () => {
     await sql()`update gymdost.auth_tokens set expires_at = now() - interval '1 minute' where staff_id = ${inv.staffId}`;
     const c = new Client();
     expect((await c.post("/api/auth/signup", me)).status).toBe(200);
-    expect(await c.ok("GET", "/api/me")).toMatchObject({ user: { name: "Real Person" }, gym: { name: "My Own Gym" }, role: "owner" });
+    expect(await c.ok("GET", "/api/me")).toMatchObject({ user: { name: "Real Person" }, waiting: { gym: "My Own Gym", state: "waiting" } });
     // and the gym that typed it has no way in: a new invitation needs the person's own password
     const again = await other.owner.ok("POST", `/api/staff/${inv.staffId}/link`);
     expect((await openLink(again.url, "attacker 12345")).status).toBe(401);

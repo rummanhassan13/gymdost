@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { PRICING } from "../src/lib/pricing";
 import { totpAt } from "../src/server/crypto";
 import { Client, newGym, newPhone, PASSWORD, sql, type TestGym } from "./helpers/client";
 
@@ -6,12 +7,12 @@ describe("signing in", () => {
   let g: TestGym;
   beforeAll(async () => { g = await newGym("Auth Gym"); });
 
-  it("signs up with a gym, an owner, a plan and a 14-day trial", async () => {
+  it("signs up with a gym, an owner, a plan and the free days", async () => {
     const me = await g.owner.ok("GET", "/api/me");
     expect(me.role).toBe("owner");
     expect(me.gym.name).toBe("Auth Gym");
     expect(me.subscription.status).toBe("trialing");
-    expect(Math.round((Date.parse(me.subscription.trialEndsAt) - Date.now()) / 86_400_000)).toBe(14);
+    expect(Math.round((Date.parse(me.subscription.trialEndsAt) - Date.now()) / 86_400_000)).toBe(PRICING.trialDays);
   });
   it("refuses a second account on the same phone", async () => {
     const r = await new Client().post("/api/auth/signup", { name: "Copy Cat", gymName: "Copy", area: "", city: "", phone: g.phone, email: "", password: PASSWORD, acceptTerms: true });

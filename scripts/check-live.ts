@@ -57,7 +57,7 @@ export async function checkLive(url: string, appUrl: string, log: (s: string) =>
     const second = await sql.begin(async (tx) => {
       await tx`select set_config('search_path', 'gymdost, pg_temp', true)`;
       const [u] = await tx`insert into users (name, email) values ('Live Check', ${`${other}@example.com`}) returning id`;
-      const [g] = await tx`insert into gyms (slug, name) values (${other}, 'Live check') returning id`;
+      const [g] = await tx`insert into gyms (slug, name, approval) values (${other}, 'Live check', 'open') returning id`;
       await tx`insert into staff (gym_id, user_id, role, name, joined_at) values (${g.id}, ${u.id}, 'owner', 'Live Check', now())`;
       await tx`insert into plans (gym_id, name, price, months, sort) values (${g.id}, 'Monthly', 5000, 1, 0)`;
       await tx`insert into subscriptions (gym_id, trial_ends_at) values (${g.id}, now() + interval '1 day')`;

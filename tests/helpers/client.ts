@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { PRICING } from "../../src/lib/pricing";
 import type { Role } from "../../src/lib/types";
 
 export const BASE = () => process.env.APP_URL!;
@@ -44,12 +45,19 @@ export class Client {
 export const PASSWORD = "strong horse 42";
 export interface TestGym { owner: Client; gymId: string; slug: string; planId: string; phone: string; staff: (role: Role, name?: string) => Promise<Client> }
 
-/** Signs up a new gym through the real sign-up. `staff("receptionist")` invites and joins a colleague. */
+/** What "Activate" in the admin area does, straight in the database: the gym opens at the moment it was created (on the app's own clock). */
+export async function activate(gymId: string) {
+  await sql()`update gymdost.gyms set approval = 'open', approved_at = created_at where id = ${gymId}`;
+  await sql()`insert into gymdost.subscriptions (gym_id, trial_ends_at) select id, created_at + make_interval(days => ${PRICING.trialDays}) from gymdost.gyms where id = ${gymId}`;
+}
+
+/** Signs up a new gym through the real sign-up and opens it. `staff("receptionist")` invites and joins a colleague. */
 export async function newGym(name = "Test Gym"): Promise<TestGym> {
   const owner = new Client("owner");
   const phone = newPhone();
   await sql()`delete from gymdost.rate_limits`; // sign-up is limited per address; tests all come from one
   const g = await owner.ok("POST", "/api/auth/signup", { name: `Owner of ${name}`, gymName: name, area: "Johar Town", city: "Lahore", phone, email: "", password: PASSWORD, acceptTerms: true });
+  await activate(g.id);
   const [plan] = await sql()`select id from gymdost.plans where gym_id = ${g.id}`;
   return {
     owner, gymId: g.id, slug: g.slug, planId: plan.id, phone,

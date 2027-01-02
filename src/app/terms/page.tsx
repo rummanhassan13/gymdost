@@ -18,7 +18,7 @@ export default function TermsPage() {
           "Nafaro keeps your members, fees and check-ins, prepares WhatsApp messages for your staff to send, reads payment receipts, and can switch members on and off on a fingerprint machine that supports it.",
           "Nafaro never holds your members' money. They pay you directly.",
         ] },
-        { h: "Free trial", p: [`The first ${PRICING.trialDays} days are free, with every feature. You don't give card details. If you cancel before the trial ends you pay nothing.`] },
+        { h: "Free trial", p: [`The first ${PRICING.trialDays} days are free, with every feature. They start when we activate your account, not when you sign up. We look at every new account first and may turn one down. You don't give card details. If you cancel before the trial ends you pay nothing.`] },
         { h: "Price and invoices", p: [
           <ul key="p" className="list-disc space-y-1.5 pl-5"><li>Starter: {PRICE_TEXT.starter}.</li><li>Standard: {PRICE_TEXT.standard}.</li><li>Large: {PRICE_TEXT.large}.</li></ul>,
           `${PRICE_TEXT.door}. With more than ${PRICING.large.maxMembers.toLocaleString("en-PK")} active members we agree a price with you; until then the Large price applies.`,

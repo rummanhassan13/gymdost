@@ -33,7 +33,7 @@ const member = (name: string, over: Partial<Member> = {}): Member => ({
 });
 const late = (name = "Sana Malik") => member(name, { status: "overdue", dueDate: "2026-12-10", access: false, accessReason: "Fee overdue beyond grace period" });
 const me = (role: Role | "support", over: Partial<Me> = {}): Me => ({
-  user: { id: "u1", name: "Someone", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role, staffId: "s1", today: TODAY, gyms: [], subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0,
+  user: { id: "u1", name: "Someone", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role, staffId: "s1", today: TODAY, gyms: [], waiting: null, subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0,
   gym: { id: "g1", slug: "g", name: "Gym", area: "", city: "", timezone: "Asia/Karachi", ownerPhone: null, raastId: "", accountTitle: "", defaultLang: "roman", graceDays: 3, remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2, remindTime: "10:00", autoReminders: true, waMode: "click", dailySummary: true, dailySummaryTime: "22:00" },
   ...over,
 });

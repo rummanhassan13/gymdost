@@ -4,6 +4,7 @@ import { COMPANY } from "@/lib/company";
 import { SOCIAL } from "@/lib/social";
 import { ChatWidget } from "./landing/chat/ChatWidget";
 import { DemoBar } from "./landing/DemoBar";
+import { CountVisit } from "./CountVisit";
 import { GoogleTag } from "./GoogleTag";
 import { Arms, Logo } from "./Logo";
 
@@ -17,6 +18,7 @@ export function SitePage({ before, children }: { before?: ReactNode; children: R
     <div className="relative overflow-x-clip">
       {before}
       <GoogleTag />
+      <CountVisit />
       <SiteHeader />
       <main className="space-y-2 p-2 md:space-y-3 md:px-3">{children}</main>
       <SiteFooter />

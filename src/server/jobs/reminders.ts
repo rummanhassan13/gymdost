@@ -7,7 +7,7 @@ import type { Actor } from "../services/members";
 import { dropStale, putReminders } from "../services/messages";
 
 /** Gyms whose plan has ended keep their data but nothing is prepared for them. Same rule as gymAccess in http.ts. */
-export const openGyms = (tx: Tx) => tx`gyms g left join subscriptions b on b.gym_id = g.id where not g.suspended and coalesce(b.status, '') not in ('suspended','cancelled')`;
+export const openGyms = (tx: Tx) => tx`gyms g left join subscriptions b on b.gym_id = g.id where g.approval = 'open' and not g.suspended and coalesce(b.status, '') not in ('suspended','cancelled')`;
 
 const system = (tx: Tx, gymId: string, today: string): Actor => ({ tx, gymId, today, actor: "Nafaro", userId: null, role: "system" });
 

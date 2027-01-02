@@ -35,7 +35,8 @@ async function unopened(tx: Tx, users: Record<string, any>[]) {
   return u.id as string;
 }
 
-export async function signUp(i: { name: string; gymName: string; area: string; city: string; phone: string; email: string | null; password: string }) {
+/** A new account and its gym. They are signed in, but the gym stays shut until Nafaro's team activates it (services/admin.ts). */
+export async function signUp(i: { name: string; gymName: string; area: string; city: string; phone: string; email: string | null; password: string; source: string }) {
   const phone = normalisePhone(i.phone);
   if (!phone) throw new AppError("bad_phone", "Enter a Pakistani mobile number, like 0300 1234567.");
   checkPasswordRules(i.password);
@@ -49,7 +50,7 @@ export async function signUp(i: { name: string; gymName: string; area: string; c
     const [u] = mine
       ? await tx`update users set name = ${i.name}, email = ${email}, phone = ${phone}, password_hash = ${hash}, terms_accepted_at = now() where id = ${mine} returning id`
       : await tx`insert into users (name, email, phone, password_hash, terms_accepted_at) values (${i.name}, ${email}, ${phone}, ${hash}, now()) returning id`;
-    const gym = await createGym(tx, { userId: u.id, ownerName: i.name, ownerPhone: phone, ownerEmail: email, gymName: i.gymName, area: i.area, city: i.city });
+    const gym = await createGym(tx, { userId: u.id, ownerName: i.name, ownerPhone: phone, ownerEmail: email, gymName: i.gymName, area: i.area, city: i.city, source: i.source });
     await startSession(tx, u.id, { gymId: gym.id });
     return gym;
   });

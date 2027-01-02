@@ -1,6 +1,6 @@
 import "server-only";
 import { COMPANY } from "@/lib/company";
-import { displayPhone } from "@/lib/format";
+import { displayPhone, normalisePhone } from "@/lib/format";
 import { GYM_SIZES, type GymSize } from "@/lib/leads";
 import { withSystem } from "../db";
 import { rateLimit } from "../auth";
@@ -27,18 +27,25 @@ export const saveLead = (l: NewLead): Promise<"new" | "changed" | "same"> => wit
 /** Most notes to the team in a day. Email plans have a daily limit too, and a flood of made-up requests must not use up what password links need. */
 export const MAX_MAILS_A_DAY = 40;
 
-/** Tells the team by email, when email is set up. The request is already saved, so a failed email is only noted in the log. */
-export async function tellTeam(l: NewLead, what: "new" | "changed") {
+async function mailTeam(m: { subject: string; text: string; replyTo?: string }) {
   if (!emailReady()) return;
   try { await rateLimit("lead-mail", MAX_MAILS_A_DAY, 86_400); } catch (e) {
     if (!(e instanceof AppError)) throw e;
-    return console.error("[lead email] enough for today; the request is in the admin area");
+    return console.error("[lead email] enough for today; it is in the admin area");
   }
-  const lines = [["Name", l.name], ["Mobile", displayPhone(l.phone)], ["Email", l.email], ["Gym", l.gym], ["City or area", l.city], ["Members", l.members && GYM_SIZES[l.members]], ["Note", l.note], ["Came from", l.source]];
-  const sent = await sendEmail({
-    to: process.env.LEADS_EMAIL || COMPANY.email, replyTo: l.email || undefined,
-    subject: `${what === "new" ? "Demo request" : "Demo request changed"}: ${l.gym} (${l.name})`,
-    text: `${what === "new" ? "Somebody asked for a demo on the website." : "Somebody corrected their demo request."}\n\n${lines.map(([k, v]) => `${k}: ${(v || "-").replace(/\s*\n\s*/g, "\n    ")}`).join("\n")}\n\nAll requests: ${env.appUrl}/admin/leads`,
-  }).catch((e) => { logError("[lead email]", e); return true; });
-  if (!sent) console.error("[lead email] not sent; the request is in the admin area");
+  const sent = await sendEmail({ to: process.env.LEADS_EMAIL || COMPANY.email, ...m }).catch((e) => { logError("[lead email]", e); return true; });
+  if (!sent) console.error("[lead email] not sent; it is in the admin area");
 }
+const list = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${(v || "-").replace(/\s*\n\s*/g, "\n    ")}`).join("\n");
+
+/** Somebody signed up and waits to be activated. */
+export const tellTeamOfSignUp = (s: { name: string; gymName: string; area: string; city: string; phone: string; email: string | null; source: string }) => mailTeam({
+  replyTo: s.email || undefined, subject: `New sign-up waiting: ${s.gymName} (${s.name})`,
+  text: `A gym signed up and is waiting for you to activate its trial.\n\n${list([["Gym", s.gymName], ["Name", s.name], ["Mobile", displayPhone(normalisePhone(s.phone) ?? s.phone)], ["Email", s.email ?? ""], ["City or area", [s.area, s.city].filter(Boolean).join(", ")], ["Came from", s.source]])}\n\nActivate or turn down: ${env.appUrl}/admin/signups`,
+});
+
+/** Tells the team by email, when email is set up. The request is already saved, so a failed email is only noted in the log. */
+export const tellTeam = (l: NewLead, what: "new" | "changed") => mailTeam({
+  replyTo: l.email || undefined, subject: `${what === "new" ? "Demo request" : "Demo request changed"}: ${l.gym} (${l.name})`,
+  text: `${what === "new" ? "Somebody asked for a demo on the website." : "Somebody corrected their demo request."}\n\n${list([["Name", l.name], ["Mobile", displayPhone(l.phone)], ["Email", l.email], ["Gym", l.gym], ["City or area", l.city], ["Members", l.members && GYM_SIZES[l.members]], ["Note", l.note], ["Came from", l.source]])}\n\nAll requests: ${env.appUrl}/admin/leads`,
+});

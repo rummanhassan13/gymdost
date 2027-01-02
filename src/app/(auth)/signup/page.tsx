@@ -1,18 +1,22 @@
 "use client";
 import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
+import { CountVisit } from "@/components/CountVisit";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Field, inputCls } from "@/components/ui";
 import { api } from "@/lib/api";
+import { readVisit } from "@/lib/leads";
 import { PRICING } from "@/lib/pricing";
 
 export default function SignupPage() {
   return (
-    <AuthForm title="Start your free trial" sub={`${PRICING.trialDays} days with every feature. No card needed.`} button="Create my gym"
+    <>
+    <CountVisit />
+    <AuthForm title="Start your free trial" sub={`${PRICING.trialDays} days with every feature. No card needed. We check each new gym first, and your free days start when we open your account.`} button="Create my gym"
       onSubmit={async (f) => {
         const v = Object.fromEntries(["name", "gymName", "area", "city", "phone", "email", "password"].map((k) => [k, String(f.get(k) ?? "")]));
-        await api.post("/api/auth/signup", { ...v, acceptTerms: f.get("terms") === "on" });
-        location.href = "/app";
+        await api.post("/api/auth/signup", { ...v, visit: readVisit(), acceptTerms: f.get("terms") === "on" });
+        location.href = "/waiting";
       }}
       foot={<>Already have an account? <Link href="/login" className="font-medium underline">Sign in</Link></>}>
       <Field label="Your name"><input name="name" className={inputCls} autoComplete="name" autoCapitalize="words" enterKeyHint="next" required minLength={2} /></Field>
@@ -29,5 +33,6 @@ export default function SignupPage() {
         <span>I agree to the <Link href="/terms" target="_blank" className="underline">terms</Link> and <Link href="/privacy" target="_blank" className="underline">privacy policy</Link>.</span>
       </label>
     </AuthForm>
+    </>
   );
 }

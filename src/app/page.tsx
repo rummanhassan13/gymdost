@@ -8,7 +8,7 @@ import { Film } from "@/components/landing/Film";
 import dashboardPhone from "@/components/landing/img/tour-today-phone.webp";
 import dashboard from "@/components/landing/img/tour-today.webp";
 import gym from "@/components/landing/img/gym.webp";
-import member from "@/components/landing/img/member.webp";
+import lifter from "@/components/landing/img/lifter.webp";
 import owner from "@/components/landing/img/owner.webp";
 import receptionist from "@/components/landing/img/receptionist.webp";
 import { Intro } from "@/components/landing/Intro";
@@ -160,7 +160,7 @@ export default function Home() {
             <p data-in="-120 20" className="mt-5 max-w-[52ch] text-[15px] text-[#9dabaf]">For ZKTeco machines that support cloud push (ADMS). We check your model with you first.</p>
           </div>
           <div className="relative h-[400px] md:h-[520px] lg:h-auto lg:min-h-[600px]">
-            <img data-in="240 0" data-out="160 0" src={member.src} width={member.width} height={member.height} alt="" loading="lazy" className="absolute -bottom-24 right-0 h-auto w-[300px] max-w-none md:w-[370px] lg:-bottom-20 lg:w-[420px]" />
+            <img data-in="240 0" data-out="160 0" src={lifter.src} width={lifter.width} height={lifter.height} alt="" loading="lazy" className="absolute -bottom-2 right-0 h-auto w-[285px] max-w-none md:w-[360px] lg:w-[410px]" />
             <div data-in="-220 90 -16" data-out="-140 -60 -10" className="absolute bottom-10 left-0 w-[210px] rounded-panel bg-iron-2 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.8)] md:bottom-16 md:left-10 lg:left-0">
               <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#1b3b33] text-[#5ccb96]"><ShieldCheck aria-hidden /></span>
               <p className="mt-3 text-[17px] font-semibold">Fee confirmed</p>

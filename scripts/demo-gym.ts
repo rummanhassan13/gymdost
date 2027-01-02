@@ -28,7 +28,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
   const { setTestNow } = await import("../src/server/clock");
   const { hashPassword } = await import("../src/server/crypto");
   const { withSystem } = await import("../src/server/db");
-  const { createGym } = await import("../src/server/services/gyms");
+  const { createGym, openGym } = await import("../src/server/services/gyms");
   const { createMember, extend, freeze } = await import("../src/server/services/members");
   const { putReminders } = await import("../src/server/services/messages");
   const { recordPayment, reversePayment } = await import("../src/server/services/payments");
@@ -56,6 +56,7 @@ export async function makeDemoGym(o: { email: string; deskEmail?: string; passwo
     const [u] = await tx`insert into users (name, email, password_hash, terms_accepted_at) values ('Kashif Demo', ${o.email.toLowerCase()}, ${hash}, now()) returning id`;
     const g = await createGym(tx, { userId: u.id, ownerName: "Kashif Demo", ownerPhone: null, ownerEmail: o.email.toLowerCase(), gymName: "Iron Republic Fitness (demo)", area: "Johar Town", city: "Lahore" });
     await tx`update gyms set slug = ${SLUG}, owner_phone = ${phone()}, raast_id = '0390-1234567', account_title = 'Iron Republic Demo', created_at = ${at(start, 9)} where id = ${g.id}`;
+    await openGym(tx, g.id);
     // Kept open, so the demo never sends anyone to Billing
     await tx`update subscriptions set trial_ends_at = now() + interval '365 days' where gym_id = ${g.id}`;
     const staff: Record<string, { userId: string; name: string }> = { owner: { userId: u.id, name: "Kashif Demo" } };

@@ -54,7 +54,7 @@ PRICES${PRICES_ARE_DRAFT ? " (a draft until launch, and they can still change)" 
 - ${PRICE_TEXT.door}, at no extra monthly cost. The features are the same on every plan.
 - The plan follows the number of active members on the day of each invoice, up or down. Example: ${priceText("en", 300)}
 - Active members are those who haven't left, aren't frozen and aren't more than 30 days late, counted on the day of the invoice.
-- Trial: ${trialDays} days free with every feature, no card needed. The team starts it after a demo.
+- Trial: ${trialDays} days free with every feature, no card needed. The team starts it after a demo, by activating the gym's account; the days count from then.
 - No setup fee. On every plan the team visits the gym for free, sets up Nafaro, brings the register across and trains the front desk. Which cities: ask the team.
 - Connecting Nafaro to a fingerprint machine and door lock that the gym already has installed: ${PRICE_TEXT.machine}, for that visit and the connecting, only if the gym asks our team to do it. The machine needs the cloud setting named above, and the team checks the model first. Never offer to supply or fit a machine or lock, and give no price for that: for a new one, the team talks it through with them.
 - No other fees: Nafaro takes no share of members' fees and never holds the money.

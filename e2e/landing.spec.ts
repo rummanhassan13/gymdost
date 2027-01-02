@@ -69,3 +69,34 @@ test("the demo form says what is missing, works from the keyboard and keeps the 
   expect(sent).toMatchObject({ gym: "Iron Gym", visit: { source: "instagram", campaign: "launch", click: "facebook", page: "/pricing" } });
   expect(JSON.stringify(sent)).not.toContain("secret");
 });
+
+test("our own count hears of each page once, and who only moves around hasn't arrived again", async ({ browser, baseURL }) => {
+  const c = await browser.newContext({ baseURL });
+  await c.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false })); // we don't count automatic browsers
+  const p = await c.newPage(), heard: [string, boolean][] = [];
+  await p.route("**/api/visit", (r) => { const b = r.request().postDataJSON(); heard.push([b.page, b.arrived]); return r.fulfill({ json: { ok: true } }); });
+  await p.goto("/security?utm_source=instagram");
+  await expect.poll(() => heard.length).toBe(1);
+  await p.getByRole("link", { name: "Pricing", exact: true }).first().click();
+  await p.waitForURL("**/pricing");
+  await expect.poll(() => heard.length).toBe(2);
+  await p.reload();
+  await expect.poll(() => heard.length).toBe(3);
+  expect(heard).toEqual([["/security", true], ["/pricing", false], ["/pricing", false]]);
+  expect(await c.cookies()).toEqual([]);
+  await c.close();
+});
+
+test("the door section, on a phone and on a computer", async ({ browser, baseURL }) => {
+  for (const [name, options] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["computer", { viewport: { width: 1440, height: 900 } }]] as const) {
+    const c = await browser.newContext({ ...options, baseURL }), p = await c.newPage();
+    await p.goto("/#demo"); // no opening animation
+    const section = p.locator("section", { has: p.getByRole("heading", { name: "The door knows who has paid" }) }), photo = section.locator('img[src*="lifter"]');
+    await p.evaluate(() => { const s = [...document.querySelectorAll("section")].find((x) => x.textContent!.includes("The door knows"))!; scrollTo(0, s.getBoundingClientRect().bottom + scrollY - innerHeight - 4); });
+    await p.waitForTimeout(1800); // everything has come to rest
+    await expect(photo).toBeInViewport();
+    expect(await photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1242);
+    await p.screenshot({ path: `test-results/screens/door-${name}.png` });
+    await c.close();
+  }
+});

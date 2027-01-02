@@ -21,7 +21,7 @@ export default function AdminGyms() {
   const tiles: [string, string, string][] = o ? [
     ["Monthly income", pkr(o.mrr), "Last invoice of every gym that has paid before and isn't stopped"],
     ["Paying gyms", num(o.paying), o.pastDue ? `${num(o.pastDue)} late with a payment` : "None late"],
-    ["Free trials", num(o.trials), `${num(o.trialsEnding)} ${o.trialsEnding === 1 ? "ends" : "end"} within 4 days`],
+    ["Free trials", num(o.trials), `${num(o.trialsEnding)} ${o.trialsEnding === 1 ? "ends" : "end"} within a day`],
     ["Stopped", num(o.stopped), `${num(o.paused)} paused by us`],
   ] : [];
   return (
@@ -30,6 +30,7 @@ export default function AdminGyms() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map(([k, v, note]) => <Panel key={k} className="p-4"><p className="text-sm text-ink-3">{k}</p><p className="mt-1 text-[24px] font-semibold leading-tight">{v}</p><p className="mt-1 text-xs text-ink-3">{note}</p></Panel>)}
       </div>
+      {!!o?.waitingSignUps && <p role="status" className="mt-4 rounded-[var(--radius-card)] bg-marigold-soft px-5 py-3 text-sm text-due">{o.waitingSignUps === 1 ? "1 new gym waits" : `${num(o.waitingSignUps)} new gyms wait`} for you to activate {o.waitingSignUps === 1 ? "its" : "their"} trial. <Link href="/admin/signups" className="font-medium underline">Open sign-ups</Link></p>}
       <Panel className="mt-4 overflow-hidden">
         <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
           <input type="search" aria-label="Search gyms" className={cx(inputCls, "sm:max-w-[320px]")} placeholder="Gym, city, owner or phone" value={q} onChange={(e) => setQ(e.target.value)} />

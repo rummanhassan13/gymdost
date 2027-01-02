@@ -6,7 +6,8 @@ Prices are in one file, `src/lib/pricing.ts`. Change them there and the website,
 
 | Day | What happens |
 | --- | --- |
-| Sign-up | 14 days free, every feature open |
+| Sign-up | The gym waits. Nobody gets into its dashboard, and no free day is used up |
+| An admin presses **Activate** (`/admin/signups`) | 3 days free, every feature open |
 | Trial ends | First invoice, for the month that starts that day |
 | 7 days later | Due |
 | Next day | "Payment late". A notice shows; everything works |
@@ -52,7 +53,7 @@ Cancelling takes effect at the end of the month already invoiced (or of the tria
 
 ## What an admin can do
 
-Under `/admin`, with 2-step login: extend a trial (also after it ended, if nothing was paid; the unpaid invoice is cancelled), mark an invoice paid, send it back or cancel it, pause a gym and open it again (time paused isn't charged), look inside for an hour, and make a password link for an owner without email. Each needs a reason or a confirmation, and is written to `admin_log` and the gym's own record.
+Under `/admin`, with 2-step login: activate a new gym or turn it down, extend a trial (also after it ended, if nothing was paid; the unpaid invoice is cancelled), mark an invoice paid, send it back or cancel it, pause a gym and open it again (time paused isn't charged), look inside for an hour, and make a password link for an owner without email. Each needs a reason or a confirmation, and is written to `admin_log` and the gym's own record.
 
 - First admin: `npm run make-admin -- <phone or email> --name "Their Name"`. There is no default admin.
 - Deleting a gym for good when its owner asks: `npm run delete-gym -- <slug> --confirm <slug>`. It prints Nafaro's own invoices first, to keep for the accounts.

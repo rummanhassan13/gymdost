@@ -30,7 +30,7 @@ const member = (name: string, over: Partial<Member> = {}): Member => ({
   visits30: 12, lastVisit: "2026-12-20T10:00:00Z", lastReminder: null, createdAt: "2026-01-05T10:00:00Z", ...over,
 });
 const me = (role: Role | "support", over: Partial<Me> = {}): Me => ({
-  user: { id: "u1", name: "Someone", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role, staffId: "s1", today: TODAY, gyms: [], subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0,
+  user: { id: "u1", name: "Someone", email: null, phone: null, totpEnabled: false, isPlatformAdmin: false }, role, staffId: "s1", today: TODAY, gyms: [], waiting: null, subscription: null, locked: null, pendingInbox: 0, pendingApprovals: 0, toSend: 0,
   gym: { id: "g1", slug: "g", name: "Gym", area: "", city: "", timezone: "Asia/Karachi", ownerPhone: null, raastId: "", accountTitle: "", defaultLang: "roman", graceDays: 3, remindDaysBefore: 3, remindOnDay: true, remindDaysAfter: 2, remindTime: "10:00", autoReminders: true, waMode: "click", dailySummary: true, dailySummaryTime: "22:00" },
   ...over,
 });

@@ -32,3 +32,21 @@ export const visitLine = (v: Visit) => [
   v.from && `from ${v.from}`,
   v.page && v.page !== "/" && `opened ${v.page} first`,
 ].filter(Boolean).join(" · ");
+
+/** Every place a visit can be counted under. A short fixed list, so an address somebody made up can't add a new one. */
+export const SOURCES = {
+  direct: "Typed the address or opened a saved link", google: "Google", google_ads: "Google ads", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", tiktok: "TikTok",
+  youtube: "YouTube", linkedin: "LinkedIn", x: "X", ai: "AI chats", other_search: "Other search engines", other: "Other websites",
+} as const;
+export type VisitSource = keyof typeof SOURCES;
+const KNOWN: [VisitSource, RegExp][] = [
+  ["instagram", /instagram|^ig$/], ["whatsapp", /whatsapp|^wa(\.me)?$/], ["tiktok", /tiktok/], ["youtube", /youtu\.?be/], ["linkedin", /linkedin|^lnkd\.in$/],
+  ["ai", /chatgpt|openai|claude|perplexity|gemini|copilot/], ["facebook", /facebook|^fb(\.com|\.me)?$|messenger/], ["x", /^x$|(^|\.)x\.com$|twitter|^t\.co$/], ["google", /google/], ["other_search", /bing|duckduckgo|yahoo|ecosia/],
+];
+/** The label on the link (utm_source) says more than the site it was on, so it counts first. */
+export function visitSource(v: Pick<Visit, "source" | "medium" | "click" | "from">): VisitSource {
+  const find = (s: string) => KNOWN.find(([, re]) => re.test(s.toLowerCase()))?.[0];
+  const named = v.source ? find(v.source) ?? "other" : undefined;
+  if (v.click === "google" || (named === "google" && /cpc|ppc|paid|ads?$/i.test(v.medium))) return "google_ads";
+  return named ?? (v.from ? find(v.from) ?? "other" : v.click === "facebook" ? "facebook" : "direct");
+}

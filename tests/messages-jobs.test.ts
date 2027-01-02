@@ -196,7 +196,7 @@ describe("reminders job", () => {
     expect(new Set(got).size).toBe(got.length);
   });
   it("handles 300 gyms in one run, and an idle run is quick", async () => {
-    await sql()`with g as (insert into gymdost.gyms (slug, name) select 'many-' || i, 'Many ' || i from generate_series(1, 300) i returning id),
+    await sql()`with g as (insert into gymdost.gyms (slug, name, approval) select 'many-' || i, 'Many ' || i, 'open' from generate_series(1, 300) i returning id),
       p as (insert into gymdost.plans (gym_id, name, price) select id, 'Monthly', 5000 from g returning id, gym_id)
       insert into gymdost.members (gym_id, code, name, phone, plan_id, join_date, due_date, anchor_day, opt_in)
       select p.gym_id, i, 'M' || i, '+9230' || lpad(i::text, 8, '0'), p.id, '2027-01-01', date '2027-03-01' + (i % 30), 1 + (i % 28), true from p, generate_series(1, 150) i`;

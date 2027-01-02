@@ -119,6 +119,8 @@ export interface Me {
   staffId: string | null;
   today: string; // in the gym's time zone
   gyms: { id: string; name: string; role: Role }[];
+  /** Signed up, but Nafaro hasn't activated the gym yet or turned it down. Null once there is a gym to open. */
+  waiting: { gym: string; state: "waiting" | "declined" } | null;
   subscription: { plan: "starter" | "standard" | "large"; status: "trialing" | "active" | "past_due" | "suspended" | "cancelled"; trialEndsAt: string } | null;
   locked: string | null;
   pendingInbox: number;
